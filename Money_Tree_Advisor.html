@@ -219,9 +219,7 @@ header h1 small{display:none}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}.stp button span{display:none}#sum{display:none}.stp{position:static}.hmid{flex-direction:column}.hmid img{width:120px}}
 .mainc{display:flex;flex-direction:column;min-width:0}.mainc>*{order:5}
 .mainc>#revIn{order:1}.mainc>#out{order:2}.mainc>#sipCard{order:3}.mainc>.nav2{order:9}
-body:not([data-step=family]) [data-st=family],body:not([data-step=child]) [data-st=child],body:not([data-step=goals]) [data-st=goals],
-body:not([data-step=plan]) [data-st=plan],body:not([data-step=protect]) [data-st=protect],body:not([data-step=whatif]) [data-st=whatif],
-body:not([data-step=check]) [data-st=check],body:not([data-step=proposal]) [data-st=proposal],body:not([data-step=review]) [data-st=review]{display:none!important}
+[data-st][hidden]{display:none!important}
 #out>.tip{display:none}body[data-step=plan] #out>.tip{display:block}
 .sc{background:#fff;border:1px solid #e3e9e1;border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
 .sc:hover{border-color:#9cc9ae}.sc.on{border:2px solid #005826;padding:11px 13px}
@@ -272,6 +270,7 @@ body:not([data-step=check]) [data-st=check],body:not([data-step=proposal]) [data
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>(function () { const o = Number.prototype.toLocaleString, c = {}; Number.prototype.toLocaleString = function (l, op) { if (l !== 'en-IN') return o.call(this, l, op); const k = op ? JSON.stringify(op) : ''; return (c[k] || (c[k] = new Intl.NumberFormat('en-IN', op))).format(this); }; })();</script>
 <script>// ===== Money Tree advisor engine v2 (pure functions) =====
 // Model: two buckets. Every month: SIP in -> rebalance so the DEBT bucket holds exactly the money for
 // goals due within the next `safeYears` (each discounted at the debt rate) -> pay goals due this month
@@ -381,6 +380,7 @@ const MT2 = (() => {
     const paidBy = {}, rows = [];
     L.list.forEach(l => { if (l.paid) paidBy[l.gid] = paidBy[l.gid] || { need: 0, paid: 0, label: l.label, ages: [] }; });
     let seedVal = 0, minCash = 0;
+    const dF = new Array(W + 1); for (let d = 0; d <= W; d++) dF[d] = 1 / Math.pow(1 + md, d);
     for (let k = fromK; k <= K; k++) {
       const sip = F.sip[k], add = F.add[k] - (k === 0 && o.noLump ? (child.sip.lumpsum || 0) : 0);
       // a market fall hits the equity part of the money at the start of that month
@@ -388,7 +388,7 @@ const MT2 = (() => {
       total += sip + add;
       if (total < 0) { minCash = Math.min(minCash, total); total = 0; }
       let target = 0;
-      L.list.forEach(l => { const d = l.k - k; if (d >= 0 && d <= W) target += l.need / Math.pow(1 + md, d); });
+      for (let q = 0; q < L.list.length; q++) { const l = L.list[q], d = l.k - k; if (d >= 0 && d <= W) target += l.need * dF[d]; }
       dB = Math.min(total, target); eqB = total - dB;
       let due = 0, paid = 0; const pays = [];
       L.list.forEach(l => {
@@ -412,7 +412,7 @@ const MT2 = (() => {
     return { rows, goals, seedVal, seedTarget: seedL ? seedL.need : 0, allPaid, seedOk, ok: allPaid && seedOk, L, F };
   }
 
-  const bisect = (lo, hi, okFn, it = 60) => { for (let i = 0; i < it; i++) { const m = (lo + hi) / 2; okFn(m) ? (hi = m) : (lo = m); } return hi; };
+  const bisect = (lo, hi, okFn, it = 60) => { for (let i = 0; i < it && hi - lo > 1e-7 * Math.max(1, Math.abs(hi)); i++) { const m = (lo + hi) / 2; okFn(m) ? (hi = m) : (lo = m); } return hi; };
 
   // required SIP, Method A (exact, then rounded up to the next ₹100)
   function requiredSipA(child, fam, eq) {
@@ -1281,7 +1281,7 @@ ${foot}</div>`;
     LZ = { whatif: () => whatIfHTML(c, s0, cp), check: () => crossHTML(c, req, s0, cp), proposal: () => proposalHTML(c, req, cp, simL), review: () => reviewHTML(c, s0, cp) }; LZdone = {};
 
     $('out').innerHTML = (warn.length ? `<div class="warn">${warn.join('<br>')}</div>` : '') + h;
-    decorate();
+    decorate(); prebuild();
     window.__last = { c, s0, req, cp };
   }
   const lakh = n => (n / 1e5).toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -1456,8 +1456,8 @@ ${foot}</div>`;
   document.addEventListener('focusout', e => { const el = e.target; if (el.classList && el.classList.contains('amt') && el.value.trim() !== '') el.value = num(parseAmt(el.value)); });
   document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.set) { setPath(t.dataset.set, t.dataset.val === '' ? null : t.dataset.val); if (t.dataset.set === 'c.sip.mode' && t.dataset.val === 'custom' && !child().sip.amount) child().sip.amount = chosenSip(Object.assign({}, child(), { sip: Object.assign({}, child().sip, { mode: 'required' }) })); save(); renderInputs(); results(); return; }
-    if (t.dataset.child) { ci = +t.dataset.child; window.__xcase = null; renderInputs(); results(); return; }
+    if (t.dataset.set) { setPath(t.dataset.set, t.dataset.val === '' ? null : t.dataset.val); if (t.dataset.set === 'c.sip.mode' && t.dataset.val === 'custom' && !child().sip.amount) child().sip.amount = chosenSip(Object.assign({}, child(), { sip: Object.assign({}, child().sip, { mode: 'required' }) })); save(); renderInputs(); soon(); return; }
+    if (t.dataset.child) { ci = +t.dataset.child; window.__xcase = null; renderInputs(); soon(); return; }
     if (t.id === 'addChild') { const c0 = child(); const d0 = new Date(), td = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`; const n = MT2.defaultChild(td, td); fam.children.push(n); ci = fam.children.length - 1; void c0; save(); renderInputs(); results(); return; }
     if (t.id === 'delChild') { if (fam.children.length > 1 && confirm('Remove this child from the family?')) { fam.children.splice(ci, 1); ci = 0; save(); renderInputs(); results(); } return; }
     if (t.id === 'addGoal') { child().goals.push({ id: 'g' + Date.now().toString(36), label: 'New goal', on: true, cost: 500000, perYear: false, startAge: 20, years: 1, infl: 7, custom: true }); save(); renderInputs(); results(); return; }
@@ -1547,12 +1547,17 @@ ${foot}</div>`;
   const SI = (n, col) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GOAL_ICONS[n] || GOAL_ICONS.star}</svg>`;
   let curStep = 'plan'; try { curStep = localStorage.getItem('mt_step_v4') || 'plan'; } catch (_) { }
   if (!STEPS.some(x => x[0] === curStep)) curStep = 'plan';
-  let LZ = {}, LZdone = {};
+  let LZ = {}, LZdone = {}, idleT = null;
+  const soon = () => requestAnimationFrame(() => setTimeout(results, 0));
+  function prebuild() { clearTimeout(idleT); const left = Object.keys(LZ).filter(k => !LZdone[k]); if (!left.length) return; const go1 = () => { const k = Object.keys(LZ).find(k => !LZdone[k]); if (!k) return; ensureLazy(k); const el = $('lz-' + k); if (el) el.querySelectorAll('[data-st]').forEach(x => { x.hidden = x.dataset.st !== curStep; }); addIb(); prebuild(); };
+    idleT = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go1, { timeout: 2000 }) : go1()), 600); }
+  function addIb() { document.querySelectorAll('#out section.card').forEach(sec => { const h3 = sec.querySelector('h3'); if (!h3 || h3.querySelector('.ib')) return; if (sec.querySelector('.hint, .notes, :scope > .mut')) { const b = document.createElement('button'); b.className = 'ib'; b.title = 'Show notes'; b.textContent = 'i'; h3.appendChild(b); } }); }
   function ensureLazy(st) { if (LZ[st] && !LZdone[st]) { const el = $('lz-' + st); if (el) el.innerHTML = LZ[st](); LZdone[st] = true; } }
   function decorate() {
     ensureLazy(curStep);
     const k = STEPS.findIndex(x => x[0] === curStep);
     document.body.dataset.step = curStep;
+    document.querySelectorAll('[data-st]').forEach(el => { const on = el.dataset.st === curStep; if (el.hidden === on) el.hidden = !on; });
     $('stp').innerHTML = STEPS.map(([id, lb, ic], i) => `${i ? '<span class="ar"></span>' : ''}<button data-go="${id}" class="${id === curStep ? 'on' : i < k ? 'done' : ''}"><i>${SI(ic, id === curStep ? '#fff' : i < k ? '#005826' : '#9a929c')}</i><span>${lb}</span></button>`).join('');
     const prev = STEPS[k - 1], next = STEPS[k + 1];
     $('nav2').innerHTML = `${prev ? `<button class="btn sec" data-go="${prev[0]}">← ${prev[1]}</button>` : '<span></span>'}${next ? `<button class="btn" data-go="${next[0]}">Next: ${next[1]} →</button>` : '<span></span>'}`;
