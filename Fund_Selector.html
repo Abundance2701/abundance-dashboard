@@ -116,8 +116,8 @@
   tbody td{background:#fff;}
   tbody tr:nth-child(even) td{background:#FAFCFE;}
   tbody tr:hover td{background:#F6FBF7;}
-  th.sk1, td.sk1{position:sticky; left:0; z-index:2; width:44px; min-width:44px; max-width:44px;}
-  th.sk2, td.sk2{position:sticky; left:44px; z-index:2; box-shadow:2px 0 0 #e3ebe6;}
+  th.sk1, td.sk1{position:sticky; left:0; z-index:2; width:64px; min-width:64px; max-width:64px; white-space:nowrap;}
+  th.sk2, td.sk2{position:sticky; left:64px; z-index:2; box-shadow:2px 0 0 #e3ebe6;}
   thead th.sk1, thead th.sk2{z-index:4; background:var(--primary);}
   .qcell{display:inline-flex; flex-direction:column; align-items:center; gap:2px;}
   .qbar{display:inline-flex; gap:2px; padding:2px; border:1px solid #cfd6d2; border-radius:4px; background:#fff; vertical-align:middle;}
@@ -1407,7 +1407,7 @@ function render() {
   const brow = `<tr class="bench"><td class="c sk1">—</td><td class="fund sk2">${esc(R.yardLabel)}<span class="fund-meta">${R.isPeer ? 'Middle fund of the category, month by month (no free index data)' : R.broad ? 'Broad reference only' : 'Category index (Tier 1)'}</span></td>${showCat ? '<td></td>' : ''}<td>—</td>${cols.map(c => `<td class="${cc(c)}">${c.y ? c.y() : na}</td>`).join('')}</tr>`;
   const body = eqOnly ? `<tr><td colspan="${cols.length + 3}" class="l" style="padding:16px">Style, bets and market phases are available for equity categories with an official index.</td></tr>` :
     !funds.length && starOnly ? `<tr><td colspan="${cols.length + 3 + (showCat ? 1 : 0)}" class="l" style="padding:16px">No starred funds in ${esc(R.label)} yet. Untick <b>Starred only</b>, then click ☆ next to a fund's name to star it.</td></tr>` :
-    funds.map((o, i) => `<tr><td class="c sk1"><span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="fund sk2">${starBtnHtml(o)}<span class="fname" data-code="${o.code}">${esc(o.name)}</span>${VALIDATION_FLAGS[o.code] ? ` <span class="warn" title="${esc(VALIDATION_FLAGS[o.code])}">⚠</span>` : ''}<span class="fund-meta">${o.hist < 36 ? '<span class="warn">Under 3 years · </span>' : ''}since ${fmtDate(o.since)}</span></td>${showCat ? `<td class="cat">${esc(o.cat)}</td>` : ''}<td>${crore(o.aum)}<span class="fund-meta">${o.aumQ ? esc(aumPeriodLabel(o.aumQ)) : ''}</span></td>${cols.map(c => `<td class="${cc(c)}"${c.heat ? ` style="${heatBg(c.heat(o))}"` : ''}>${c.cell(o)}</td>`).join('')}</tr>`).join('');
+    funds.map((o, i) => `<tr><td class="c sk1">${starBtnHtml(o)}<span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="fund sk2"><span class="fname" data-code="${o.code}">${esc(o.name)}</span>${VALIDATION_FLAGS[o.code] ? ` <span class="warn" title="${esc(VALIDATION_FLAGS[o.code])}">⚠</span>` : ''}<span class="fund-meta">${o.hist < 36 ? '<span class="warn">Under 3 years · </span>' : ''}since ${fmtDate(o.since)}</span></td>${showCat ? `<td class="cat">${esc(o.cat)}</td>` : ''}<td>${crore(o.aum)}<span class="fund-meta">${o.aumQ ? esc(aumPeriodLabel(o.aumQ)) : ''}</span></td>${cols.map(c => `<td class="${cc(c)}"${c.heat ? ` style="${heatBg(c.heat(o))}"` : ''}>${c.cell(o)}</td>`).join('')}</tr>`).join('');
   $('tbl').innerHTML = `<thead>${head}</thead><tbody>${brow}${body}</tbody>`;
   let when;
   if (view === 'ret') when = `to <b>${fmtDate(R.D0)}</b>`;
@@ -1686,7 +1686,8 @@ function setSelected(vals) { chipWrap.querySelectorAll('input').forEach(i => { i
 function getSelected() { return [...chipWrap.querySelectorAll('input:checked')].map(i => i.value); }
 function updateSelCount() { const n = getSelected().length; $('selCount').textContent = n ? `${n} selected` : ''; }
 chipWrap.addEventListener('change', e => { if (e.target.matches('input')) e.target.parentElement.classList.toggle('on', e.target.checked); updateSelCount(); });
-$('favBtn').addEventListener('click', () => { const f = getFavs(); setSelected(f); runCategories(f); });
+const allFundsView = () => { starOnly = false; $('starOnly').checked = false; };
+$('favBtn').addEventListener('click', () => { allFundsView(); const f = getFavs(); setSelected(f); runCategories(f); });
 $('starBtn').addEventListener('click', () => {
   const S = Object.values(getStars()); if (!S.length) { setStatus('No starred funds yet. Load a category, then click ☆ next to a fund\'s name.'); return; }
   const cks = CAT_ORDER.filter(c => S.some(x => x.ck === c));
@@ -1694,8 +1695,8 @@ $('starBtn').addEventListener('click', () => {
   starOnly = true; $('starOnly').checked = true; setSelected(cks); runCategories(cks);
 });
 refreshStarBtn();
-$('loadCatsBtn').addEventListener('click', () => { const vals = getSelected(); if (customKeyword.value.trim()) vals.push('custom'); if (!vals.length) { setStatus('Select at least one category (or type a custom keyword).'); return; } runCategories(vals); });
-$('allBtn').addEventListener('click', () => runCategories(['all_categories']));
+$('loadCatsBtn').addEventListener('click', () => { allFundsView(); const vals = getSelected(); if (customKeyword.value.trim()) vals.push('custom'); if (!vals.length) { setStatus('Select at least one category (or type a custom keyword).'); return; } runCategories(vals); });
+$('allBtn').addEventListener('click', () => { allFundsView(); runCategories(['all_categories']); });
 $('clearCatsBtn').addEventListener('click', () => { setSelected([]); customKeyword.value = ''; });
 $('saveFavLink').addEventListener('click', () => { const vals = getSelected(); if (!vals.length) { setStatus('Select the categories you want as Favorites first.'); return; } setStatus(saveFavs(vals) ? `Favorites saved: ${vals.map(v => CAT_LABEL[v]).join(', ')}.` : 'Could not save Favorites in this browser.'); refreshFavBtn(); });
 $('resetFavLink').addEventListener('click', () => { try { localStorage.removeItem(FAV_KEY); } catch (e) {} refreshFavBtn(); setStatus('Favorites reset to Large, Flexi, Small, Mid, Large & Mid Cap.'); });
