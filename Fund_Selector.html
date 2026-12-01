@@ -305,6 +305,10 @@
   .plan .fixes li{margin:5px 0;}
   .vchip.clut{background:#ece8ef; color:#5b4a63;}
   .rvt tr.grp td{background:#f1f5f2 !important; padding-top:9px;} .rvt tr.rvwhy td{background:#fffdf6 !important;} .rvt .why{max-width:none;}
+  .starbtn{font-size:15px; line-height:1; padding:1px 4px; margin-right:5px; border:none; background:none; color:#b3abb8; cursor:pointer; vertical-align:-1px;} .starbtn:hover{color:#c98a00;} .starbtn.on{color:#e0a000;}
+  .starbtn.big{font-size:22px; margin-left:8px; vertical-align:-2px;}
+  button.starred{background:#fff8e6; color:var(--dark); border:1.5px solid #f3cf7a;}
+  .cbtn.nostar{opacity:.45;}
   .favbtn{font-size:14px; padding:0 5px; margin-right:6px; border:1px solid var(--line); background:#fff; color:#c9c2cc; border-radius:5px; line-height:20px;} .favbtn.on{color:#c98a00; border-color:#f3cf7a; background:#fff8e6;}
   @media (max-width:760px){ .gaprow{grid-template-columns:64px 1fr 40px;} .gaprow .gs{grid-column:1/-1;} }
   .seg{display:inline-flex; border:1.5px solid var(--line); border-radius:7px; overflow:hidden;}
@@ -511,6 +515,7 @@ body.dragging #dropVeil{display:flex}
       </div>
       <div class="btnrow">
         <button class="fav" id="favBtn">★ Favorites</button>
+        <button class="starred" id="starBtn" title="Load the categories of your starred funds and show only those funds">★ Starred funds</button>
         <button class="primary" id="loadCatsBtn">Load selected</button>
         <button class="ghost" id="allBtn">All categories</button>
         <button class="ghost" id="clearCatsBtn">Clear</button>
@@ -537,6 +542,7 @@ body.dragging #dropVeil{display:flex}
           <button class="tab" data-view="score">Score</button>
         </div>
         <div style="display:flex;gap:14px;align-items:center">
+          <label class="checkline" style="padding:0" title="Show only the funds you have starred (☆ next to a fund name)"><input type="checkbox" id="starOnly"> <span style="color:#e0a000">★</span> Starred only</label>
           <label class="checkline" id="leadWrap" style="padding:0"><input type="checkbox" id="showLead" checked> Lead vs index columns</label>
           <button class="ghost" id="csvBtn" style="padding:6px 12px;font-size:12.5px">Export CSV</button>
         </div>
@@ -1369,24 +1375,39 @@ function viewsFor(R, cat) {
   if (HYB_CATS.has(cat)) return ['ret', 'quart', 'cons', 'cap', 'risk', 'cost', 'score'];
   return ['ret', 'quart', 'cons', 'risk', 'cost', 'score'];   // debt, gold, index, FoF and others
 }
+// ---------- starred funds (saved in this browser; Regular and Direct share one star) ----------
+const STAR_KEY = 'abundance_starred_funds_v1';
+let starOnly = false;
+function getStars() { try { const v = JSON.parse(localStorage.getItem(STAR_KEY)); if (v && typeof v === 'object') return v; } catch (e) {} return {}; }
+const isStarred = name => !!getStars()[holdKey(name)];
+function toggleStar(name, ck) {
+  const S = getStars(), k = holdKey(name); if (!k) return false;
+  if (S[k]) delete S[k]; else S[k] = { n: name, ck: ck || null, t: Date.now() };
+  try { localStorage.setItem(STAR_KEY, JSON.stringify(S)); } catch (e) { setStatus('Could not save the star in this browser.', true); }
+  refreshStarBtn(); return !!S[k];
+}
+function refreshStarBtn() { const n = Object.keys(getStars()).length; $('starBtn').textContent = `★ Starred funds (${n})`; }
+const starBtnHtml = (o, big = '') => { const on = isStarred(o.name); return `<button type="button" class="starbtn ${big} ${on ? 'on' : ''}" data-star="${o.code}" title="${on ? 'Starred: click to remove' : 'Star this fund to find it quickly'}" aria-label="${on ? 'Remove star' : 'Star this fund'}">${on ? '★' : '☆'}</button>`; };
+const shownFunds = R => starOnly ? R.funds.filter(o => isStarred(o.name)) : R.funds;
 function render() {
   const R = RESULTS[activeCat]; if (!R) return;
   $('resultCard').classList.remove('hide');
   const okV = viewsFor(R, activeCat);
   $('views').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('hide', !okV.includes(b.dataset.view)));
   if (!okV.includes(view)) { view = 'ret'; sortKey = null; $('views').querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === 'ret')); }
-  $('catTabs').innerHTML = order.map(c => `<button class="cbtn ${c === activeCat ? 'on' : ''}" data-cat="${c}">${esc(RESULTS[c].label)}<span>${RESULTS[c].funds.length}</span></button>`).join('');
+  $('catTabs').innerHTML = order.map(c => { const n = shownFunds(RESULTS[c]).length; return `<button class="cbtn ${c === activeCat ? 'on' : ''} ${starOnly && !n ? 'nostar' : ''}" data-cat="${c}">${esc(RESULTS[c].label)}<span>${starOnly ? '★ ' + n : n}</span></button>`; }).join('');
   $('leadWrap').classList.toggle('hide', view !== 'ret');
   $('qLegend').classList.toggle('hide', view !== 'quart');
   const eqOnly = ['style', 'phase'].includes(view) && !R.equity;
-  const cols = columns(view, R), funds = sortFunds(R.funds, cols);
+  const cols = columns(view, R), funds = sortFunds(shownFunds(R), cols);
   const ar = k => sortKey === k ? (sortDir === -1 ? ' ▼' : ' ▲') : '';
   const showCat = activeCat === '__other';
   const cc = c => [c.grp ? 'grpstart' : '', c.l ? 'l' : '', c.c ? 'c' : ''].join(' ');
   const head = `<tr><th class="c sk1">#</th><th class="l sk2" data-k="__name">Fund${ar('__name')}<span class="sub">click a name for detail</span></th>${showCat ? `<th class="l" data-k="__cat">Category${ar('__cat')}<span class="sub">&nbsp;</span></th>` : ''}<th data-k="__aum">AUM ₹ Cr${ar('__aum')}<span class="sub">quarterly avg</span></th>${cols.map(c => `<th data-k="${c.k}" class="${cc(c)}" title="${esc(c.tip || 'Click to sort')}">${c.label}${ar(c.k)}<span class="sub">${c.sub || '&nbsp;'}</span></th>`).join('')}</tr>`;
   const brow = `<tr class="bench"><td class="c sk1">—</td><td class="fund sk2">${esc(R.yardLabel)}<span class="fund-meta">${R.isPeer ? 'Middle fund of the category, month by month (no free index data)' : R.broad ? 'Broad reference only' : 'Category index (Tier 1)'}</span></td>${showCat ? '<td></td>' : ''}<td>—</td>${cols.map(c => `<td class="${cc(c)}">${c.y ? c.y() : na}</td>`).join('')}</tr>`;
   const body = eqOnly ? `<tr><td colspan="${cols.length + 3}" class="l" style="padding:16px">Style, bets and market phases are available for equity categories with an official index.</td></tr>` :
-    funds.map((o, i) => `<tr><td class="c sk1"><span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="fund sk2"><span class="fname" data-code="${o.code}">${esc(o.name)}</span>${VALIDATION_FLAGS[o.code] ? ` <span class="warn" title="${esc(VALIDATION_FLAGS[o.code])}">⚠</span>` : ''}<span class="fund-meta">${o.hist < 36 ? '<span class="warn">Under 3 years · </span>' : ''}since ${fmtDate(o.since)}</span></td>${showCat ? `<td class="cat">${esc(o.cat)}</td>` : ''}<td>${crore(o.aum)}<span class="fund-meta">${o.aumQ ? esc(aumPeriodLabel(o.aumQ)) : ''}</span></td>${cols.map(c => `<td class="${cc(c)}"${c.heat ? ` style="${heatBg(c.heat(o))}"` : ''}>${c.cell(o)}</td>`).join('')}</tr>`).join('');
+    !funds.length && starOnly ? `<tr><td colspan="${cols.length + 3 + (showCat ? 1 : 0)}" class="l" style="padding:16px">No starred funds in ${esc(R.label)} yet. Untick <b>Starred only</b>, then click ☆ next to a fund's name to star it.</td></tr>` :
+    funds.map((o, i) => `<tr><td class="c sk1"><span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="fund sk2">${starBtnHtml(o)}<span class="fname" data-code="${o.code}">${esc(o.name)}</span>${VALIDATION_FLAGS[o.code] ? ` <span class="warn" title="${esc(VALIDATION_FLAGS[o.code])}">⚠</span>` : ''}<span class="fund-meta">${o.hist < 36 ? '<span class="warn">Under 3 years · </span>' : ''}since ${fmtDate(o.since)}</span></td>${showCat ? `<td class="cat">${esc(o.cat)}</td>` : ''}<td>${crore(o.aum)}<span class="fund-meta">${o.aumQ ? esc(aumPeriodLabel(o.aumQ)) : ''}</span></td>${cols.map(c => `<td class="${cc(c)}"${c.heat ? ` style="${heatBg(c.heat(o))}"` : ''}>${c.cell(o)}</td>`).join('')}</tr>`).join('');
   $('tbl').innerHTML = `<thead>${head}</thead><tbody>${brow}${body}</tbody>`;
   let when;
   if (view === 'ret') when = `to <b>${fmtDate(R.D0)}</b>`;
@@ -1396,7 +1417,7 @@ function render() {
   else if (view === 'cost') when = `expense ratio: AMFI, <b>${TER && TER.asof ? fmtDate(Date.parse(TER.asof)) : (TER ? 'not loaded yet' : 'loading…')}</b>` + (YTM_CATS.has(R.ck) ? ` · YTM: AMC monthly portfolios, <b>${YTM && YTM.asof ? fmtDate(Date.parse(YTM.asof)) : 'not added yet'}</b> (shown when the papers with a YTM cover 90%+ of the fund)` : '');
   else if (view === 'phase') when = `<b>${fmtDate(me(120))} – ${fmtDate(M0)}</b>`;
   else when = `last ${winLabel(R.W)}, <b>${fmtDate(me(R.W))} – ${fmtDate(M0)}</b>`;
-  $('meta').innerHTML = `<b>${esc(R.label)}</b> · ${R.plan} · ${funds.length} funds · vs <b>${esc(R.yardLabel)}</b> · ${when}`;
+  $('meta').innerHTML = `<b>${esc(R.label)}</b> · ${R.plan} · ${starOnly ? `${funds.length} starred of ${R.funds.length}` : funds.length} funds · vs <b>${esc(R.yardLabel)}</b> · ${when}`;
   $('intro').innerHTML = INTRO[view].replace('__ASOF__', HOLD && HOLD.asof ? esc(HOLD.asof) : '—');
   const notes = [];
   if (R.plan === 'Regular') notes.push('Regular plans carry a higher expense ratio and the index has none (median gap to Direct: 1.2 pts a year, AMFI 30/10/2026).');
@@ -1408,7 +1429,17 @@ function render() {
 $('views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; sortKey = view === 'score' ? 'score' : null; sortDir = -1; $('views').querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); if (view === 'cost' && !TER) loadCostData().then(render); render(); });
 $('catTabs').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; activeCat = b.dataset.cat; render(); });
 $('showLead').addEventListener('change', e => { showLead = e.target.checked; render(); });
+$('starOnly').addEventListener('change', e => { starOnly = e.target.checked; render(); });
+function starFromLab(code) {
+  const R = RESULTS[activeCat], o = R && R.funds.find(f => String(f.code) === String(code)); if (!o) return;
+  const on = toggleStar(o.name, activeCat === '__other' ? (catKeyOf(o.r) || null) : activeCat);
+  setStatus(on ? `★ Starred: ${esc(o.name)}` : `Star removed: ${esc(o.name)}`);
+  render(); if (WB && WB.refresh) WB.refresh();
+  const m = $('modal').querySelector('[data-star]'); if (m && $('modalBg').style.display === 'flex') m.outerHTML = starBtnHtml(o, 'big');
+}
+$('modal').addEventListener('click', e => { const sb = e.target.closest('[data-star]'); if (sb) starFromLab(sb.dataset.star); });
 $('tbl').addEventListener('click', e => {
+  const sb = e.target.closest('[data-star]'); if (sb) { starFromLab(sb.dataset.star); return; }
   const n = e.target.closest('.fname'); if (n) { openDetail(n.dataset.code); return; }
   const th = e.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k;
   const col = columns(view, RESULTS[activeCat]).find(c => c.k === k);
@@ -1498,7 +1529,7 @@ function openDetail(code) {
       <div class="grid2">${capBlock}${secBlock}${stockBlock}${phBlock}</div>`;
   }
   $('modal').innerHTML = `<button class="close" title="Close (Esc)" onclick="document.getElementById('modalBg').style.display='none'">×</button>
-    <h2>${esc(o.name)}</h2><div class="meta">${esc(o.cat)} · ${R.plan} · vs ${esc(R.yardLabel)} · NAV ₹${o.lastNav.nav} on ${fmtDate(o.lastNav.t)}</div>
+    <h2>${esc(o.name)}${starBtnHtml(o, 'big')}</h2><div class="meta">${esc(o.cat)} · ${R.plan} · vs ${esc(R.yardLabel)} · NAV ₹${o.lastNav.nav} on ${fmtDate(o.lastNav.t)}</div>
     ${VALIDATION_FLAGS[code] ? `<div class="say warn">⚠ ${esc(VALIDATION_FLAGS[code])}</div>` : ''}
     <div class="tiles">${T.join('')}</div>
     <div class="grid2">
@@ -1527,10 +1558,10 @@ $('csvBtn').addEventListener('click', () => {
     const line = o => [o.cat || R.label, R.plan, o.name, o.code || '', n(o.aum), o.since ? fmtDate(o.since) : '', fmtDate(R.D0), o.endNav ? o.endNav.nav : '', ...TRAIL.map(t => n(o[t[0]])), ...LEADS.map(k => o.lead ? n(o.lead[k]) : ''),
       o.roll ? o.roll.n : '', o.roll ? n(o.roll.hit) : '', o.roll ? n(o.roll.med) : '', o.roll ? n(o.roll.worst) : '', o.roll ? n(o.roll.best) : '', n(o.upCap), n(o.downCap), n(o.capRatio), n(o.beta), n(o.alpha), n(o.sd), n(o.mdd), n(o.sortino), n(o.sharpe), n(o.te), n(o.ir),
       o.bets ? n(o.bets.activeShare) : '', o.bets ? n(o.bets.cash) : '', ...STYLE.map((s, i) => o.style && R.yRow.style ? n(o.style.w[i] - R.yRow.style.w[i]) : ''), n(o.drift), n(o.score), ...SCORE_PARTS.map(p => n(o[p.k]))];
-    rows.push(line({ ...R.yRow, name: R.yardLabel + ' (yardstick)', cat: R.label }), ...R.funds.map(line)); }
+    rows.push(line({ ...R.yRow, name: R.yardLabel + ' (yardstick)', cat: R.label }), ...shownFunds(R).map(line)); }
   const csv = rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
-  a.download = `Fund Selector - ${order.map(c => RESULTS[c].label).join(', ')} - ${RESULTS[order[0]].plan}.csv`; a.click();
+  a.download = `Fund Selector - ${starOnly ? 'Starred - ' : ''}${order.map(c => RESULTS[c].label).join(', ')} - ${RESULTS[order[0]].plan}.csv`; a.click();
 });
 
 // =====================================================================================
@@ -1656,6 +1687,13 @@ function getSelected() { return [...chipWrap.querySelectorAll('input:checked')].
 function updateSelCount() { const n = getSelected().length; $('selCount').textContent = n ? `${n} selected` : ''; }
 chipWrap.addEventListener('change', e => { if (e.target.matches('input')) e.target.parentElement.classList.toggle('on', e.target.checked); updateSelCount(); });
 $('favBtn').addEventListener('click', () => { const f = getFavs(); setSelected(f); runCategories(f); });
+$('starBtn').addEventListener('click', () => {
+  const S = Object.values(getStars()); if (!S.length) { setStatus('No starred funds yet. Load a category, then click ☆ next to a fund\'s name.'); return; }
+  const cks = CAT_ORDER.filter(c => S.some(x => x.ck === c));
+  if (!cks.length) { setStatus('Your starred funds came from a custom keyword search. Run that search again and tick Starred only.'); return; }
+  starOnly = true; $('starOnly').checked = true; setSelected(cks); runCategories(cks);
+});
+refreshStarBtn();
 $('loadCatsBtn').addEventListener('click', () => { const vals = getSelected(); if (customKeyword.value.trim()) vals.push('custom'); if (!vals.length) { setStatus('Select at least one category (or type a custom keyword).'); return; } runCategories(vals); });
 $('allBtn').addEventListener('click', () => runCategories(['all_categories']));
 $('clearCatsBtn').addEventListener('click', () => { setSelected([]); customKeyword.value = ''; });
@@ -2194,8 +2232,9 @@ function wbMake(D) { return (() => {
     g('wbCatLbl').textContent = cat;
     g('wbChips').innerHTML = sel.map(i => `<button type="button" class="wb-chip" data-rm="${i}" aria-label="Remove ${esc(F[i].n)}"><b>${esc(short(F[i].n))}</b><span>×</span></button>`).join('') || '<span class="wb-sub">No funds selected yet</span>';
     const q = norm(g('wbQ').value);
-    const L = inCat().filter(f => !q || f.key.includes(q)).sort((a, b) => a.n.localeCompare(b.n));
-    g('wbList').innerHTML = L.map(f => `<label><input type="checkbox" id="wbcb${f.i}" data-i="${f.i}" ${sel.includes(f.i) ? 'checked' : ''} ${!sel.includes(f.i) && sel.length >= 4 ? 'disabled' : ''}><span>${esc(f.n)}<small>${esc(f.a)} · ${mdate(f.d)}</small></span></label>`).join('') || '<div class="wb-empty">No fund matches that search.</div>';
+    const SK = Object.keys(getStars()), starH = n => { const k = holdKey(n); return SK.some(s => s === k || (s.length >= 12 && k.length >= 12 && (s.startsWith(k) || k.startsWith(s)))); };
+    const L = inCat().filter(f => !q || f.key.includes(q)).map(f => [f, starH(f.n)]).sort((a, b) => (b[1] - a[1]) || a[0].n.localeCompare(b[0].n));
+    g('wbList').innerHTML = L.map(([f, st]) => `<label><input type="checkbox" id="wbcb${f.i}" data-i="${f.i}" ${sel.includes(f.i) ? 'checked' : ''} ${!sel.includes(f.i) && sel.length >= 4 ? 'disabled' : ''}><span>${st ? '<b style="color:#e0a000" title="Starred in Fund Lab">★</b> ' : ''}${esc(f.n)}<small>${esc(f.a)} · ${mdate(f.d)}</small></span></label>`).join('') || '<div class="wb-empty">No fund matches that search.</div>';
   }
   function renderSide() {
     if (!sel.length) { g('wbSide').innerHTML = '<div class="wb-empty">Click "Change funds" above and pick up to 4 funds to compare.</div>'; return }
@@ -2320,7 +2359,7 @@ function wbMake(D) { return (() => {
   if (saved && cats.includes(saved.cat)) { cat = saved.cat; sel = (saved.sel || []).map(k => F.findIndex(f => f.key === k && f.c === cat)).filter(i => i >= 0) }
   if (!sel.length) { cat = 'Flexi Cap'; sel = ['Parag Parikh Flexi Cap Fund', 'HDFC Flexi Cap Fund', 'Motilal Oswal Flexicap Fund'].map(n => F.findIndex(f => f.n === n)).filter(i => i >= 0) }
   ovRef = sel[0] ?? null; g('wbCat').value = cat; setOpen(!sel.length); render();
-  return { showFund, has, asof: D.asof };
+  return { showFund, has, asof: D.asof, refresh: renderPicker };
 })(); }
 
 // =====================================================================================
