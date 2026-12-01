@@ -1,66 +1,178 @@
 {
- "updated": "2026-11-30T23:27:39Z",
+ "updated": "2026-12-01T19:56:40Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Shri Santosh Kumar Shukla takes charge as Executive Director, SEBI",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/shri-santosh-kumar-shukla-takes-charge-as-executive-director-sebi_106020.html",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "SEBI",
+   "title": "Technology Governance framework of Subsidiaries of Market Infrastructure Institutions (MIIs)",
+   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/technology-governance-framework-of-subsidiaries-of-market-infrastructure-institutions-miis-_99682.html",
+   "date": "2026-12-01",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Developments in India’s Balance of Payments during the Second Quarter (July-September) of 2026-27",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64095",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Sources of Variation in India’s Foreign Exchange Reserves during April-September 2026",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64094",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "RBI – Digital Payments Index for March 2026",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64090",
+   "date": "2026-12-01",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Change of Name of Andhra Pradesh Regional Office to Amaravati Regional Office",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64087",
+   "date": "2026-12-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Implementation of Section 51A of UAPA, 1967: Security Council 1267(1999) ISIL (Da'esh) and Al-Qaida Sanctions Committee amends its Sanctions List",
+   "url": "https://nsearchives.nseindia.com/content/circulars/ISC77713.zip",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77712.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77711.zip",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77710.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77709.pdf",
+   "date": "2026-12-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Face Value Split - S.P. Apparels Limited (SPAL)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77708.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77707.zip",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Change in name and symbol of Raj Oil Mills Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77705.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "FPI Participation in Exchange Traded Commodity Derivatives (ETCDs)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COM77704.zip",
+   "date": "2026-12-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Shree Siddhivinayak Greentech Industries Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77703.zip",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77702.zip",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "List of Securities Moving to Stage I of Graded Surveillance Measure (GSM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77701.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Debentures - IIFL Samasta Finance Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77700.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Discontinuation of Existing Encrypted Mechanism of Interactive Messages in CM, FO, CD and COM Segments - Reminder",
+   "url": "https://nsearchives.nseindia.com/content/circulars/MSD77699.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Temporary Suspension of fresh subscription under IDCW Options for certain schemes of Nippon India Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77698.zip",
+   "date": "2026-12-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Merger of certain schemes of Nippon India Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77697.zip",
+   "date": "2026-12-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Implementation of Section 51A of UAPA, 1967: Updates to UNSC's 1988(2011) Sanctions List: Amendment of 05 Entries",
+   "url": "https://nsearchives.nseindia.com/content/circulars/ISC77668.zip",
+   "date": "2026-12-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Imposition of Additional Margin in Gold & Silver (all variants)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COM77640.pdf",
+   "date": "2026-12-01",
+   "important": false
+  },
   {
    "src": "SEBI",
    "title": "Order in respect of Mr. Anil Gurjar in the matter of Unregistered Investment Adviser - Insight Research",
    "url": "https://www.sebi.gov.in/enforcement/orders/nov-2026/order-in-respect-of-mr-anil-gurjar-in-the-matter-of-unregistered-investment-adviser-insight-research_105999.html",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Revision of Effective date of amalgamation of Indian branches of Emirates NBD Bank (P.J.S.C.) with RBL Bank Limited",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64085",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Premature redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for premature redemption of SGB 2021-22 Series II due on December 01, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64084",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Monthly Data on India’s International Trade in Services for the Month of October 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64082",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "RBI issues final Guidelines for ‘on tap’ Licensing of Urban Co-operative Banks",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64081",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Lending and Deposit Rates of Scheduled Commercial Banks – November 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64080",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "All-India House Price Index for Q2:2026-27",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64079",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Financial Action Task Force (FATF) High risk and other monitored jurisdictions – October 28-30, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64078",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Performance of Private Corporate Business Sector during Q2:2026-27",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64077",
    "date": "2026-11-30",
    "important": true
   },
@@ -93,199 +205,24 @@
    "important": false
   },
   {
-   "src": "NSE",
-   "title": "Revised Applicable MWPL, Participant, Institutional Client & Non-Institutional Client Limits for Securities and ETFs - SLBS",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77694.zip",
-   "date": "2026-11-30",
+   "src": "SEBI",
+   "title": "Notice of attachment dated November 27, 2026 issued under RC 3166 of 2020 drawn against Phool Chand Bisay ( AIQPB4211L), Vinayak Homes and Real Estate (AADCV4004B), Jitendra Bisay (AFZPB2659A) and Yogendra Bisay (AFQPB2353A) in the matter of Vinayak Homes and Real Estate Limited",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/nov-2026/notice-of-attachment-dated-november-27-2026-issued-under-rc-3166-of-2020-drawn-against-phool-chand-bisay-aiqpb4211l-vinayak-homes-and-real-estate-aadcv4004b-jitendra-bisay-afzpb2659a-and-yog-_106019.html",
+   "date": "2026-11-27",
    "important": false
   },
   {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77693.pdf",
-   "date": "2026-11-30",
+   "src": "SEBI",
+   "title": "Notice of attachment dated November 27, 2026 issued under RC 4759 of 2022 drawn against Active Rural Development India Limited (AAJCA8863D), Dilip Kumar Diwakar (ABGPD2004E), Polanki Umashankar Rao (ATYPR9064L), Ganesh Kumar Singh (BMSPS6948C) and Vandana Saha (DFDPS3198A) in the matter of Active Rural Development Limited",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/nov-2026/notice-of-attachment-dated-november-27-2026-issued-under-rc-4759-of-2022-drawn-against-active-rural-development-india-limited-aajca8863d-dilip-kumar-diwakar-abgpd2004e-polanki-umashankar-rao-a-_106015.html",
+   "date": "2026-11-27",
    "important": false
   },
   {
-   "src": "NSE",
-   "title": "Order in respect of Mr. Anil Gurjar in the matter of Unregistered Investment Adviser - Insight Research",
-   "url": "https://nsearchives.nseindia.com/content/circulars/INVG77691.zip",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77689.zip",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Continuation of trading in Securities in Z Category",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77688.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77687.zip",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure under IBC",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77686.zip",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77685.zip",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Quantity Freeze Limits for Indices",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP77683.pdf",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Dissemination of Position Limits file on extranet folder for Indices in Equity Derivatives segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77682.pdf",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Aditya Birla Sun Life Fixed Maturity Plan-Series VD (93 days) NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77681.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Simplification of client on-boarding and rationalisation of risk management framework at KYC Registration Agencies",
-   "url": "https://nsearchives.nseindia.com/content/circulars/INSP77680.pdf",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77679.pdf",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77678.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of equity shares of Infinium Pharmachem Limited on Capital Market Segment (Main Board) pursuant to migration from SME Emerge platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77677.zip",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Face Value Split - Kapston Services Limited (KAPSTON)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77676.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77675.zip",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Introduction of Weekly frequency in SWP & STP under certain Schemes of Dyna SIF of 360 one Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77674.zip",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Revoke of Temporary Suspension for subscription in certain scheme of HSBC Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77673.zip",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Temporary Suspension of Existing subscriptions in certain Schemes of Aditya Birla Sun Life Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77671.zip",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Temporary Suspension of Existing subscriptions in certain Schemes of Franklin Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77670.zip",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77669.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Extension of allotment date & NFO close date for Bandhan Nifty Commodities Index Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77667.zip",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Trustmf Balanced Advantage Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77666.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Whiteoak Capital - Contra Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77665.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trading of Rights Entitlements pursuant to Rights Issue of Bonlon Industries Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77664.pdf",
-   "date": "2026-11-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Due Date Rates (DDR) - Monthly Electricity Futures in Commodity Derivatives Segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COM77663.pdf",
-   "date": "2026-11-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Total Surrender of Membership_SVCM Securities Private Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COMP77662.pdf",
-   "date": "2026-11-30",
+   "src": "SEBI",
+   "title": "Notice of attachment dated November 27, 2026 issued under RC 3488 of 2021 drawn against M.L. Nagda (AAOPN7420K), A.R.Shingewar (AABPS3329R) and Madangopal Murllidhar Mundhra (AKBPM2697N) in the matter of Liberty Phosphate Limited",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/nov-2026/notice-of-attachment-dated-november-27-2026-issued-under-rc-3488-of-2021-drawn-against-m-l-nagda-aaopn7420k-a-r-shingewar-aabps3329r-and-madangopal-murllidhar-mundhra-akbpm2697n-in-the-matter-_106013.html",
+   "date": "2026-11-27",
    "important": false
   },
   {
@@ -350,52 +287,24 @@
    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13763&Mode=0",
    "date": "2026-11-27",
    "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "Half-yearly review of -Significant Indices- under SEBI (Index Providers) Regulations, 2024",
-   "url": "https://www.sebi.gov.in/legal/circulars/nov-2026/half-yearly-review-of-significant-indices-under-sebi-index-providers-regulations-2024_105853.html",
-   "date": "2026-11-25",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Simplification of client on-boarding and rationalisation of risk management framework at KYC Registration Agencies",
-   "url": "https://www.sebi.gov.in/legal/circulars/nov-2026/simplification-of-client-on-boarding-and-rationalisation-of-risk-management-framework-at-kyc-registration-agencies_105839.html",
-   "date": "2026-11-25",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Caution to investors regarding impersonation of SEBI registered intermediaries on closed user groups of social media platforms",
-   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/nov-2026/caution-to-investors-regarding-impersonation-of-sebi-registered-intermediaries-on-closed-user-groups-of-social-media-platforms_105944.html",
-   "date": "2026-11-23",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Advisory Regarding Unregulated Pre-listing Premium often called as Grey Market Premium (GMP) for Upcoming Initial Public Offers (IPOs)",
-   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/nov-2026/advisory-regarding-unregulated-pre-listing-premium-often-called-as-grey-market-premium-gmp-for-upcoming-initial-public-offers-ipos-_105942.html",
-   "date": "2026-11-23",
-   "important": false
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   8
+   9
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   8
+   4
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   31,
-   29
+   20,
+   19
   ]
  },
  "errors": []
