@@ -309,6 +309,28 @@
   .starbtn.big{font-size:22px; margin-left:8px; vertical-align:-2px;}
   button.starred{background:#fff8e6; color:var(--dark); border:1.5px solid #f3cf7a;}
   .cbtn.nostar{opacity:.45;}
+  .cmp-in{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;}
+  .cmp-in #cmpQ{flex:1 1 320px; min-width:220px; padding:9px 11px; border:1.5px solid var(--line); border-radius:8px; font-size:14px;}
+  .cmp-in .field{margin:0;}
+  .cmp-chips, .cmp-stars{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center;}
+  .cmp-chip{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:5px 6px 5px 10px; font-size:13px; font-weight:600;}
+  .cmp-chip i{width:10px; height:10px; border-radius:50%; display:inline-block;}
+  .cmp-chip button{border:none; background:#eef2f0; border-radius:50%; width:22px; height:22px; padding:0; line-height:22px; cursor:pointer; color:var(--dark);}
+  .cmp-stars .lbl{font-size:12.5px; color:var(--muted);} .cmp-stars button{font-size:12.5px; padding:4px 10px; border-radius:16px; background:#fff8e6; border:1.5px solid #f3cf7a; color:var(--dark); cursor:pointer;}
+  .cmp-stars button[disabled]{opacity:.45; cursor:default;}
+  table.cmpt{font-size:14px;} table.cmpt thead th{text-align:center; white-space:normal; min-width:150px; vertical-align:bottom; cursor:default; font-size:11.5px;}
+  table.cmpt thead th:first-child{min-width:170px; text-align:left;}
+  table.cmpt td{text-align:center;} table.cmpt td.l{text-align:left; white-space:normal; color:var(--dark);} table.cmpt td.l small{display:block; color:var(--muted); font-size:11.5px;}
+  table.cmpt th.sk, table.cmpt td.sk{position:sticky; left:0; z-index:2;} table.cmpt td.sk{background:#fff;} table.cmpt thead th.sk{z-index:3;}
+  table.cmpt tr.grp td{background:#eef5f0 !important; font-family:Montserrat,sans-serif; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--primary); text-align:left; padding-top:12px;}
+  table.cmpt td.best{background:#e3f3e8 !important; font-weight:700;}
+  table.cmpt td.idx{background:#FFF8E6 !important; color:#6b6470;}
+  .cmp-dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:0;}
+  .cmp-h .sub{display:block; font-weight:500; text-transform:none; letter-spacing:0; font-size:10.5px; opacity:.9; margin-top:3px;}
+  .cmp .h2h td{white-space:normal;}
+  .cmp .grid2 > *, .cmp .card2{min-width:0;}
+  .cmp-h .cmp-dot{box-shadow:0 0 0 2px #fff;}
+  @media (max-width:600px){ table.cmpt thead th:first-child, table.cmpt td.sk{min-width:120px; max-width:130px;} table.cmpt thead th{min-width:120px;} }
   .favbtn{font-size:14px; padding:0 5px; margin-right:6px; border:1px solid var(--line); background:#fff; color:#c9c2cc; border-radius:5px; line-height:20px;} .favbtn.on{color:#c98a00; border-color:#f3cf7a; background:#fff8e6;}
   @media (max-width:760px){ .gaprow{grid-template-columns:64px 1fr 40px;} .gaprow .gs{grid-column:1/-1;} }
   .seg{display:inline-flex; border:1.5px solid var(--line); border-radius:7px; overflow:hidden;}
@@ -428,6 +450,7 @@ body.dragging #dropVeil{display:flex}
 
   <div class="appswitch" id="pages">
     <button class="on" data-page="lab">Fund Lab</button>
+    <button data-page="cmp">Compare funds</button>
     <button data-page="wb">Holdings Workbench</button>
     <button data-page="flow">Money flow</button>
     <button data-page="build">Portfolio builder</button>
@@ -556,6 +579,25 @@ body.dragging #dropVeil{display:flex}
   </section>
 
   <!-- ===================== BACK-TEST ===================== -->
+  <!-- ===================== COMPARE FUNDS ===================== -->
+  <section id="page-cmp" class="hide">
+    <div class="panel cmp">
+      <h3 style="margin-top:0">Compare funds side by side <span class="sub">any category · same dates · same yardstick</span></h3>
+      <div class="cmp-in">
+        <input id="cmpQ" list="cmpNames" placeholder="Type a fund name, e.g. Parag Parikh Flexi Cap Regular" autocomplete="off">
+        <datalist id="cmpNames"></datalist>
+        <button type="button" id="cmpAdd">+ Add</button>
+        <div class="field"><label>Common yardstick</label><select id="cmpIdx"><option value="NIFTY 500" selected>Nifty 500 TRI</option><option value="NIFTY 50">Nifty 50 TRI</option><option value="NIFTY 100">Nifty 100 TRI</option><option value="NIFTY LARGEMIDCAP 250">Nifty LargeMidcap 250 TRI</option><option value="NIFTY MIDCAP 150">Nifty Midcap 150 TRI</option><option value="NIFTY SMALLCAP 250">Nifty Smallcap 250 TRI</option><option value="NIFTY500 MULTICAP 50:25:25">Nifty500 Multicap 50:25:25 TRI</option></select></div>
+        <div class="field"><label>Window for risk</label><select id="cmpWin"><option value="36">3 years</option><option value="60" selected>5 years</option><option value="120">10 years</option></select></div>
+        <button type="button" class="primary" id="cmpGo">Compare</button>
+      </div>
+      <div id="cmpChips" class="cmp-chips"></div>
+      <div id="cmpStars" class="cmp-stars"></div>
+      <div class="meta" id="cmpStatus" style="margin:8px 0 0">Add 2 to 5 funds (any categories), then click Compare.</div>
+    </div>
+    <div id="cmpOut"></div>
+  </section>
+
   <section id="page-bt" class="hide">
     <div class="panel">
       <h3>Would these numbers have picked better funds? <span class="sub">tested on past data only</span></h3>
@@ -1437,7 +1479,8 @@ function starFromLab(code) {
   render(); if (WB && WB.refresh) WB.refresh();
   const m = $('modal').querySelector('[data-star]'); if (m && $('modalBg').style.display === 'flex') m.outerHTML = starBtnHtml(o, 'big');
 }
-$('modal').addEventListener('click', e => { const sb = e.target.closest('[data-star]'); if (sb) starFromLab(sb.dataset.star); });
+$('modal').addEventListener('click', e => { const sb = e.target.closest('[data-star]'); if (sb) starFromLab(sb.dataset.star);
+  const cb = e.target.closest('[data-cmpadd]'); if (cb) CMP.add(cb.dataset.cmpadd).then(ok => { const n = CMP.list.length; cb.textContent = ok ? `✓ Added (${n} in Compare)` : cb.textContent; setStatus(ok ? `Added to Compare funds (${n} picked). Open the <b>Compare funds</b> tab when ready.` : $('cmpStatus').innerHTML); }); });
 $('tbl').addEventListener('click', e => {
   const sb = e.target.closest('[data-star]'); if (sb) { starFromLab(sb.dataset.star); return; }
   const n = e.target.closest('.fname'); if (n) { openDetail(n.dataset.code); return; }
@@ -1529,7 +1572,7 @@ function openDetail(code) {
       <div class="grid2">${capBlock}${secBlock}${stockBlock}${phBlock}</div>`;
   }
   $('modal').innerHTML = `<button class="close" title="Close (Esc)" onclick="document.getElementById('modalBg').style.display='none'">×</button>
-    <h2>${esc(o.name)}${starBtnHtml(o, 'big')}</h2><div class="meta">${esc(o.cat)} · ${R.plan} · vs ${esc(R.yardLabel)} · NAV ₹${o.lastNav.nav} on ${fmtDate(o.lastNav.t)}</div>
+    <h2>${esc(o.name)}${starBtnHtml(o, 'big')} <button type="button" class="ghost" data-cmpadd="${o.code}" style="font-size:12.5px;padding:5px 10px;vertical-align:4px" title="Add this fund to the Compare funds page">⇄ Compare</button></h2><div class="meta">${esc(o.cat)} · ${R.plan} · vs ${esc(R.yardLabel)} · NAV ₹${o.lastNav.nav} on ${fmtDate(o.lastNav.t)}</div>
     ${VALIDATION_FLAGS[code] ? `<div class="say warn">⚠ ${esc(VALIDATION_FLAGS[code])}</div>` : ''}
     <div class="tiles">${T.join('')}</div>
     <div class="grid2">
@@ -1563,6 +1606,166 @@ $('csvBtn').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
   a.download = `Fund Selector - ${starOnly ? 'Starred - ' : ''}${order.map(c => RESULTS[c].label).join(', ')} - ${RESULTS[order[0]].plan}.csv`; a.click();
 });
+
+// =====================================================================================
+// Compare funds: 2–5 funds from any categories, measured on the same dates against the same yardstick
+// =====================================================================================
+const CMP = (() => {
+  const COLS = ['#005826', '#934E32', '#d99a00', '#3f6fa8', '#8a4f9e'], MAX = 5;
+  let list = [], uni = null, byName = null, byCode = null;
+  const st = (h, err) => { const s = $('cmpStatus'); s.innerHTML = h; s.classList.toggle('err', !!err); };
+  const short = n => String(n || '').replace(/\s*[-–]?\s*\b(regular|direct)\b(\s+plan)?/ig, m => /direct/i.test(m) ? ' ·Direct·' : '').replace(/\s*[-–]?\s*\bgrowth\b.*$/i, '').replace(/\s*[-–]\s*$/, '').replace(/\s*·Direct·\s*/, ' (Direct) ').replace(/\s+/g, ' ').trim();
+  async function ensureUni() {
+    if (uni) return uni;
+    st('<span class="spinner"></span>Loading the fund list (~9 MB, once per session)…');
+    const data = await ensureMasterData();
+    uni = data.filter(r => isActive(r) && r.scheme_option === 'Growth' && !isETF(r));
+    byName = new Map(uni.map(r => [String(r.scheme_name).toLowerCase(), r])); byCode = new Map(uni.map(r => [String(r.scheme_code), r]));
+    $('cmpNames').innerHTML = uni.map(r => r.scheme_name).sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">`).join('');
+    idle(); return uni;
+  }
+  const idle = () => st(list.length >= 2 ? `${list.length} funds picked. Add more (up to ${MAX}) or click <b>Compare</b>.` : list.length ? '1 fund picked. Add at least one more.' : 'Add 2 to 5 funds (any categories), then click Compare.');
+  function starRow(s) { const hit = s.n && byName.get(String(s.n).toLowerCase()); if (hit) return hit; const hk = holdKey(s.n), plan = $('plan').value; return uni.find(r => holdKey(r.scheme_name) === hk && planGroup(r) === plan) || null; }
+  function renderPicks() {
+    $('cmpChips').innerHTML = list.map((c, i) => { const r = byCode && byCode.get(c); return `<span class="cmp-chip" title="${esc(r ? r.scheme_name : c)}"><i style="background:${COLS[i]}"></i>${esc(r ? short(r.scheme_name) : c)}<button type="button" data-rm="${c}" title="Remove" aria-label="Remove">×</button></span>`; }).join('');
+    const S = Object.values(getStars());
+    if (!S.length) { $('cmpStars').innerHTML = '<span class="lbl">Tip: funds you star (☆) in Fund Lab appear here for one-click adding.</span>'; return; }
+    if (!uni) { $('cmpStars').innerHTML = ''; return; }
+    const rows = [...new Map(S.map(starRow).filter(Boolean).map(r => [String(r.scheme_code), r])).values()].sort((a, b) => a.scheme_name.localeCompare(b.scheme_name));
+    $('cmpStars').innerHTML = rows.length ? '<span class="lbl">★ Starred:</span>' + rows.map(r => `<button type="button" data-addc="${r.scheme_code}" title="${esc(r.scheme_name)}" ${list.includes(String(r.scheme_code)) || list.length >= MAX ? 'disabled' : ''}>+ ${esc(short(r.scheme_name))}</button>`).join('') : '';
+  }
+  async function add(code) {
+    code = String(code); await ensureUni();
+    if (list.includes(code)) { st('That fund is already in the list.'); return false; }
+    if (list.length >= MAX) { st(`Up to ${MAX} funds at a time. Remove one first.`); return false; }
+    if (!byCode.has(code)) { st('That fund was not found in the active fund list.', true); return false; }
+    list.push(code); renderPicks(); idle(); return true;
+  }
+  async function addTyped() {
+    await ensureUni(); const q = $('cmpQ').value.trim().toLowerCase(); if (!q) return;
+    let r = byName.get(q);
+    if (!r) { const words = q.split(/\s+/).filter(Boolean), hits = uni.filter(x => { const n = x.scheme_name.toLowerCase(); return words.every(w => n.includes(w)); }); if (hits.length === 1) r = hits[0]; else { st(hits.length ? `${hits.length} funds match "${esc($('cmpQ').value)}". Pick one from the suggestions.` : `No active growth fund matches "${esc($('cmpQ').value)}".`, !hits.length); return; } }
+    if (await add(r.scheme_code)) $('cmpQ').value = '';
+  }
+  const r3 = arr => { const o = []; for (let k = 0; k <= 84; k++) { const e = valAt(arr, k), s = valAt(arr, k + 36); o.push(e && s ? (Math.pow(e.nav / s.nav, 1 / 3) - 1) * 100 : null); } return o; };
+  async function run() {
+    if (list.length < 2) { st('Add at least 2 funds to compare.'); return; }
+    try {
+      await ensureUni();
+      st('<span class="spinner"></span>Loading index, holdings and cost data…');
+      await loadTRI(); await loadHoldings(); await loadCostData();
+      st('<span class="spinner"></span>Fetching NAV history…');
+      await fetchNavs(list);
+      const bk = $('cmpIdx').value, W = +$('cmpWin').value, rfA = (parseFloat($('rf').value) || 0) / 100, Y = TRI.idx[bk];
+      if (!Y) throw new Error('index data missing for ' + bk);
+      const yard = Y.arr, yd = DAILY && DAILY[bk], yLab = Y.label + ' TRI';
+      const F = list.map((c, i) => ({ code: c, r: byCode.get(c), arr: NAVS[c], col: COLS[i] })).filter(f => f.r && f.arr && f.arr.length);
+      const miss = list.filter(c => !F.some(f => f.code === c)).map(c => byCode.get(c) ? short(byCode.get(c).scheme_name) : c);
+      if (F.length < 2) throw new Error('NAV history could not be loaded for at least 2 of the funds');
+      const endT = Math.min(...F.map(f => f.arr[f.arr.length - 1].t), yd ? yd[yd.length - 1].t : Infinity);
+      for (const f of F) {
+        const ck = catKeyOf(f.r), own = ck && TIER1[ck] && TRI.idx[TIER1[ck].bench] ? TIER1[ck].bench : null, aum = parseFloat(f.r.aaum_cr_quarterly_avg);
+        Object.assign(f, { name: f.r.scheme_name, sn: short(f.r.scheme_name), cat: normCat(f.r), plan: planGroup(f.r), since: f.arr[0].t, aum: isNaN(aum) ? null : aum, aumQ: f.r.aaum_quarter,
+          tr: trailing(f.arr, endT), an: analyse(f.arr, yard, W, rfA), cal: Object.fromEntries(calYears(f.arr).map(x => [x.y, x.r])), r3: r3(f.arr), hist: histMonths(f.arr) });
+        f.ownLab = own ? TRI.idx[own].label : null; f.ownRoll = own ? rolling3(f.arr, TRI.idx[own].arr) : null;
+        f.hold = findHoldings(f.name); f.b = f.hold ? bets(f.hold, bk) : null;
+        const t = terOf(f.name); f.ter = t ? (f.plan === 'Direct' ? t.dir : t.reg) : null;
+      }
+      const yr = { tr: yd ? trailing(yd, endT) : {}, an: analyse(yard, yard, W, rfA), cal: calYears(yard), hist: histMonths(yard) };
+      draw(F, { bk, yLab, W, endT, yr, yard });
+      st(`Compared ${F.length} funds · returns to ${fmtDate(endT)} · yardstick ${esc(yLab)}${miss.length ? ` · <span class="warn">⚠ no NAV data for ${esc(miss.join(', '))}</span>` : ''}`);
+    } catch (e) { console.error(e); st('Could not complete: ' + esc(e.message) + '. Nothing has been estimated; please retry.', true); }
+  }
+  function growthChart(F, yard, yLab, yHist) {
+    const M = Math.min(120, yHist, ...F.map(f => f.hist)); if (M < 12) return '';
+    const ser = [...F.map(f => ({ col: f.col, lab: f.sn, arr: f.arr, dash: '' })), { col: '#9a929e', lab: yLab, arr: yard, dash: '5 4' }].map(s => { const b = valAt(s.arr, M); const pts = []; for (let k = M; k >= 0; k--) { const p = valAt(s.arr, k); pts.push(p && b ? p.nav / b.nav * 100000 : null); } return { ...s, pts }; });
+    const all = ser.flatMap(s => s.pts).filter(isNum), lo = Math.min(...all), hi = Math.max(...all), w = 760, h = 260, L = 64, R = 10, T = 12, B = 28, iw = w - L - R, ih = h - T - B;
+    const x = i => L + i / M * iw, y = v => T + (1 - (v - lo) / (hi - lo || 1)) * ih, lk = v => '₹' + (v / 100000).toFixed(2) + ' L';
+    const ticks = []; for (let k = M; k >= 0; k--) if (new Date(me(k)).getUTCMonth() === 11) ticks.push([M - k, new Date(me(k)).getUTCFullYear()]);
+    const step = Math.max(1, Math.ceil(ticks.length / 10));
+    const svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#fafcfb;border-radius:8px;font-family:Calibri,sans-serif">
+      ${[lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${w - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#e6ebe8"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="11" fill="#6b6470" text-anchor="end">${lk(v)}</text>`).join('')}
+      ${ticks.filter((t, i) => i % step === 0).map(([i, yy]) => `<text x="${x(i).toFixed(1)}" y="${h - 8}" font-size="11" fill="#6b6470" text-anchor="middle">${yy}</text>`).join('')}
+      ${ser.map(s => `<polyline fill="none" stroke="${s.col}" stroke-width="${s.dash ? 1.6 : 2.2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} points="${s.pts.map((v, i) => isNum(v) ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : '').filter(Boolean).join(' ')}"><title>${esc(s.lab)}: ${lk(s.pts[s.pts.length - 1])}</title></polyline>`).join('')}
+    </svg>`;
+    const legend = ser.map(s => `<span><span class="sw" style="background:${s.col}"></span>${esc(s.lab)} <b>${lk(s.pts[s.pts.length - 1])}</b></span>`).join('');
+    return `<div class="card2" style="margin-top:14px"><div class="ct">Growth of ₹1,00,000 <span class="ctsub">invested ${fmtDate(me(M))}, value at ${fmtDate(me(0))} · month-ends · ${Math.round(M / 12 * 10) / 10} years (the shortest history among these funds, up to 10)</span></div><div class="legend" style="margin:0 0 6px">${legend}</div><div style="overflow-x:auto"><div style="min-width:560px">${svg}</div></div></div>`;
+  }
+  function draw(F, X) {
+    const { yLab, W, endT, yr } = X, n = F.length;
+    const hasB = F.some(f => f.b), asLab = HOLD_BENCH[X.bk] || null;
+    const head = `<tr><th class="sk l">&nbsp;</th>${F.map(f => `<th class="cmp-h" title="${esc(f.name)}"><span class="cmp-dot" style="background:${f.col}"></span>${esc(f.sn)}<span class="sub">${esc(f.cat)} · ${f.plan}</span></th>`).join('')}<th class="cmp-h" style="background:#6b6470">${esc(yLab)}<span class="sub">common yardstick</span></th></tr>`;
+    // rows: [label, sub, getter, formatter, better ('hi' | 'lo' | null), index value]
+    const G = (t, s) => `<tr class="grp"><td class="sk" colspan="${n + 2}">${t}${s ? ` <span style="text-transform:none;font-weight:500;color:var(--muted);letter-spacing:0"> · ${s}</span>` : ''}</td></tr>`;
+    const row = (lab, sub, get, fmt, better, iv) => {
+      const v = F.map(get), nums = v.filter(isNum), best = better && nums.length >= 2 ? (better === 'hi' ? Math.max(...nums) : Math.min(...nums)) : null;
+      return `<tr><td class="sk l">${lab}${sub ? `<small>${sub}</small>` : ''}</td>${v.map(x => `<td class="${isNum(best) && isNum(x) && Math.abs(x - best) < 1e-9 ? 'best' : ''}">${isNum(x) ? fmt(x) : na}</td>`).join('')}<td class="idx">${isNum(iv) ? fmt(iv) : (iv === undefined ? '' : na)}</td></tr>`;
+    };
+    const txtRow = (lab, sub, cells, iv = '') => `<tr><td class="sk l">${lab}${sub ? `<small>${sub}</small>` : ''}</td>${cells.map(c => `<td>${c}</td>`).join('')}<td class="idx">${iv}</td></tr>`;
+    const P = pct, S = v => spct(v).replace(/(\.\d)\d%$/, '$1%'), PT = pts;
+    const capOf = (f, k) => f.b && f.b.capF ? f.b.capF[k] || 0 : null;
+    const body = [
+      G('Returns', `all to ${fmtDate(endT)}, the same date for every fund`),
+      ...[['r1y', '1 year'], ['r3y', '3 years'], ['r5y', '5 years'], ['r10y', '10 years']].map(([k, l]) => row(l, k === 'r1y' ? 'absolute %' : '% a year', f => f.tr[k], P, 'hi', yr.tr[k])),
+      G('Consistency vs ' + esc(yLab), 'every 3-year period in the last 10 years'),
+      row('Beat the yardstick', 'share of 3-year periods', f => f.an.roll ? f.an.roll.hit : null, v => v.toFixed(0) + '%', 'hi'),
+      row('Typical lead', 'pts a year (median)', f => f.an.roll ? f.an.roll.med : null, PT, 'hi'),
+      row('Worst 3-year lead', 'pts a year', f => f.an.roll ? f.an.roll.worst : null, PT, 'hi'),
+      txtRow('Beat its own category index', 'for reference: each fund\'s official index', F.map(f => f.ownRoll ? `${f.ownRoll.hit.toFixed(0)}%<small class="fund-meta">${esc(f.ownLab)}</small>` : na)),
+      G('Risk', `last ${winLabel(W)}, vs ${esc(yLab)}`),
+      row('Volatility', '% a year, lower = smoother', f => f.an.sd, P, 'lo', yr.an.sd),
+      row('Biggest fall', 'peak to bottom, month-ends', f => f.an.mdd, P, 'hi', yr.an.mdd),
+      row('Down capture', 'index falls ₹100 → fund falls ₹…', f => f.an.downCap, v => v.toFixed(0), 'lo', 100),
+      row('Up capture', 'index rises ₹100 → fund rises ₹…', f => f.an.upCap, v => v.toFixed(0), 'hi', 100),
+      row('Sortino ratio', 'return per unit of downside risk', f => f.an.sortino, f2, 'hi', yr.an.sortino),
+      row('Beta', '1 = moves with the yardstick', f => f.an.beta, f2, null, 1),
+      ...(hasB ? [G('What it owns', `AMC portfolios ${esc((HOLD && HOLD.asof) || '')}`),
+        txtRow('Company size', 'large · mid · small', F.map(f => f.b && f.b.capF ? `${capBar(f.b.capF, 110)}<small class="fund-meta">${capTxt(f.b.capF)}</small>` : na)),
+        row('Large caps', '% of shares held', f => capOf(f, 'L'), v => v.toFixed(0) + '%', null),
+        row('Mid caps', '% of shares held', f => capOf(f, 'M'), v => v.toFixed(0) + '%', null),
+        row('Small caps', '% of shares held', f => capOf(f, 'S'), v => v.toFixed(0) + '%', null),
+        row('Foreign stocks', '% of shares held', f => capOf(f, 'F'), v => v.toFixed(0) + '%', null),
+        row('Cash & other', '% of the fund', f => f.b ? f.b.cash : null, v => v.toFixed(1) + '%', null),
+        row('Number of stocks', '', f => f.b ? f.b.nStocks : null, v => v.toFixed(0), null),
+        row('Top 10 stocks', '% of the fund', f => f.b ? f.b.top10 : null, v => v.toFixed(0) + '%', null),
+        ...(asLab ? [row('Different from ' + esc(asLab), 'active share, % of the portfolio', f => f.b ? f.b.activeShare : null, v => v.toFixed(0) + '%', null)] : [])] : []),
+      G('Size & cost', ''),
+      row('Fund size', 'AUM ₹ Cr, quarterly average', f => f.aum, v => Math.round(v).toLocaleString('en-IN'), null),
+      row('Expense ratio', `% a year, ${F.every(f => f.plan === 'Direct') ? 'Direct' : F.every(f => f.plan === 'Regular') ? 'Regular' : 'own'} plan`, f => f.ter, v => v.toFixed(2) + '%', 'lo'),
+      txtRow('Running since', 'first NAV', F.map(f => fmtDate(f.since))),
+    ].join('');
+    const noB = F.filter(f => !f.b).map(f => f.sn);
+    // head to head on rolling 3-year returns
+    const h2h = (a, b) => { let w = 0, k = 0; const d = []; for (let i = 0; i < a.r3.length; i++) if (isNum(a.r3[i]) && isNum(b.r3[i])) { k++; if (a.r3[i] > b.r3[i]) w++; d.push(a.r3[i] - b.r3[i]); } return k >= 12 ? { w, k, share: w / k * 100, med: median(d) } : null; };
+    const h2hRows = F.map(a => `<tr><td class="sk l"><span class="cmp-dot" style="background:${a.col}"></span>${esc(a.sn)}</td>${F.map(b => { if (a === b) return `<td class="na">—</td>`; const z = h2h(a, b); return `<td>${z ? `<b class="${z.share > 50 ? 'up' : z.share < 50 ? 'down' : ''}">${z.share.toFixed(0)}%</b><small class="fund-meta">${PT(z.med)} pts · ${z.k} periods</small>` : na}</td>`; }).join('')}</tr>`).join('');
+    const ovPairs = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (F[i].hold && F[j].hold) ovPairs.push([F[i], F[j], pbOv(F[i].hold, F[j].hold)]);
+    const ovCol = v => v > 50 ? '#f6d5cc' : v > 35 ? '#fbe7b5' : '#dcefe2';
+    const ovHtml = ovPairs.length ? `<div class="card2"><div class="ct">Common holdings <span class="ctsub">% of money in the same stocks · green ≤35%, amber 35–50%, red over 50%</span></div><table class="mini plain"><tbody>${ovPairs.map(([a, b, v]) => `<tr><td class="l" style="white-space:normal"><span class="cmp-dot" style="background:${a.col}"></span>${esc(a.sn)} <span class="na">&amp;</span> <span class="cmp-dot" style="background:${b.col}"></span>${esc(b.sn)}</td><td><b style="background:${ovCol(v)};padding:2px 8px;border-radius:6px">${v.toFixed(0)}%</b></td></tr>`).join('')}</tbody></table></div>` : '';
+    const ylabs = yr.cal.map(c => c.y), ycal = Object.fromEntries(yr.cal.map(c => [c.y, c.r]));
+    const calHtml = `<div class="card2"><div class="ct">Calendar years <span class="ctsub">% return · green = best of these funds that year</span></div><div class="tablewrap"><table class="mini cmpt"><thead><tr><th class="sk l">Year</th>${F.map(f => `<th class="cmp-h" title="${esc(f.name)}"><span class="cmp-dot" style="background:${f.col}"></span>${esc(f.sn)}</th>`).join('')}<th style="background:#6b6470">${esc(yLab)}</th></tr></thead><tbody>${ylabs.map(l => row(l, '', f => f.cal[l], P, 'hi', ycal[l])).join('')}</tbody></table></div></div>`;
+    $('cmpOut').innerHTML = `<div class="panel cmp">
+      <div class="note"><b>Same dates, same yardstick:</b> every fund is measured against ${esc(yLab)} over the same periods, so funds from different categories compare fairly. Green = best of these funds on that line (not shown where "better" depends on the client). These numbers describe past behaviour; our back-test found they don't predict who leads next, so use them to see each fund's trade-off (return vs falls, what it owns), not to pick a winner.</div>
+      <div class="tablewrap"><table class="cmpt"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+      ${noB.length && hasB ? `<div class="meta" style="margin-top:6px">Not in the holdings data yet: ${esc(noB.join(', '))}.</div>` : ''}
+      ${growthChart(F, X.yard, yLab, yr.hist)}
+      <div class="grid2" style="margin-top:14px">
+        <div class="card2 h2h"><div class="ct">Head to head <span class="ctsub">every 3-year period in the last 10 years</span></div><div class="meta" style="margin:0 0 6px">How often the fund on the <b>left</b> returned more than the fund at the <b>top</b>, and the typical gap.</div><div class="tablewrap"><table class="mini cmpt"><thead><tr><th class="sk l">&nbsp;</th>${F.map(f => `<th class="cmp-h" title="${esc(f.name)}"><span class="cmp-dot" style="background:${f.col}"></span>${esc(f.sn)}</th>`).join('')}</tr></thead><tbody>${h2hRows}</tbody></table></div></div>
+        ${ovHtml}
+      </div>
+      <div style="margin-top:14px">${calHtml}</div>
+    </div>`;
+  }
+  // wiring
+  $('cmpAdd').addEventListener('click', addTyped);
+  $('cmpQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTyped(); } });
+  $('cmpQ').addEventListener('change', () => { if (byName && byName.has($('cmpQ').value.trim().toLowerCase())) addTyped(); });
+  $('cmpGo').addEventListener('click', run);
+  $('page-cmp').addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]'); if (rm) { list = list.filter(c => c !== rm.dataset.rm); renderPicks(); idle(); return; }
+    const ad = e.target.closest('[data-addc]'); if (ad && !ad.disabled) add(ad.dataset.addc);
+  });
+  return { open: () => { renderPicks(); ensureUni().then(renderPicks).catch(err => st('The fund list could not load: ' + esc(err.message), true)); }, add, run, get list() { return list; } };
+})();
 
 // =====================================================================================
 // Back-test: score with data up to each past October, compare with the next 3 years
@@ -1701,7 +1904,7 @@ $('clearCatsBtn').addEventListener('click', () => { setSelected([]); customKeywo
 $('saveFavLink').addEventListener('click', () => { const vals = getSelected(); if (!vals.length) { setStatus('Select the categories you want as Favorites first.'); return; } setStatus(saveFavs(vals) ? `Favorites saved: ${vals.map(v => CAT_LABEL[v]).join(', ')}.` : 'Could not save Favorites in this browser.'); refreshFavBtn(); });
 $('resetFavLink').addEventListener('click', () => { try { localStorage.removeItem(FAV_KEY); } catch (e) {} refreshFavBtn(); setStatus('Favorites reset to Large, Flexi, Small, Mid, Large & Mid Cap.'); });
 refreshFavBtn();
-$('pages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (!b) return; $('pages').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ['lab', 'bt', 'bench', 'method', 'xray', 'build', 'wb', 'flow'].forEach(p => $('page-' + p).classList.toggle('hide', p !== b.dataset.page)); if (b.dataset.page === 'bench') renderBench(); if (b.dataset.page === 'flow') FLOW.open(); });
+$('pages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (!b) return; $('pages').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ['lab', 'cmp', 'bt', 'bench', 'method', 'xray', 'build', 'wb', 'flow'].forEach(p => $('page-' + p).classList.toggle('hide', p !== b.dataset.page)); if (b.dataset.page === 'bench') renderBench(); if (b.dataset.page === 'cmp') CMP.open(); if (b.dataset.page === 'flow') FLOW.open(); });
 loadTRI().then(() => setStatus(`Index data ready (latest ${DAILY && DAILY['NIFTY 500'] ? fmtDate(DAILY['NIFTY 500'].at(-1).t) : fmtDate(M0)}). Pick categories, or press ★ Favorites.`)).catch(e => setStatus('Index data could not load: ' + e.message, true));
 
 // =====================================================================================
