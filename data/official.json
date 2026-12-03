@@ -1,6 +1,41 @@
 {
- "updated": "2026-12-02T08:04:39Z",
+ "updated": "2026-12-03T01:06:47Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Advisory regarding Investment in Unregulated Products, including Foreign Securities",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/advisory-regarding-investment-in-unregulated-products-including-foreign-securities_106036.html",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Notice of attachment of Demt account dated December 02, 2026 issued under RC 9324 of 2026 drawn against Rushabh Pradeep Shroff (PAN: ATZPS8741C)",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-attachment-of-demt-account-dated-december-02-2026-issued-under-rc-9324-of-2026-drawn-against-rushabh-pradeep-shroff-pan-atzps8741c-_106033.html",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "RBI invites public comments on the Draft “Reserve Bank of India (Treatment of Wilful Defaulters and Large Defaulters) Directions, 2026”",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64107",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "RBI invites public comments on the draft Amendment Directions for review of deposit acceptance norms for NBFCs and HFCs",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64105",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "RBI releases Annual Report of Ombudsman Scheme, 2025-26",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64104",
+   "date": "2026-12-02",
+   "important": false
+  },
   {
    "src": "RBI",
    "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – Nasik Jilha Mahila Vikas Sahakari Bank Ltd., Nasik – Extension of Period",
@@ -10,8 +45,134 @@
   },
   {
    "src": "NSE",
+   "title": "SLBS- Update on Settlement Calendar for December 2026 for 'R3' Series",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77733.pdf",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77731.pdf",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Revision of limits relating to requirement of underlying exposure for currency derivatives contracts",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77730.zip",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Revision of allotment date for Invesco India Nifty Metal Index Fund & Invesco India BSE Top 10 Banks ETF NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77729.pdf",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77728.pdf",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77726.pdf",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Change in the Constituents of Indices",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP77725.pdf",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Change in name and symbol of Maharashtra Scooters Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77724.pdf",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Scrips not available for trading in T+0 rolling settlement cycle on December 31, 2026",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMTR77723.pdf",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Surveillance Measure in respect of companies with high 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77722.zip",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77721.zip",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77720.zip",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Unique Client Code for Electronic Gold Receipts (EGRs) Segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/ISC77719.zip",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
    "title": "Listing of Equity Shares of Foodlink F&B Holdings (India) Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77716.pdf",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77718.zip",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Debentures - L&T Finance Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77717.pdf",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Merger of certain schemes of HDFC Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77715.zip",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of Nippon India Nifty India Defence ETF NFO & Nippon India Nifty India Defence Index Fund NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77714.pdf",
+   "date": "2026-12-02",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Shree Siddhivinayak Greentech Industries Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77706.pdf",
+   "date": "2026-12-02",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77684.pdf",
    "date": "2026-12-02",
    "important": false
   },
@@ -30,17 +191,10 @@
    "important": true
   },
   {
-   "src": "RBI",
-   "title": "Developments in India’s Balance of Payments during the Second Quarter (July-September) of 2026-27",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64095",
-   "date": "2026-12-01",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Sources of Variation in India’s Foreign Exchange Reserves during April-September 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64094",
-   "date": "2026-12-01",
+   "src": "SEBI",
+   "title": "Notice of Attachment dated November 30, 2026 issued under RC No. 9319 of 2026 drawn against Investowryght Research Analytics Private Limited in the matter of Investowryght Research Analytics Private Limited",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/nov-2026/notice-of-attachment-dated-november-30-2026-issued-under-rc-no-9319-of-2026-drawn-against-investowryght-research-analytics-private-limited-in-the-matter-of-investowryght-research-analytics-private-l-_106035.html",
+   "date": "2026-11-30",
    "important": false
   },
   {
@@ -114,13 +268,6 @@
    "important": true
   },
   {
-   "src": "SEBI",
-   "title": "Order in respect of Raj Kumar Yadav in the matter of M/s Real Sunshine Corp Limited",
-   "url": "https://www.sebi.gov.in/enforcement/orders/nov-2026/order-in-respect-of-raj-kumar-yadav-in-the-matter-of-m-s-real-sunshine-corp-limited_105972.html",
-   "date": "2026-11-27",
-   "important": false
-  },
-  {
    "src": "RBI",
    "title": "Reserve Bank of India (Payment Banks - Know Your Customer) Amendment Directions, 2026",
    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13768&Mode=0",
@@ -166,19 +313,19 @@
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   9
+   11
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   3
+   4
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   1,
-   1
+   22,
+   20
   ]
  },
  "errors": []
