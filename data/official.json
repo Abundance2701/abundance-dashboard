@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T12:41:21Z",
+ "updated": "2026-12-04T03:36:05Z",
  "items": [
   {
    "src": "SEBI",
@@ -45,8 +45,71 @@
   },
   {
    "src": "RBI",
+   "title": "RBI issues ‘Guidance on Regulatory Principles for Model Risk Management, 2026’",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64113",
+   "date": "2026-12-03",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "RBI issues Reserve Bank of India (Universal Banks – Licensing) Amendment Guidelines, 2026 on Voluntary transition of Small Finance Banks to Universal Banks",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64112",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "RBI",
    "title": "Transparency in Cross-border and FX Transactions: Disclosure by ADs",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64111",
+   "date": "2026-12-03",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Universal Banks – Licensing) Amendment Guidelines, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13774&Mode=0",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Risk Management and Inter-Bank Dealings - Foreign Exchange Risk Reserve (FERR) – Amendment",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13773&Mode=0",
+   "date": "2026-12-03",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issue of Fusion Finance Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77761.pdf",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Mock trading on Saturday, December 05, 2026 - No new version release",
+   "url": "https://nsearchives.nseindia.com/content/circulars/EGR77759.pdf",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Mock session on Saturday, December 05, 2026 - No new version release",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COM77756.pdf",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77755.pdf",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Revoke of Temporary restriction on subscription in Maximum amount limit under DSP Multi Asset Allocation Fund of DSP Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77752.zip",
    "date": "2026-12-03",
    "important": true
   },
@@ -66,6 +129,20 @@
   },
   {
    "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77748.zip",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77747.zip",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "NSE",
    "title": "Launch of Mirae Asset CRISIL-IBX Financial Services 3-6 Months Debt Index Fund NFO on NSE MF Invest Platform",
    "url": "https://nsearchives.nseindia.com/content/circulars/NMF77745.pdf",
    "date": "2026-12-03",
@@ -75,6 +152,13 @@
    "src": "NSE",
    "title": "Applicability of Enhanced Surveillance Measure (ESM)",
    "url": "https://nsearchives.nseindia.com/content/circulars/SURV77744.zip",
+   "date": "2026-12-03",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Airpro Technology India Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77743.zip",
    "date": "2026-12-03",
    "important": false
   },
@@ -163,20 +247,6 @@
    "important": true
   },
   {
-   "src": "RBI",
-   "title": "RBI invites public comments on the draft Amendment Directions for review of deposit acceptance norms for NBFCs and HFCs",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64105",
-   "date": "2026-12-02",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "RBI releases Annual Report of Ombudsman Scheme, 2025-26",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64104",
-   "date": "2026-12-02",
-   "important": false
-  },
-  {
    "src": "SEBI",
    "title": "Shri Santosh Kumar Shukla takes charge as Executive Director, SEBI",
    "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/shri-santosh-kumar-shukla-takes-charge-as-executive-director-sebi_106020.html",
@@ -252,20 +322,6 @@
    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13765&Mode=0",
    "date": "2026-11-27",
    "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Small Finance Banks - Know Your Customer) Second Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13764&Mode=0",
-   "date": "2026-11-27",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Commercial Banks - Know Your Customer) Second Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13763&Mode=0",
-   "date": "2026-11-27",
-   "important": false
   }
  ],
  "counts": {
@@ -282,8 +338,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   13,
-   13
+   27,
+   24
   ]
  },
  "errors": []
