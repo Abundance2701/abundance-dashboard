@@ -1,6 +1,41 @@
 {
- "updated": "2026-12-05T11:13:08Z",
+ "updated": "2026-12-07T12:10:02Z",
  "items": [
+  {
+   "src": "RBI",
+   "title": "RBI releases data on ECB / FCCB / RDB for October 2026",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64139",
+   "date": "2026-12-07",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Matangi Rubber Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77797.pdf",
+   "date": "2026-12-07",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Downtime due to maintenance activity on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77790.pdf",
+   "date": "2026-12-07",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Guidelines in pursuance of amendment to SEBI KYC (Know Your Client) Registration Agency (KRA) Regulations,2011",
+   "url": "https://nsearchives.nseindia.com/content/circulars/ISC77787.pdf",
+   "date": "2026-12-07",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Appeal No. 7171 of 2026 filed by Varun Chikhale",
+   "url": "https://www.sebi.gov.in/https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Appeal%20No.%207171%20of%202026_p.pdf",
+   "date": "2026-12-04",
+   "important": false
+  },
   {
    "src": "SEBI",
    "title": "Conviction by the Special Court in the prosecution case SEBI vs. Four Season Farms Ltd. and Others (SEBI Spl Case No. 428/ 2014)",
@@ -19,48 +54,6 @@
    "src": "RBI",
    "title": "RBI invites public comments on the draft Framework for Issuance of Bonds by banks",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64132",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Directions under Section 35 A read with Section 56 of the Banking Regulation Act, 1949 – Nagar Sahakari Bank Ltd., Maharajganj, U.P.",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64130",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Rate of interest on Government of India Floating Rate Bond 2031",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64128",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Premature redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for premature redemption of SGB 2021-22 Series VIII due on December 07, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64127",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Directions under Section 35 A read with Section 56 of the Banking Regulation Act, 1949 – Nirmal Urban Cooperative Bank Ltd., Nagpur",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64126",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64124",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "RBI releases the results of Forward Looking Surveys",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64123",
    "date": "2026-12-04",
    "important": true
   },
@@ -91,160 +84,6 @@
    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13775&Mode=0",
    "date": "2026-12-04",
    "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Settlement Calendar for Offer for Sale of shares of Harig Crankshafts Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77785.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Graded Surveillance Measure (GSM) - Updated list of companies",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77784.zip",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Changes in price bands from December 07, 2026",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77783.zip",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of units issued by HDFC Asset Management Company Limited [HDFC Charity Fund for Cancer Cure (Feb 2030)]",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77782.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77781.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Aditya Birla Sun Life Crisil Liquid Overnight ETF NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77780.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77778.zip",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77777.zip",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77776.zip",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Migration of Non-Settlement Related Payments from Custodians to Trading Members in the Cash Market Segment from T+2 to T+1 Settlement Cycle - Revised Implementation Date",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77774.pdf",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77773.pdf",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Kotak Fixed Maturity Plan Series 337 NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77772.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing & Trading of Equity Shares pursuant to Bonus Issue of C K K Retail Mart Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77771.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in scheme name of Baroda BNP Paribas Mutual Fund on NSE MF Invest platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77770.zip",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Revoke of Temporary Suspension for subscription and change in Maximum amount limit under certain schemes of Edelweiss Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77769.zip",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Kotak Nifty Infrastructure Index Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77768.pdf",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of iSIF Sector Rotation Long-Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77767.pdf",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of DSP CRISIL-IBX Financial Services 9 to 12 Months Debt Index Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77766.pdf",
-   "date": "2026-12-04",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Nippon India Life Cycle Fund 2036 NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77765.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Nippon India Life Cycle Fund 2051 NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77764.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade - Airpro Technology India Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77763.pdf",
-   "date": "2026-12-04",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77762.pdf",
-   "date": "2026-12-04",
-   "important": false
   },
   {
    "src": "SEBI",
@@ -317,13 +156,6 @@
    "important": false
   },
   {
-   "src": "SEBI",
-   "title": "Shri Santosh Kumar Shukla takes charge as Executive Director, SEBI",
-   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/shri-santosh-kumar-shukla-takes-charge-as-executive-director-sebi_106020.html",
-   "date": "2026-12-01",
-   "important": false
-  },
-  {
    "src": "RBI",
    "title": "Reserve Bank of India (Urban Co-operative Banks – Licensing, Scheduling and Regulatory Classification) Guidelines, 2026",
    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13772&Mode=0",
@@ -352,15 +184,15 @@
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   7
+   2
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   24,
-   23
+   3,
+   3
   ]
  },
  "errors": []
