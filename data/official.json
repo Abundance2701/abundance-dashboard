@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-08T13:42:32Z",
+ "updated": "2026-12-08T21:58:00Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "SEBI and WhatsApp strengthen collaboration on investment scams awareness; WhatsApp launches Scam Alert",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/sebi-and-whatsapp-strengthen-collaboration-on-investment-scams-awareness-whatsapp-launches-scam-alert_106149.html",
+   "date": "2026-12-08",
+   "important": false
+  },
+  {
+   "src": "SEBI",
+   "title": "SEBI holds interaction with CSR Heads to promote participation in the SSE Framework",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/sebi-holds-interaction-with-csr-heads-to-promote-participation-in-the-sse-framework_106147.html",
+   "date": "2026-12-08",
+   "important": true
+  },
   {
    "src": "RBI",
    "title": "RBI issues Draft Amendment Directions for ‘Disclosure of Interest Rates on Loans by Regulated Entities’",
@@ -21,6 +35,13 @@
    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13780&Mode=0",
    "date": "2026-12-08",
    "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Cancellation of suspension of trading in securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77840.pdf",
+   "date": "2026-12-08",
+   "important": false
   },
   {
    "src": "NSE",
@@ -75,6 +96,20 @@
    "src": "NSE",
    "title": "Listing of further issues of securities",
    "url": "https://nsearchives.nseindia.com/content/circulars/CML77832.pdf",
+   "date": "2026-12-08",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Revocation of suspension of trading in equity shares of Arcotech Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77831.pdf",
+   "date": "2026-12-08",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issue of GVP Infotech Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77829.pdf",
    "date": "2026-12-08",
    "important": false
   },
@@ -233,20 +268,6 @@
    "important": false
   },
   {
-   "src": "SEBI",
-   "title": "General Remittance Order dated December 03, 2026 against Jalaj Agrawal (PAN: AUDPA0226H) in the matter of market manipulation using social media in the scrip of Moksh Ornaments Limited under RC No. 9304 of 2026",
-   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-03-2026-against-jalaj-agrawal-pan-audpa0226h-in-the-matter-of-market-manipulation-using-social-media-in-the-scrip-of-moksh-ornaments-limited-under-rc-no-93-_106046.html",
-   "date": "2026-12-03",
-   "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "General Remittance Order dated December 03, 2026 against Manish Mishra (PAN: AMPPM6823L) and Aahuti Rasik Mistry (PAN: AMPPM6823L) jointly and severally in the matter of Sadhna Broadcast Limited under RC No. 9300 of 2026",
-   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-03-2026-against-manish-mishra-pan-amppm6823l-and-aahuti-rasik-mistry-pan-amppm6823l-jointly-and-severally-in-the-matter-of-sadhna-broadcast-limited-under-_106044.html",
-   "date": "2026-12-03",
-   "important": false
-  },
-  {
    "src": "RBI",
    "title": "Reserve Bank of India (Universal Banks – Licensing) Amendment Guidelines, 2026",
    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13774&Mode=0",
@@ -289,8 +310,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   22,
-   22
+   25,
+   25
   ]
  },
  "errors": []
