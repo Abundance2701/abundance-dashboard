@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T15:32:10Z",
+ "updated": "2026-12-10T00:57:34Z",
  "items": [
   {
    "src": "SEBI",
@@ -59,6 +59,13 @@
   },
   {
    "src": "NSE",
+   "title": "Proposed Offer for Sale of Steel Authority of India Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77870.zip",
+   "date": "2026-12-09",
+   "important": false
+  },
+  {
+   "src": "NSE",
    "title": "Launch of Aditya Birla Sun Life Fixed Maturity Plan - Series VE (90 Days) NFO on NSE MF Invest Platform",
    "url": "https://nsearchives.nseindia.com/content/circulars/NMF77869.pdf",
    "date": "2026-12-09",
@@ -82,6 +89,13 @@
    "src": "NSE",
    "title": "Listing of further issues of securities",
    "url": "https://nsearchives.nseindia.com/content/circulars/CML77865.pdf",
+   "date": "2026-12-09",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Encube Ethicals Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77864.zip",
    "date": "2026-12-09",
    "important": false
   },
@@ -159,13 +173,6 @@
    "src": "NSE",
    "title": "Consolidation of Equity Shares - Mittal Life Style Limited",
    "url": "https://nsearchives.nseindia.com/content/circulars/CML77851.pdf",
-   "date": "2026-12-09",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Encube Ethicals Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77850.pdf",
    "date": "2026-12-09",
    "important": false
   },
@@ -352,8 +359,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   26,
-   25
+   28,
+   27
   ]
  },
  "errors": []
