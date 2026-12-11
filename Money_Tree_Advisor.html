@@ -170,11 +170,11 @@ table{border-collapse:collapse;width:100%}
 .mtw-pair{display:flex;gap:4px;flex:none;flex-direction:row-reverse}.mtw-gl.L .mtw-pair{flex-direction:row}.mtw-pair .mtw-ib{width:46px;height:42px}.mtw-pair .mtw-ib img{max-width:46px;max-height:42px}
 .mtw-v{font:700 18px Montserrat,sans-serif;color:#005826;line-height:1.05}.mtw-v2{font:700 15.5px Montserrat,sans-serif;color:#005826}
 .mtw-r{line-height:1.25;white-space:nowrap}.mtw-n{font-size:12.5px;color:#7a6f7d;margin-top:1px}
-.mtw-age{position:absolute;transform:translate(-50%,-50%);font:500 9.5px Montserrat,sans-serif;color:#86684F;letter-spacing:.4px;white-space:nowrap}
+.mtw-age{position:absolute;transform:translate(-50%,-50%);font:500 9.5px Montserrat,sans-serif;color:#86684F;letter-spacing:.4px;white-space:nowrap;text-shadow:0 0 3px #FBFCF8,0 0 3px #FBFCF8,0 0 2px #FBFCF8}
 .mtw-glow{position:absolute;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(249,183,56,.55) 0%,rgba(249,183,56,.18) 45%,rgba(249,183,56,0) 70%)}
 .mtw-seed{position:absolute;display:flex;align-items:center;gap:10px}.mtw-seed img{width:58px}
 .mtw-sv{font:700 25px Montserrat,sans-serif;color:#a8651c;line-height:1.05}
-.mtw-opt{font-size:11px;color:#a08a55;margin-top:4px;padding-top:3px;border-top:1px dashed rgba(249,183,56,.5)}
+.mtw-opt{font-size:12.5px;color:#7a5a1e;margin-top:5px;padding:3px 9px;border-radius:10px;background:rgba(249,183,56,.16);display:inline-block}.mtw-opt b{font:700 13px Montserrat,sans-serif;color:#934E32}
 .mtw-gd{position:absolute;height:1.5px;background:linear-gradient(90deg,rgba(201,169,142,0),rgba(201,169,142,.35) 25%,rgba(201,169,142,.35) 75%,rgba(201,169,142,0))}
 .mtw-tot{position:absolute;left:56px;top:124px;line-height:1.12}
 .mtw-k{font:600 10px Montserrat,sans-serif;letter-spacing:1.6px;color:#b58b74;text-transform:uppercase}
@@ -919,11 +919,11 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
   // ---------- Proposal page 3: every goal on its own branch of one watercolor tree ----------
   // Tree image coordinates (full-size 1007 x 2080 source). Ten side branches, bottom to top.
   const MT_TREE_SLOTS = [
-    { L: 1, tip: [216, 1691], j: 1770, ag: [387, 1793] }, { L: 0, tip: [886, 1551], j: 1645, ag: [666, 1655] },
-    { L: 1, tip: [86, 1411], j: 1500, ag: [348, 1503] }, { L: 0, tip: [986, 1261], j: 1354, ag: [686, 1357] },
-    { L: 1, tip: [46, 1091], j: 1194, ag: [361, 1197] }, { L: 0, tip: [946, 981], j: 1094, ag: [660, 1104] },
-    { L: 1, tip: [116, 841], j: 978, ag: [381, 988] }, { L: 0, tip: [966, 701], j: 863, ag: [660, 866] },
-    { L: 1, tip: [26, 541], j: 762, ag: [381, 765] }, { L: 0, tip: [870, 440], j: 677, ag: [595, 752], dx: 12 }];
+    { L: 1, tip: [216, 1691], j: 1770, ag: [344, 1810] }, { L: 0, tip: [886, 1551], j: 1645, ag: [690, 1685] },
+    { L: 1, tip: [86, 1411], j: 1500, ag: [330, 1527] }, { L: 0, tip: [986, 1261], j: 1354, ag: [684, 1401] },
+    { L: 1, tip: [46, 1091], j: 1194, ag: [330, 1221] }, { L: 0, tip: [946, 981], j: 1094, ag: [704, 1114] },
+    { L: 1, tip: [116, 841], j: 978, ag: [304, 978] }, { L: 0, tip: [966, 701], j: 863, ag: [710, 876] },
+    { L: 1, tip: [26, 541], j: 762, ag: [324, 762] }, { L: 0, tip: [870, 440], j: 677, ag: [810, 630], dx: 12 }];
   function wcIcon(gid, label) {
     const t = (label || '').toLowerCase();
     if (gid === 'puc' || /puc|11th|12th|class 1[12]/.test(t)) return 'book';
@@ -952,7 +952,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     // one entry per payment: its own label (with the year number for multi-year goals)
     let items = paid.map(l => { const k = yrIx[l.gid] = (yrIx[l.gid] || 0) + 1, m = nYears[l.gid];
       let lab = clean(l.label); if (/post.?grad/i.test(lab) || l.gid === 'pg') lab = 'Post-grad';
-      if (m > 1) lab = l.gid === 'puc' && m === 2 ? (k === 1 ? '1st PUC' : '2nd PUC') : `${lab} · yr ${k}`;
+      if (m > 1) lab = l.gid === 'puc' && m === 2 ? (k === 1 ? '1st PUC' : '2nd PUC') : `${lab} · Year ${k}`;
       return { gid: l.gid, ages: [l.age], label: lab, amt: l.need, ic: wcIcon(l.gid, l.label) }; });
     const groupBy = list => { const m = new Map(); list.forEach(it => { const k = it.ages.join('-'); if (!m.has(k)) m.set(k, []); m.get(k).push(it); }); return [...m.values()].sort((a, b) => a[0].ages[0] - b[0].ages[0]); };
     let br = groupBy(items);
@@ -965,7 +965,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
       br = groupBy(items); }
     while (br.length > MT_TREE_SLOTS.length) { let bi = 0, bg = 1e9; for (let i = 0; i + 1 < br.length; i++) { const gp = br[i + 1][0].ages[0] - br[i][0].ages.slice(-1)[0]; if (gp < bg) { bg = gp; bi = i; } }
       const merged = br[bi].concat(br[bi + 1]).map(it => it); br.splice(bi, 2, merged); }
-    const ageOf = b => { const lo = Math.min(...b.map(i => i.ages[0])), hi = Math.max(...b.map(i => i.ages.slice(-1)[0])); return lo === hi ? lo + 'Y' : lo + '–' + hi + 'Y'; };
+    const dobY = +c.dob.slice(0, 4), ageOf = b => { const lo = Math.min(...b.map(i => i.ages[0])), hi = Math.max(...b.map(i => i.ages.slice(-1)[0])); return lo === hi ? `${lo}Y · ${dobY + lo}` : `${lo}–${hi}Y · ${dobY + lo}–${String(dobY + hi).slice(2)}`; };
     const nb = br.length, NS = MT_TREE_SLOTS.length;
     const slotIx = i => nb === 1 ? 4 : Math.round(i * (NS - 1) / (nb - 1));
     // geometry (page px)
@@ -979,7 +979,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
         h += `<div class="mtw-gl${Lf ? ' L' : ''}" style="left:${bx}px;width:${Wd}px;top:${y - 29}px"><span class="mtw-ib"><img src="${W.ic[it.ic]}"></span><div><div class="mtw-v">${shortInr(it.amt)}</div><div class="mtw-n">${esc(it.label)}</div></div></div>`;
       } else {
         const ics = b.slice(0, 2).map(it => `<span class="mtw-ib"><img src="${W.ic[it.ic]}"></span>`).join('');
-        const rows = b.slice(0, 3).map(it => `<div class="mtw-r"><span class="mtw-v2">${shortInr(it.amt)}</span> <span class="mtw-n">${esc(it.label)}</span></div>`).join('') + (b.length > 3 ? `<div class="mtw-n">+ ${b.length - 3} more</div>` : '');
+        const rows = b.slice(0, 3).map(it => `<div class="mtw-r"><span class="mtw-v2">${shortInr(it.amt)}</span> <span class="mtw-n">${esc(it.label.replace(/ · Year (\d+)/, ' Y$1'))}</span></div>`).join('') + (b.length > 3 ? `<div class="mtw-n">+ ${b.length - 3} more</div>` : '');
         h += `<div class="mtw-gl${Lf ? ' L' : ''}" style="left:${bx}px;width:${Wd}px;top:${y - 25 - (b.length > 2 ? 10 : 0)}px"><div class="mtw-pair">${ics}</div><div>${rows}</div></div>`;
       }
       const [ax, ay] = P(S.ag[0], S.ag[1]);
@@ -987,8 +987,8 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     const [sx, sy] = P(516, 41), harvest = paid.reduce((t, l) => t + l.need, 0) + (seedL ? seedL.need : 0);
     if (seedL) {
       const yrs = 60 - c.seed.age, grow = yrs > 0 ? seedL.need * Math.pow(1 + fam.a.eqLow / 100, yrs) : 0;
-      h += `<div class="mtw-glow" style="left:${sx - 50}px;top:${sy - 60}px"></div><div class="mtw-seed" style="left:${sx - 29}px;top:${sy - 48}px"><img src="${W.ic.coin}"><div><div class="mtw-sv">${shortInr(seedL.need)}</div><div class="mtw-n">${esc(c.seed.name || 'Golden Seed')} · ${c.seed.age}Y</div>${grow ? `<div class="mtw-opt">could grow to ${shortInr(grow)} by 60</div>` : ''}</div></div>`;
-      h += `<div class="mtw-age" style="left:${397 - 26}px;top:${sy + 48}px">${c.seed.age}Y</div>`;
+      h += `<div class="mtw-glow" style="left:${sx - 50}px;top:${sy - 60}px"></div><div class="mtw-seed" style="left:${sx - 29}px;top:${sy - 48}px"><img src="${W.ic.coin}"><div><div class="mtw-sv">${shortInr(seedL.need)}</div><div class="mtw-n">${esc(c.seed.name || 'Golden Seed')}</div>${grow ? `<div class="mtw-opt">Left untouched, could grow to <b>${grow >= 1e7 ? '₹' + (grow / 1e7).toFixed(1) + ' Cr' : shortInr(grow)}</b> by 60</div>` : ''}</div></div>`;
+      h += `<div class="mtw-age" style="left:${397 - 34}px;top:${sy + 48}px">${c.seed.age}Y · ${+c.dob.slice(0, 4) + c.seed.age}</div>`;
     }
     const a0 = Math.floor(D.a0m / 12);
     h += `<div class="mtw-gd" style="top:${gy}px;left:150px;right:${794 - 292}px"></div><div class="mtw-gd" style="top:${gy}px;left:502px;right:150px"></div>`;
