@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T17:19:20Z",
+ "updated": "2026-12-11T03:36:33Z",
  "items": [
   {
    "src": "SEBI",
@@ -68,13 +68,6 @@
    "src": "RBI",
    "title": "Foreign Exchange Turnover Data: November 09, 2026 – November 13, 2026",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64166",
-   "date": "2026-12-10",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Foreign Exchange Turnover Data: November 02, 2026 – November 06, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64165",
    "date": "2026-12-10",
    "important": false
   },
@@ -345,14 +338,14 @@
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   10
+   9
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   32,
+   33,
    29
   ]
  },
