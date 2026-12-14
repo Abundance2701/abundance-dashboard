@@ -1,234 +1,227 @@
 {
- "updated": "2026-12-12T17:23:15Z",
+ "updated": "2026-12-14T18:00:11Z",
  "items": [
+  {
+   "src": "NSE",
+   "title": "Settlement Calendar for Offer for Sale of shares of Cian Healthcare Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77963.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77962.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Yogiraj Powertech Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77961.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Shreyas Fabtech Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77960.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "BONUS: Adjustment of Market Lot for Security UTSSAV in SME Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMTR77959.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Revised list of privately issued Corporate Bonds made eligible under DVP-3 settlement on Institutional Platform of Debt Segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77958.zip",
+   "date": "2026-12-14",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Mehta Hitech Industries Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77957.zip",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77956.pdf",
+   "date": "2026-12-14",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Daily frequency in Systematic Investment Plan (SIP) for Trust Mutual Fund on NSE Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77955.zip",
+   "date": "2026-12-14",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Government Securities on Capital Market Segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77953.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77952.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Temporary Suspension of fresh subscription in certain schemes under HDFC Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77951.zip",
+   "date": "2026-12-14",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "FATF Public statement on jurisdiction on call for action and increased monitoring - October 2026 Plenary",
+   "url": "https://nsearchives.nseindia.com/content/circulars/INSP77950.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Milestone Gears Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77949.zip",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77948.zip",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77947.zip",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Bandhan Nifty Commodities Index Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77946.pdf",
+   "date": "2026-12-14",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Bajaj Finserv Business Cycle Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77945.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of SBI MSCI India ETF NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77944.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77943.zip",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77942.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing & Trading of Equity Shares pursuant to Bonus Issue of Utssav CZ Gold Jewels Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77941.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Segmental Surrender of membership_Centrum Broking Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COMP77938.pdf",
+   "date": "2026-12-14",
+   "important": false
+  },
   {
    "src": "RBI",
    "title": "RBI issues Draft Amendment Directions on ‘Internal Grievance Redress Mechanism’",
-   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64187",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64187",
    "date": "2026-12-11",
    "important": false
   },
   {
    "src": "RBI",
    "title": "RBI cancels Certificate of Registration of 36 NBFCs",
-   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64186",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64186",
    "date": "2026-12-11",
    "important": false
   },
   {
    "src": "RBI",
    "title": "27 NBFCs surrender their Certificate of Registration to the RBI",
-   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64185",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64185",
    "date": "2026-12-11",
    "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract",
-   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64180",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77936.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Gujarat Victory Forgings Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77935.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Tanfac Industries Limited (New Listing)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77934.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in Minimum Application and Additional Purchase Amount of Lumpsum in certain schemes of The Wealth Company Mutual Fund on NSE MF Invest platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77933.zip",
-   "date": "2026-12-11",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77932.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade - Tieramet Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77931.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade - Shree Balajee Tapes and Packaging Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77930.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77929.pdf",
-   "date": "2026-12-11",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77928.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77927.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77926.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Mock bidding session on eIPO platform in Live environment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/IPO77925.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in name and symbol of Taj GVK Hotels & Resorts Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77924.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Shreyas Fabtech Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77923.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Yogiraj Powertech Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77922.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of units issued by Aditya Birla Sun Life AMC Limited [Aditya Birla Sun Life Fixed Maturity Plan - Series VD (93 Days)]",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77921.pdf",
-   "date": "2026-12-11",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Graded Surveillance Measure (GSM) - Periodic relaxation of Surveillance action",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77920.zip",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in Minimum Application and Additional Purchase Amount of Lumpsum & Systematic Investment Plan (SIP) in certain schemes of ICICI Prudential Mutual Fund on NSE MF Invest platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77919.zip",
-   "date": "2026-12-11",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77918.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Edelweiss BSE Midcap 150 Momentum 30 ETF NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77917.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Extension in discontinuation of NCMS Exe in F&O Segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77916.pdf",
-   "date": "2026-12-11",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Mock trading on Saturday, December 12, 2026 - No new version release",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SLBS77915.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing & Trading of Equity Shares pursuant to Bonus Issue of Shreeji Global FMCG Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77911.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Axis Nifty MidSmallcap 400 Index Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77907.pdf",
-   "date": "2026-12-11",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Infinity Active Asset Allocator Long-Short Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77906.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Tata Fixed Maturity Plan Series 62 Scheme A (85 Days) NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77892.pdf",
-   "date": "2026-12-11",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Bandhan Nifty India Defence Index Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77883.pdf",
-   "date": "2026-12-11",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Availability DSP CRISIL-IBX Financial Services 9 to 12 Months Debt Index Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77878.pdf",
-   "date": "2026-12-11",
-   "important": true
   },
   {
    "src": "SEBI",
    "title": "List of Properties of Pancard Clubs Limited group",
    "url": "https://www.sebi.gov.in/https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/list%20of%20properties%20of%20Pancard_p.pdf",
+   "date": "2026-12-10",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Rural Co-operative Banks – Concentration Risk Management) Repeal Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13785&Mode=0",
+   "date": "2026-12-10",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Rural Co-operative Banks – Credit Facilities) – Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13784&Mode=0",
+   "date": "2026-12-10",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Rural Co-operative Banks - Concentration Risk Management) Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13783&Mode=0",
+   "date": "2026-12-10",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Guidance on Responsible Adoption of Artificial Intelligence (RAAI Guidance) in the Financial Sector, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13782&Mode=0",
+   "date": "2026-12-10",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Re-organisation of districts in the NCT of Delhi - Lead Bank responsibility - North East district",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13781&Mode=0",
    "date": "2026-12-10",
    "important": false
   },
@@ -240,106 +233,50 @@
    "important": false
   },
   {
-   "src": "SEBI",
-   "title": "SEBI and WhatsApp strengthen collaboration on investment scams awareness; WhatsApp launches Scam Alert",
-   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/sebi-and-whatsapp-strengthen-collaboration-on-investment-scams-awareness-whatsapp-launches-scam-alert_106149.html",
-   "date": "2026-12-08",
-   "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "SEBI holds interaction with CSR Heads to promote participation in the SSE Framework",
-   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/sebi-holds-interaction-with-csr-heads-to-promote-participation-in-the-sse-framework_106147.html",
+   "src": "RBI",
+   "title": "Foreign Exchange Management (Debt Instruments) (Fifth Amendment) Regulations, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13780&Mode=0",
    "date": "2026-12-08",
    "important": true
   },
   {
    "src": "RBI",
-   "title": "Reserve Bank of India (All India Financial Institutions - Securitisation Transactions) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13756&Mode=0",
-   "date": "2026-11-23",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Non-Banking Financial Companies - Securitisation Transactions) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13755&Mode=0",
-   "date": "2026-11-23",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Small Finance Banks - Securitisation Transactions) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13754&Mode=0",
-   "date": "2026-11-23",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Commercial Banks - Securitisation Transactions) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13753&Mode=0",
-   "date": "2026-11-23",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Domestic Money Transfer) Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13752&Mode=0",
-   "date": "2026-11-11",
+   "title": "Reserve Bank of India (Non-resident Investment in Debt Instruments) Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13779&Mode=0",
+   "date": "2026-12-04",
    "important": true
   },
   {
    "src": "RBI",
-   "title": "Master Directions on Cyber Resilience and Digital Payment Security Controls for non-bank Payment System Operators",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13751&Mode=0",
-   "date": "2026-11-05",
+   "title": "Penal Interest on shortfall in CRR and SLR requirements - Change in Bank Rate",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13777&Mode=0",
+   "date": "2026-12-04",
    "important": true
   },
   {
    "src": "RBI",
-   "title": "Foreign Exchange Management (Export and Import of Goods and Services) (Second Amendment) Regulations, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13750&Mode=0",
-   "date": "2026-11-03",
+   "title": "Standing Liquidity Facility for Primary Dealers",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13776&Mode=0",
+   "date": "2026-12-04",
    "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Implementation of Section 51A of UAPA, 1967: Updates to UNSC’s 1988 (2011) Taliban Sanctions List: Amendment of 05 Entries",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13749&Mode=0",
-   "date": "2026-10-30",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Implementation of Section 51A of UAPA, 1967: Updates to UNSC’s 1267/ 1989 ISIL (Da'esh) & Al-Qaida Sanctions List: Amendment of 03 Entries",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13748&Mode=0",
-   "date": "2026-10-27",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Implementation of Section 51A of UAPA, 1967: Updates to UNSC’s 1267/ 1989 ISIL (Da'esh) & Al-Qaida Sanctions List: Removal of 03 Entries",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13747&Mode=0",
-   "date": "2026-10-27",
-   "important": false
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   4
+   2
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   4
+   3
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   35,
-   34
+   25,
+   25
   ]
  },
  "errors": []
