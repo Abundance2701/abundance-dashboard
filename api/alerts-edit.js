@@ -47,7 +47,7 @@ function status(cid, R, keys, L, H, T) {
   const closes = (k, a) => (H[k] || []).filter(r => r[0] >= a).map(r => r[1]);
   const away = (k, lvl, down) => { const n = now(k); if (!n) return ''; const g = down ? 1 - lvl / n : lvl / n - 1;
     return g <= 0 ? ` · now ${fmt(n)}: already there, alerts at the next 2:45 PM / 3:45 PM check if it holds` : ` · now ${fmt(n)} (${(g * 100).toFixed(1)}% to go)`; };
-  const out = [];
+  const out = [], tags = [];
   if (R.from && T < R.from) out.push(`Starts ${dmy(R.from)}`);
   if (R.until && T > R.until) out.push(`Ended ${dmy(R.until)}`);
   if (R.type === 'at') {
@@ -79,6 +79,9 @@ function status(cid, R, keys, L, H, T) {
     const GI = R.idxs || ['nifty 50', 'midcap 150', 'smallcap 250'], kind = R.trig || '52w', pct = R.pct;
     R.parts.forEach(p => { const pk = `-${hash(p.from + (p.to || '#' + p.no))}`, hit = sent.find(x => x.k === pk + '-w52'), end = sent.find(x => x.k === pk + '-end');
       let st = hit ? `alerted ${dmy(hit.d)}` : end ? `ended without a trigger, reminder sent ${dmy(end.d)}` : T < p.from ? 'not started' : p.to && T > p.to ? 'ended' : 'watching';
+      /* short status tag for the editor card: s = ok | wait | off */
+      const pn = p.of > 1 ? `Part ${p.no} · ` : '', sd = d => dmy(d).slice(0, 5);
+      tags.push(hit ? { s: 'ok', t: `✓ ${pn}Alerted ${sd(hit.d)}` } : end ? { s: 'ok', t: `✓ ${pn}Window ended, reminder sent ${sd(end.d)}` } : T < p.from ? { s: 'off', t: `○ ${pn}Starts ${dmy(p.from)}` } : p.to && T > p.to ? { s: 'off', t: `– ${pn}Ended` } : { s: 'wait', t: `⏳ ${pn}Watching` });
       if (!hit && T >= p.from && (!p.to || T <= p.to)) {
         /* the nearest index to its trigger: [index, level needed, true if it must fall to it] */
         const need = GI.map(k => { const n = now(k); if (!n) return null; let lvl = null, down = false;
@@ -90,13 +93,16 @@ function status(cid, R, keys, L, H, T) {
           else if (kind === 'fall') { const cs = closes(k, p.from); cs.push(n); lvl = Math.max(...cs) * (1 - pct / 100); down = true; }
           else if (kind === 'rise') { const cs = closes(k, p.from); if (cs.length) lvl = Math.min(...cs) * (1 + pct / 100); }
           return lvl ? { k, lvl, down, gap: down ? 1 - lvl / n : lvl / n - 1 } : null; }).filter(Boolean).sort((a, b) => a.gap - b.gap)[0];
-        if (need) st += `: needs ${lab(need.k)} ${need.down ? '≤' : kind === 'level' ? '≥' : 'above'} ${fmt(need.lvl)}${away(need.k, need.lvl, need.down)}`;
+        if (need) { st += `: needs ${lab(need.k)} ${need.down ? '≤' : kind === 'level' ? '≥' : 'above'} ${fmt(need.lvl)}${away(need.k, need.lvl, need.down)}`;
+          const n = now(need.k); if (n) tags[tags.length - 1].t += need.gap <= 0 ? ` · ${lab(need.k)} there now` : ` · ${lab(need.k)} ${(need.gap * 100).toFixed(1)}% away`; }
         else if (kind === 'new' || kind === 'up' || kind === 'down' || kind === 'rise') st += ' (from the day after it starts)'; }
       out.push(`Part ${p.no} of ${p.of}${p.amt ? ' · ₹' + Number(p.amt).toLocaleString('en-IN') : ''} (${dmy(p.from)}${p.to ? '–' + dmy(p.to) : ' onwards'}): ${st}`); });
-    if (R.by) { const bs = sent.filter(x => x.k.startsWith(`-by${hash(R.by)}`)); out.push(`Done by ${dmy(R.by)}: ${bs.length ? 'reminders sent ' + bs.map(x => dmy(x.d)).join(', ') : 'reminders 7 days before and on the day'}`); }
-    (R.rem || []).forEach(d => { const s2 = sent.find(x => x.k === `-r${d}`); out.push(`Reminder ${dmy(d)}: ${s2 ? 'sent ' + dmy(s2.d) : T > D.addDays(d, 10) ? 'passed' : 'coming up'}`); });
+    if (R.by) { const bs = sent.filter(x => x.k.startsWith(`-by${hash(R.by)}`)); out.push(`Done by ${dmy(R.by)}: ${bs.length ? 'reminders sent ' + bs.map(x => dmy(x.d)).join(', ') : 'reminders 7 days before and on the day'}`);
+      if (bs.length) tags.push({ s: 'ok', t: `✓ Deadline reminder sent ${bs.map(x => dmy(x.d).slice(0, 5)).join(', ')}` }); }
+    (R.rem || []).forEach(d => { const s2 = sent.find(x => x.k === `-r${d}`); out.push(`Reminder ${dmy(d)}: ${s2 ? 'sent ' + dmy(s2.d) : T > D.addDays(d, 10) ? 'passed' : 'coming up'}`);
+      tags.push(s2 ? { s: 'ok', t: `✓ Reminder sent ${dmy(s2.d).slice(0, 5)}` } : T > D.addDays(d, 10) ? null : { s: 'off', t: `○ Reminder ${dmy(d).slice(0, 5)}` }); });
   } else if (R.type === 'goal') sent.forEach(s => out.push(`Alerted ${dmy(s.d)}`));
-  return { lines: out, sent: sent.map(s => s.d) };
+  return { lines: out, sent: sent.map(s => s.d), tags: tags.filter(Boolean) };
 }
 
 /* Which earlier alerts would be allowed to fire again if the box became `after` */
@@ -138,7 +144,7 @@ module.exports = async (req, res) => {
         if (p.bad.length || p.lines.length !== 1) return { text, bad: p.bad.length ? p.bad : ['Could not be read as one alert'] };
         const R = p.lines[0], st = status(id, R, keys, L, H, T);
         const { id: _i, src: _s, ...rest } = R;
-        return { text, R: rest, status: st.lines, sent: st.sent };
+        return { text, R: rest, status: st.lines, sent: st.sent, tags: st.tags };
       });
       return Z.reply(res, 200, { id, name: c.Full_Name || '', rule, plan: c.PB_Plan || '', blocks: out, live: L, today: T });
     }

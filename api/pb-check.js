@@ -67,6 +67,10 @@ const iso = s => { const m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
 const fmt = v => Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const amtLabel = a => { const v = +String(a == null ? '' : a).replace(/[^\d.]/g, ''); return !v ? '' : v >= 1e7 ? ` (₹${(v / 1e7).toFixed(2)} Cr)` : v >= 1e5 ? ` (₹${(v / 1e5).toFixed(2)} L)` : ` (₹${fmt(v)})`; };
+const amtS = a => amtLabel(a).replace(/^ \(|\)$/g, '');
+/* short alert headings: "🎯 Client · Move ₹11.14 L to debt · Goal · Part 2 of 4" (title); head = the action, sub = who · goal · part */
+const act = (fp, a) => fp ? `Move ${a ? amtS(a) + ' ' : ''}to debt` : `Book profit${a ? ' ' + amtS(a) : 's'}`;
+const TTL = (emo, name, head, goal, part) => ({ title: [`${emo} ${name}`, head, goal, part].filter(Boolean).join(' · '), head: `${emo} ${head}`, sub: [name, goal, part].filter(Boolean).join(' · ') });
 const hash = s => crypto.createHash('sha1').update(s.toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 8);
 
 /* ---------- reading a rule ---------- */
@@ -277,7 +281,7 @@ module.exports = async (req, res) => {
   const closes = (idx, a, b) => (H[idx] || []).filter(r => r[0] >= a && (!b || r[0] <= b)).map(r => r[1]);
   const ok = v => v != null && isFinite(v) && v > 0;
   const hhmm = `${String(Math.floor(mins / 60) % 12 || 12)}:${String(mins % 60).padStart(2, '0')} ${mins >= 720 ? 'PM' : 'AM'}`;
-  const AT = v => afterClose ? `closed at ${fmt(v)}` : `is at ${fmt(v)} at ${hhmm} IST, near the close`;
+  const AT = v => afterClose ? `closed at ${fmt(v)}` : `at ${fmt(v)} (${hhmm}, near the close)`;
   const endedOn = d => (T > d || (T === d && afterClose)) && T <= addDays(d, 10);   // a period counts as over only after that day's close
 
   const due = [];
@@ -285,10 +289,10 @@ module.exports = async (req, res) => {
     const name = c.Full_Name || 'Client', { lines, bad } = parseRule(c[FIELD]);
     for (const b of bad) {
       const k = `${c.id}/bad-${hash(b)}`; if (last(k) === T) continue;
-      badLines++; due.push({ c, k, title: `${name}: check this profit-booking rule line`, hit: `This line in Goal Alerts could not be read, so it is not being watched: "${b}". Fix it in Zoho CRM. Valid examples: "Nifty 50 at 26358, 27400" · "or Midcap 150 at 23650" · "Nifty 50 up 9% from 05/11/2026" · "Nifty 50 52w high from 05/11/2026 until 04/02/2027" · "move to debt from 05/11/2026 by 31/08/2027" · "Nifty 50 fall 2% from 13/11/2026 until 15/01/2027" · "Nifty 500 rise 10% repeat from 05/11/2026" · "remind 12/11/2026" · "deadline 15/01/2027". Dates as DD/MM/YYYY.` });
+      badLines++; due.push({ c, k, ...TTL('⚠️', name, 'Fix an alert line in CRM'), hit: `This line in Goal Alerts could not be read, so it is not being watched: "${b}". Fix it in Zoho CRM. Valid examples: "Nifty 50 at 26358, 27400" · "or Midcap 150 at 23650" · "Nifty 50 up 9% from 05/11/2026" · "Nifty 50 52w high from 05/11/2026 until 04/02/2027" · "move to debt from 05/11/2026 by 31/08/2027" · "Nifty 50 fall 2% from 13/11/2026 until 15/01/2027" · "Nifty 500 rise 10% repeat from 05/11/2026" · "remind 12/11/2026" · "deadline 15/01/2027". Dates as DD/MM/YYYY.` });
     }
     for (const R of lines) {
-      const nm = (R.tag ? `${name} · ${R.tag}` : name) + (R.amt ? amtLabel(R.amt) : '');
+      const fpL = !!R.tag, T1 = (part, a) => TTL(fpL ? '🎯' : '📈', name, act(fpL, a === undefined ? R.amt : a), R.tag, part);
       if (R.from && T < R.from) continue;
       if (R.until && T > R.until) continue;
       const base = `${c.id}/${R.id}`;
@@ -298,7 +302,7 @@ module.exports = async (req, res) => {
         for (let i = 0; i < n; i++) {
           const k = `${base}-p${i + 1}`; if (last(k)) continue;
           const a = R.alts.find(a => a.levels[i] && ok(L[a.idx]) && L[a.idx] >= a.levels[i]);
-          if (a) due.push({ c, fp: !!R.tag, k, title: `${nm}: ${LABEL[a.idx]} at ${fmt(a.levels[i])}, book part ${i + 1} of ${n}${R.amts && R.amts[i] ? amtLabel(R.amts[i]) : ''}`, hit: `${LABEL[a.idx]} ${AT(L[a.idx])}, at or above the level of ${fmt(a.levels[i])}.` });
+          if (a) due.push({ c, fp: !!R.tag, k, ...T1(n > 1 ? `Part ${i + 1} of ${n}` : '', R.amts && R.amts[i] ? R.amts[i] : R.amt), hit: `${LABEL[a.idx]} ${AT(L[a.idx])}, at or above the level of ${fmt(a.levels[i])}.` });
         }
         continue;
       }
@@ -308,14 +312,13 @@ module.exports = async (req, res) => {
         for (const a of R.alts) {
           const b = (H[a.idx] || []).find(r => r[0] >= R.from), now = L[a.idx]; if (!b || !ok(now)) continue;
           const chg = (now / b[1] - 1) * 100, hitIt = a.dir === 'up' ? chg >= a.pct : chg <= -a.pct;
-          if (hitIt) { due.push({ c, fp: !!R.tag, k, title: `${nm}: ${LABEL[a.idx]} ${a.dir} ${a.pct}% since ${dmy(b[0])}`, hit: `${LABEL[a.idx]} ${AT(now)}, ${chg >= 0 ? 'up' : 'down'} ${Math.abs(chg).toFixed(1)}% from its close of ${fmt(b[1])} on ${dmy(b[0])}.` }); break; }
+          if (hitIt) { due.push({ c, fp: !!R.tag, k, ...T1(''), hit: `${LABEL[a.idx]} ${AT(now)}, ${chg >= 0 ? 'up' : 'down'} ${Math.abs(chg).toFixed(1)}% from its close of ${fmt(b[1])} on ${dmy(b[0])}.` }); break; }
         }
         continue;
       }
       if (R.type === 'gblock') {                         // goal block: per part a 52-week-high alert, else a reminder on its last day; then the deadline
         const GI = R.idxs || GOAL_IDX, win = d => T >= d && T <= addDays(d, 10);
-        const amtS = amtLabel(R.amt);
-        const who = `${name} · ${R.name}${amtS}`, gk = `${c.id}/g${hash(R.name)}`;
+        const gk = `${c.id}/g${hash(R.name)}`;
         R.parts.forEach((P, i) => {
           const pk = `${gk}-${hash(P.from + (P.to || '#' + P.no))}`, kw = `${pk}-w52`, ke = `${pk}-end`, of = `part ${P.no} of ${P.of}${P.amt ? amtLabel(P.amt) : ''}`, isLast = !!R.by && !!P.to && P.to >= addDays(R.by, -7); let hitNow = false;   /* a part ending in the last 7 days: the deadline alerts cover it */
           const kind = R.trig || '52w', pct = R.pct, WHAT = { new: `new high since ${dmy(P.from)}`, '52w': '52-week high', ath: 'all-time high', level: 'its level', up: `${pct}% rise`, down: `${pct}% fall`, fall: `${pct}% fall from its high`, rise: `${pct}% rise from its low` }[kind] || 'trigger';
@@ -334,27 +337,27 @@ module.exports = async (req, res) => {
             } else if (kind === 'rise') {
               const cs = closes(ix, P.from); if (!cs.length) continue; const lo = Math.min(...cs); if (now >= lo * (1 + pct / 100) * (1 - 1e-12)) hit = [`up ${pct}% from its low`, `up ${((now / lo - 1) * 100).toFixed(1)}% from its low of ${fmt(lo)} since ${dmy(P.from)}`];
             }
-            if (hit) { hitNow = true; due.push({ c, fp: true, k: kw, title: `${who}: ${of}, ${LABEL[ix]} ${hit[0]}`, hit: `${LABEL[ix]} ${AT(now)}, ${hit[1]}. Review moving this part.` }); break; }
+            if (hit) { hitNow = true; due.push({ c, fp: true, by: R.by, k: kw, ...TTL('🎯', name, act(true, P.amt || R.amt), R.name, P.of > 1 ? `Part ${P.no} of ${P.of}` : ''), hit: `${LABEL[ix]} ${AT(now)}, ${hit[1]}.` }); break; }
           }
-          if (P.to && !hitNow && !isLast && !last(kw) && !last(ke) && endedOn(P.to)) due.push({ c, fp: true, k: ke, title: `${who}: ${of} ended with no ${WHAT}`, hit: `No ${WHAT} between ${dmy(P.from)} and ${dmy(P.to)}. Review moving this part.` });
+          if (P.to && !hitNow && !isLast && !last(kw) && !last(ke) && endedOn(P.to)) due.push({ c, fp: true, by: R.by, k: ke, ...TTL('🎯', name, act(true, P.amt || R.amt), R.name, P.of > 1 ? `Part ${P.no} of ${P.of}` : ''), hit: `This part's window (${dmy(P.from)} to ${dmy(P.to)}) ended with no ${WHAT}.` });
         });
-        if (R.by) [addDays(R.by, -7), R.by].forEach(d => { const k = `${gk}-by${hash(R.by)}-${d}`; if (!last(k) && win(d)) due.push({ c, fp: true, k, title: d === R.by ? `${who}: deadline today (${dmy(R.by)})` : `${who}: deadline in 7 days (${dmy(R.by)})`, hit: `This money must be fully moved by ${dmy(R.by)}.` }); });
-        (R.rem || []).forEach(d => { const k = `${gk}-r${d}`; if (!last(k) && win(d)) due.push({ c, fp: true, k, title: `${who}: reminder for ${dmy(d)}`, hit: `Reminder for ${dmy(d)}.` }); });
+        if (R.by) [addDays(R.by, -7), R.by].forEach(d => { const k = `${gk}-by${hash(R.by)}-${d}`; if (!last(k) && win(d)) due.push({ c, fp: true, k, ...TTL('⏰', name, d === R.by ? `Deadline today (${dmy(R.by)})` : `Deadline in 7 days (${dmy(R.by)})`, R.name), hit: `${amtS(R.amt) || 'This money'} must be fully moved to debt by ${dmy(R.by)}.` }); });
+        (R.rem || []).forEach(d => { const k = `${gk}-r${d}`; if (!last(k) && win(d)) due.push({ c, fp: true, by: R.by, k, ...TTL('⏰', name, `Reminder for ${dmy(d)}`, R.name), hit: `Reminder you set for ${dmy(d)}.` }); });
         continue;
       }
       if (R.type === 'goal') {                           // goal money: quarterly 52-week-high alerts, quarter-end fallback, deadline
         const GI = ['nifty 50', 'midcap 150', 'smallcap 250'], win = d => T >= d && T <= addDays(d, 10);
-        if (R.by <= R.start) { const k = `${base}-now`; if (!last(k) && win(R.start)) due.push({ c, fp: true, k, title: `${nm}: move to debt now`, hit: `The goal's deadline to be in debt (${dmy(R.by)}) has been reached.` }); continue; }
+        if (R.by <= R.start) { const k = `${base}-now`; if (!last(k) && win(R.start)) due.push({ c, fp: true, k, ...TTL('🎯', name, act(true, R.amt) + ' now', R.tag), hit: `The goal's deadline to be in debt (${dmy(R.by)}) has been reached.` }); continue; }
         const Q = quarters(R.start, R.by);
         Q.forEach(([qs, qe], i) => {
           const kw = `${base}-q${i + 1}-w52`, ke = `${base}-q${i + 1}-end`, of = `quarter ${i + 1} of ${Q.length}`; let hitNow = false;
           if (marketNow && !last(kw) && T >= qs && T <= qe) for (const ix of GI) {
             const now = L[ix], cs = closes(ix, addDays(T, -364)); if (!ok(now) || cs.length < 150) continue; const hi = Math.max(...cs);
-            if (now > hi) { hitNow = true; due.push({ c, fp: true, k: kw, title: `${nm}: ${LABEL[ix]} at a 52-week high (${of})`, hit: `${LABEL[ix]} ${AT(now)}, above its highest close of the past 52 weeks (${fmt(hi)}). Good time to move this quarter's part to debt.` }); break; }
+            if (now > hi) { hitNow = true; due.push({ c, fp: true, by: R.by, k: kw, ...TTL('🎯', name, act(true, R.amt), R.tag, `Quarter ${i + 1} of ${Q.length}`), hit: `${LABEL[ix]} ${AT(now)}, a 52-week high (above ${fmt(hi)}).` }); break; }
           }
-          if (!hitNow && i < Q.length - 1 && !last(kw) && !last(ke) && endedOn(qe)) due.push({ c, fp: true, k: ke, title: `${nm}: ${of} ended, move a part to debt`, hit: `No 52-week high this quarter (${dmy(qs)} to ${dmy(qe)}). Review moving this quarter's part to debt. Must be fully in debt by ${dmy(R.by)}.` });
+          if (!hitNow && i < Q.length - 1 && !last(kw) && !last(ke) && endedOn(qe)) due.push({ c, fp: true, by: R.by, k: ke, ...TTL('🎯', name, act(true, R.amt), R.tag, `Quarter ${i + 1} of ${Q.length}`), hit: `This quarter (${dmy(qs)} to ${dmy(qe)}) ended with no 52-week high.` });
         });
-        [addDays(R.by, -7), R.by].forEach(d => { const k = `${base}-${d}`; if (!last(k) && win(d)) due.push({ c, fp: true, k, title: `${nm}: ${d === R.by ? 'deadline today' : 'deadline in 7 days'} (${dmy(R.by)})`, hit: `This goal's money must be fully in debt by ${dmy(R.by)}.` }); });
+        [addDays(R.by, -7), R.by].forEach(d => { const k = `${base}-${d}`; if (!last(k) && win(d)) due.push({ c, fp: true, k, ...TTL('⏰', name, `${d === R.by ? 'Deadline today' : 'Deadline in 7 days'} (${dmy(R.by)})`, R.tag), hit: `${amtS(R.amt) || "This goal's money"} must be fully in debt by ${dmy(R.by)}.` }); });
         continue;
       }
       if (R.type === 'remind') {
@@ -365,7 +368,7 @@ module.exports = async (req, res) => {
           if (unlessIds.some(id => Object.keys(keys).some(x => x.startsWith(id)))) return;
           const dl = R.deadline ? (d === R.deadline ? `Deadline today (${dmy(d)})` : `Deadline in 7 days (${dmy(R.deadline)})`) : `Reminder for ${dmy(d)}`;
           const qEnd = R.tag && R.unless && !R.deadline;   /* goal quarter-end line from the planning tool */
-          due.push({ c, fp: !!R.tag, k, unlessIds, title: qEnd ? `${nm}: no 52-week high this quarter, move a part to debt` : `${nm}: ${dl.toLowerCase()}`, hit: qEnd ? `Quarter ended ${dmy(d)} without a 52-week high. Review moving this quarter's part to debt.` : `${dl}.` });
+          due.push({ c, fp: !!R.tag, k, unlessIds, ...(qEnd ? T1('') : TTL('⏰', name, dl, R.tag)), hit: qEnd ? `The quarter ended ${dmy(d)} with no 52-week high.` : `${dl}.` });
         });
         continue;
       }
@@ -375,7 +378,7 @@ module.exports = async (req, res) => {
         for (const a of R.alts) {
           const now = L[a.idx], cs = closes(a.idx, addDays(T, -364)); if (!ok(now) || cs.length < 150) continue;
           const hi = Math.max(...cs);
-          if (now > hi) { due.push({ c, fp: !!R.tag, k, title: `${nm}: ${LABEL[a.idx]} at a 52-week high`, hit: `${LABEL[a.idx]} ${AT(now)}, above its highest close of the past 52 weeks (${fmt(hi)}).${R.tag ? " Good time to move this quarter's part to debt." : ''}` }); break; }
+          if (now > hi) { due.push({ c, fp: !!R.tag, k, ...T1(''), hit: `${LABEL[a.idx]} ${AT(now)}, a 52-week high (above ${fmt(hi)}).` }); break; }
         }
         continue;
       }
@@ -388,20 +391,20 @@ module.exports = async (req, res) => {
         const lab = LABEL[A.idx], pct = A.pct != null ? A.pct : R.pct, n0 = due.length;
         if (R.type === 'newHigh') {
           const cs = closes(A.idx, R.from); const hi = cs.length ? Math.max(...cs) : null;
-          if (hi && now > hi) due.push({ c, fp: !!R.tag, k, title: `${nm}: ${lab} at a new high`, hit: `${lab} ${AT(now)}, above every close since ${dmy(R.from)} (best ${fmt(hi)}).` });
+          if (hi && now > hi) due.push({ c, fp: !!R.tag, k, ...T1(''), hit: `${lab} ${AT(now)}, above every close since ${dmy(R.from)} (best ${fmt(hi)}).` });
         } else if (R.type === 'fall') {
           if (R.close && !closedForDay) break;
           const since = (R.repeat && lf) || R.from, cs = closes(A.idx, since); cs.push(now);
           const hi = Math.max(...cs);
-          if (now <= hi * (1 - pct / 100)) due.push({ c, fp: !!R.tag, k, title: `${nm}: ${lab} down ${pct}% from its high`, hit: `${lab} ${AT(now)}, ${((1 - now / hi) * 100).toFixed(1)}% below its high of ${fmt(hi)} since ${dmy(since)}.` });
+          if (now <= hi * (1 - pct / 100)) due.push({ c, fp: !!R.tag, k, ...T1(''), hit: `${lab} ${AT(now)}, ${((1 - now / hi) * 100).toFixed(1)}% below its high of ${fmt(hi)} since ${dmy(since)}.` });
         } else if (R.type === 'rise') {
           const since = lf || R.from, cs = closes(A.idx, since); if (!cs.length) continue;
           const lo = Math.min(...cs);
-          if (now >= lo * (1 + pct / 100)) due.push({ c, fp: !!R.tag, k, title: `${nm}: ${lab} up ${pct}% from its low`, hit: `${lab} ${AT(now)}, up ${((now / lo - 1) * 100).toFixed(1)}% from its low of ${fmt(lo)} since ${dmy(since)}.` });
+          if (now >= lo * (1 + pct / 100)) due.push({ c, fp: !!R.tag, k, ...T1(''), hit: `${lab} ${AT(now)}, up ${((now / lo - 1) * 100).toFixed(1)}% from its low of ${fmt(lo)} since ${dmy(since)}.` });
         } else if (R.type === 'aboveHigh') {
           const cs = closes(A.idx, addDays(R.from, -30), lf || addDays(R.from, -1)); if (!cs.length) continue;
           const hi = Math.max(...cs);
-          if (now >= hi * (1 + pct / 100)) due.push({ c, fp: !!R.tag, k, title: `${nm}: ${lab} ${pct}% above its earlier high`, hit: `${lab} ${AT(now)}, ${((now / hi - 1) * 100).toFixed(1)}% above its earlier high of ${fmt(hi)}.` });
+          if (now >= hi * (1 + pct / 100)) due.push({ c, fp: !!R.tag, k, ...T1(''), hit: `${lab} ${AT(now)}, ${((now / hi - 1) * 100).toFixed(1)}% above its earlier high of ${fmt(hi)}.` });
         }
         if (due.length > n0) break;
       }
@@ -412,30 +415,39 @@ module.exports = async (req, res) => {
   for (let i = due.length - 1; i >= 0; i--) { const u = due[i].unlessIds; if (u && u.length && due.some(d => u.some(id => d.k.startsWith(id)))) due.splice(i, 1); }
 
   if (req.query && req.query.test) {                 // one clearly marked test alert, no memory key
-    due.length = 0; due.push({ c: { id: 'test', PB_Plan: 'This is a test of the profit-booking alerts. Please mark this to-do complete.' }, k: 'test/test', title: 'TEST: profit-booking alert check', hit: 'Test only. Nothing to do.' });
+    due.length = 0; due.push({ c: { id: 'test', PB_Plan: 'This is a test of the profit-booking alerts. Please mark this to-do complete.' }, k: 'test/test', ...TTL('🧪', 'TEST', 'Alert check'), hit: 'Test only. Nothing to do.' });
   }
   const newKeys = [];
-  for (const { c, k, title, hit, fp } of due) {
+  for (const { c, k, title, head, sub, hit, fp, by } of due) {
     fired++;
     if (dry) continue;
-    const plan = c.PB_Plan ? esc(c.PB_Plan).replace(/\n/g, '<br>') : '';
-    const body = `<div><strong>${fp ? 'Trigger reached, review moving this goal money to debt.' : 'Trigger reached, review for profit booking.'}</strong></div><div>${esc(hit)}</div>${plan ? `<div><br>Plan: ${plan}</div>` : ''}${fp ? '<div><br>Amount is from the plan date: check the current value, and include any SIP money built up for this goal.</div>' : ''}${navNote(hit) ? `<div><br>${navNote(hit)}</div>` : ''}<div><br>Check exit load and short-term tax on units held under a year before redeeming.</div>${k === 'test/test' ? '' : `<div><br>pb-key: ${k}/${T}</div>`}`;
+    /* three short lines: Why · When · Check (the full plan stays in CRM) */
+    const isBad = /^⚠️/.test(head || ''), when = [navNote(hit), by && !/^⏰/.test(head || '') ? `goal deadline ${dmy(by)}` : ''].filter(Boolean).join(' · ');
+    const check = isBad || k === 'test/test' ? '' : fp ? 'Current value + any SIP money built up for this goal · exit load · short-term tax' : 'Exit load · short-term tax on units held under a year';
+    const rows = [['Why', hit], ['When', when ? when.charAt(0).toUpperCase() + when.slice(1) : ''], ['Check', check]].filter(r => r[1]);
+    const body = rows.map(([a, b]) => `<div><strong>${a}:</strong> ${esc(b)}</div>`).join('') + (k === 'test/test' ? '' : `<div><br>pb-key: ${k}/${T}</div>`);
     let todo;
     try { todo = await B.createTodo(title, body, T); } catch (e) { notes.push('basecamp: ' + e.message); problems.push({ type: 'basecamp', text: `Could not create the Basecamp to-do for an alert that is due ("${title}"): ${e.message}. It will be tried again on the next run.` }); continue; }   // no to-do → no email; tried again next run
     if (k !== 'test/test') newKeys.push(`${k}/${T}`);
-    const html = `<div style="font-family:Calibri,Arial,sans-serif;font-size:15px;color:#39293E">
-        <p style="font-size:17px;color:#005826"><b>${esc(title)}</b></p><p><b>${fp ? 'Trigger reached, review moving this goal money to debt.' : 'Trigger reached, review for profit booking.'}</b><br>${esc(hit)}</p>
-        ${plan ? `<p>Plan: ${plan}</p>` : ''}${fp ? '<p>Amount is from the plan date: check the current value, and include any SIP money built up for this goal.</p>' : ''}${navNote(hit) ? `<p><b>${navNote(hit)}</b></p>` : ''}<p>Check exit load and short-term tax on units held under a year before redeeming.</p>
-        <p><a href="${todo.app_url}">Open the Basecamp to-do</a> · <a href="https://abundance-dashboard-beta.vercel.app/Market_Pulse.html">Market Pulse</a></p>
-        <p style="color:#6f6875;font-size:12px">Sent automatically by the Abundance dashboard from the Goal Alerts field in Zoho CRM. Internal reminder, not investment advice.</p></div>`;
-    try { await mail((fp ? 'Goal alert · ' : 'Profit booking alert · ') + title, html); sent++; }
+    const html = alertMail(head, sub, rows, todo.app_url);
+    try { await mail(title, html); sent++; }
     catch (e) { notes.push('mail: ' + e.message); problems.push({ type: 'mail', text: `The alert "${title}" was added to Basecamp but the email could not be sent: ${e.message}.` }); }
   }
   res.setHeader('Cache-Control', 'no-store');
   return finish(res, { dry, problems, notes, keys, memo, known, newKeys, T, mins, out: { clients: contacts.length, due: fired, unreadableLines: badLines, emailed: sent, live: L, sources: { live: liveSrc, history: histSrc } } });
 };
 
-const navNote = hit => /near the close/.test(hit) ? "Redeem before today's 3 PM cut-off to get today's NAV." : /closed at/.test(hit) ? "Today's 3 PM cut-off has passed: a redemption placed now gets the next working day's NAV." : '';
+const navNote = hit => /near the close/.test(hit) ? "before 3 PM today to get today's NAV" : /closed at/.test(hit) ? "3 PM cut-off has passed: a redemption now gets the next working day's NAV" : '';
+/* the alert email: a green header with the action, then Why / When / Check, then one button (tables, for email clients) */
+const alertMail = (head, sub, rows, url) => `<div style="font-family:Calibri,Arial,sans-serif;font-size:15px;color:#39293E;max-width:560px">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#ffffff;border:1px solid #e3e3e3">
+  <tr><td style="background:${/^⚠️/.test(head) ? '#934E32' : '#005826'};color:#ffffff;padding:12px 16px"><div style="font-size:18px;font-weight:bold">${esc(head)}</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(sub)}</div></td></tr>
+  <tr><td style="padding:10px 16px 4px"><table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse">
+  ${rows.map(([a, b]) => `<tr><td valign="top" style="width:62px;padding:5px 0;font-weight:bold;color:#934E32">${a}</td><td style="padding:5px 0">${esc(b)}</td></tr>`).join('')}
+  </table></td></tr>
+  <tr><td style="padding:10px 16px 14px"><a href="${url}" style="background:#005826;color:#ffffff;text-decoration:none;font-weight:bold;padding:8px 16px;border-radius:5px;display:inline-block">Open to-do</a>
+  &nbsp; <a href="https://abundance-dashboard-beta.vercel.app/Market_Pulse.html" style="color:#005826;font-size:13px">Market Pulse</a></td></tr>
+  </table><p style="color:#6f6875;font-size:12px">Auto-alert from Goal Alerts in Zoho CRM. Internal reminder, not investment advice.</p></div>`;
 
 /* Send one email to the office inbox through Zoho Mail. Throws on failure. */
 async function mail(subject, html) {
