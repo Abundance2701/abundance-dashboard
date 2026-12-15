@@ -1682,9 +1682,9 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
         ss.al = Object.fromEntries(FP.calc.nw(d, st).rows.map(r => [r.label, (st.al || {})[r.label] === 'none' || ((st.al || {})[r.label] == null && r.cls === 'Real estate') ? 'none' : '']));
         ss.alKeep = {}; ss.srcOrd = {};
         if (sc.job.keep) {
-          const keptG = A0.goals.filter(g => g.type !== 'retirement' && g.type !== 'emergency' && g.gotRs > 1), keptN = new Set(keptG.map(g => g.name)), retN = A0.goals.filter(g => g.type === 'retirement').map(g => g.name);
+          const AK = FP.jobKeptAlloc(d, st, sc), keptG = AK.kept, keptN = new Set(keptG.map(g => g.name));
           ss.alAmt = { ...(st.alAmt || {}) };
-          A0.assets.forEach(a => { if (!(a.full > 0)) return; const keptUse = a.uses.filter(([n]) => keptN.has(n)).reduce((t, [, v]) => t + v, 0); ss.alAmt[a.label] = Math.max(a.free - keptUse, 0); });
+          AK.A.assets.forEach(a => { if (!(a.full > 0)) return; const keptUse = a.uses.filter(([n]) => keptN.has(n)).reduce((t, [, v]) => t + v, 0); ss.alAmt[a.label] = Math.max(a.free - keptUse, 0); });
           ss.fund = { ...(ss.fund || {}) }; keptG.forEach(g => { ss.fund[g.name] = { how: 'none' }; });
           }
         dd.goals = [...dd.goals, { row: 0, grp: 'Scenario', name: JOBP, pri: 'High', amt: L.pv, year: null, note: '', type: 'general', job: 1 }];
@@ -1697,6 +1697,17 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
     return [dd, ss];
   };
   const JOBG = 'Living costs while out of work', JOBP = 'Living costs from now on'; FP.JOBG = JOBG; FP.JOBP = JOBP;
+  /* Goals the scenario leaves out on purpose: "Leave unfunded", or Fund % set to 0 */
+  FP.scenOff = (sc, name) => { const o = (sc?.goals || {})[name]; return !!o && (o.how === 'none' || (o.pct != null && +o.pct <= 0)); };
+  /* "Keep money already going to other goals": the lumpsum each goal gets in the plan, with this scenario's own goal changes applied
+     (a goal set to 0% or Leave unfunded keeps nothing, so its money goes to living costs) */
+  FP.jobKeptAlloc = (d, st, sc) => {
+    const G = sc.goals || {}, fund = { ...(st.fund || {}) };
+    Object.entries(G).forEach(([n, o]) => { if ((o.how && o.how !== 'both') || (o.pct != null && o.pct !== 100)) fund[n] = { how: o.how, pct: o.pct }; else delete fund[n]; });
+    const dd = { ...d, goals: d.goals.map(g => { const o = G[g.name]; return o ? { ...g, pri: o.pri ?? g.pri, amt: o.amt ?? g.amt, year: o.year ?? g.year } : g; }) };
+    const A = FP.calc.alloc(dd, { ...st, fund });
+    return { A, kept: A.goals.filter(g => g.type !== 'retirement' && g.type !== 'emergency' && g.gotRs > 1 && !FP.scenOff(sc, g.name)) };
+  };
   /* sc.job = { who: 'Self' | 'Spouse', type: 'temp' | 'perm', months, newPct (salary on rejoining, % of old), sev (severance, gratuity,
      leave encashment received), health (new health premium a year if employer cover ends), cut (% cut in household spending) } */
   FP.jobLoss = (d, st, sc) => { const j = sc?.job; if (!j || !j.who) return null; const perm = j.type === 'perm', months = perm ? 0 : +j.months || 0; if (!perm && !(months > 0)) return null;
@@ -1730,9 +1741,10 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
     const J = FP.jobLoss(d, st, sc); if (!J) return null;
     const S0 = FP.calc.sip(d, st), S = FP.scenRun(d, st, sc).S, liv = S.goals.find(g => g.job), by = Object.fromEntries(S.goals.map(g => [g.name, g]));
     const cov = liv ? liv.got + liv.later : 0, needAmt = liv ? liv.fullPV : 0, ef = FP.efCover(d, st);
-    const keep = J.perm && sc.job.keep, keptOnly = g => Math.min((g.got + g.later + g.cont) / (g.fullPV || 1), 1);   /* a kept goal: its plan lumpsum, no SIP */
-    const keptSet = new Set(keep ? S0.goals.filter(g => g.type !== 'retirement' && g.type !== 'emergency' && g.gotRs > 1).map(g => g.name) : []);
-    const goals = S0.goals.filter(g => !g.job).map(g => ({ g, plan: g.funded, job: keptSet.has(g.name) ? keptOnly(g) : by[g.name] ? by[g.name].funded : 0, j: keptSet.has(g.name) ? g : by[g.name], kept: keptSet.has(g.name), folded: J.perm && g.type === 'retirement' }));
+    const keep = J.perm && sc.job.keep, KA = keep ? FP.jobKeptAlloc(d, st, sc) : null, KG = Object.fromEntries((KA?.kept || []).map(g => [g.name, g]));
+    const keptOnly = g => Math.min((g.got + g.later + g.cont) / (g.needPV || g.fullPV || 1), 1);   /* a kept goal: its lumpsum, no SIP */
+    const goals = S0.goals.filter(g => !g.job).map(g => { const off = FP.scenOff(sc, g.name), k = !off && KG[g.name];
+      return { g, plan: g.funded, off, job: off ? 0 : k ? keptOnly(k) : by[g.name] ? by[g.name].funded : 0, j: off ? null : k ? { ...k, gotRs: k.gotRs } : by[g.name], kept: !!k, folded: J.perm && g.type === 'retirement' }; });
     const kept = FP.calc.alloc(d, st).assets.filter(a => a.to === 'none' && a.use === 'Investable' && a.free > 0);
     /* where the money for living costs comes from: investments by name, money coming later */
     const src = liv ? [...liv.src.reduce((m, [l, v]) => m.set(l, (m.get(l) || 0) + v), new Map())].map(([l, v]) => [l, v]).sort((a, b) => b[1] - a[1]) : [];
@@ -1809,7 +1821,7 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
     const nmS = l => E(String(l).replace(/^Later, \w+ \d{4}: /, '').replace(/\s*\(current balance\)/i, '').replace(/value of (the )?/i, ''));
     const n1 = J.first, P1 = !part || part === 1, P2 = !part || part === 2;
     /* goals, grouped by what happens to them */
-    const G = X.goals.filter(x => !(x.g.due && x.plan < .005)), efG = G.find(x => x.g.type === 'emergency'), retG = G.find(x => x.folded), GG = G.filter(x => x !== efG && x !== retG);
+    const G = X.goals.filter(x => !(x.g.due && x.plan < .005)), efG = G.find(x => x.g.type === 'emergency'), retG = G.find(x => x.folded), offG = G.filter(x => x.off && x !== efG && x !== retG), GG = G.filter(x => x !== efG && x !== retG && !x.off);
     const grp = { keep: GG.filter(x => x.job > .995), less: GG.filter(x => x.job > .005 && x.job < .995 && x.job < x.plan - .005),
       lost: GG.filter(x => x.job <= .005 && x.plan > .005), same: GG.filter(x => x.job < .995 && x.job >= x.plan - .005 && !(x.job <= .005 && x.plan > .005)) };
     const box = (t, col, L, f, w) => L.length ? `<div class="${w ? 'w' : ''}"><h4 style="color:${col}">${t}</h4><ul>${L.map(f).join('')}</ul></div>` : '';
@@ -1818,6 +1830,7 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
       ${box('Less funded', '#9a6a00', grp.less, x => `<li>${nm(x.g)} <small>${pc(x.plan)} → ${pc(x.job)}</small></li>`)}
       ${box('No longer funded', 'var(--brown)', grp.lost, x => `<li>${nm(x.g)} <small>was ${pc(x.plan)}</small></li>`)}
       ${box('Not fully funded in the plan either', '#6d6470', grp.same, x => `<li>${nm(x.g)} <small>${pc(x.job)}</small></li>`)}
+      ${box('Left out in this scenario', '#6d6470', offG, x => `<li>${nm(x.g)} <small>set to 0%</small></li>`)}
       ${retG || efG ? `<div class="w" style="background:#f6f9fc"><ul style="list-style:none;padding:0">${retG ? `<li><b>Retirement</b> <small>is now part of living costs: the money for living costs pays for it, till the plan's end.</small></li>` : ''}${efG ? `<li><b>Emergency fund</b> <small>${S(X.ef)} stays as a reserve for medical bills and surprises, ${J.perm ? 'not for monthly living costs' : 'and pays the living costs during the gap first'}.</small></li>` : ''}</ul></div>` : ''}</div>`;
     const stops = [J.perm ? `<b>SIPs stop:</b> the plan's ${FP.inr(X.S0.alloc)} a month${X.S.avail > 0 ? `; ${FP.inr(X.S.avail)} a month can still be invested from the income left` : ''}.` : `<b>SIPs pause</b> for ${J.months} months, then restart at ${FP.inr(X.S.avail)} a month (plan: ${FP.inr(X.S0.avail)}).`,
       J.who === 'Self' && J.epf > 0 ? (J.perm ? `<b>EPF contributions</b> of ${FP.inr(J.epf)} a month stop; the balance is part of the money for living costs.` : `<b>EPF contributions</b> of ${FP.inr(J.epf)} a month pause until the new job.`) : '',
@@ -2088,7 +2101,8 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
         const calc = () => {
           const r = FP.scenRun(d, st, dr), m = sum(r.S), byN = Object.fromEntries(r.S.goals.map(g => [g.name, g]));
           $('#scSum').innerHTML = `<span>Monthly gap <b>${FP.inr(m.gap)}</b> <small>(plan ${FP.inr(pm.gap)})</small></span><span>Target income <b>${FP.inr(m.t)}</b> <small>(plan ${FP.inr(pm.t)})</small></span><span>SIP needed <b>${FP.inr(m.sip)}</b></span><span>Goals fully funded <b>${m.ok} of ${m.n}</b></span>${m.now > 1 ? `<span>Due now, not covered <b>${FP.short(m.now)}</b></span>` : ''}`;
-          $('#seG').querySelectorAll('tr[data-g]').forEach(tr => { const g = byN[tr.dataset.g]; tr.querySelector('.fu').innerHTML = g ? fbar(g.funded) : '—'; tr.querySelector('.si').textContent = g?.sipAlloc ? FP.inr(g.sipAlloc) : '—'; });
+          const JX = FP.jobLoss(d, st, dr) ? FP.jobResult(d, st, dr) : null, jb = JX ? Object.fromEntries(JX.goals.map(x => [x.g.name, x])) : {};
+          $('#seG').querySelectorAll('tr[data-g]').forEach(tr => { const g = byN[tr.dataset.g], x = jb[tr.dataset.g]; tr.querySelector('.fu').innerHTML = x ? (x.folded ? '<span class="note">In living costs</span>' : fbar(x.job)) : FP.scenOff(dr, tr.dataset.g) ? fbar(0) : g ? fbar(g.funded) : '—'; tr.querySelector('.si').textContent = g?.sipAlloc ? FP.inr(g.sipAlloc) : '—'; });
           const used = r.S.inflows || [], live = dr.inflows.filter(x => +x.amt > 0);
           $('#seI').querySelectorAll('tr[data-i]').forEach(tr => { const it = dr.inflows[+tr.dataset.i]; let u; tr.querySelector('.us').innerHTML = (u = used[(st.inflows || []).filter(x => +x.amt > 0).length + live.indexOf(it)]) ? `${FP.short(u.used)}${u.left > 1 ? `<span class="note">${FP.short(u.left)} not needed</span>` : ''}` : '—'; });
         };
