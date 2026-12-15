@@ -776,10 +776,14 @@ FP.boot = () => {
     const pm = x => x.y > 0 ? x.y / 12 : x.m;
     const cont = d.inflows.filter(x => (/rent/i.test(x.label) && d.other.rentContinues === 'Yes') || (/interest/i.test(x.label) && d.other.interestContinues === 'Yes') || (/other income|dividend/i.test(x.label) && d.other.otherContinues === 'Yes'));
     const contIncome = cont.reduce((s, x) => s + pm(x), 0);
-    return { ry, endYear, age: sd ? ry - sd.getFullYear() : null, today: d.other.retireMonthly, contIncome, contLabels: cont.map(x => x.label), need: Math.max(d.other.retireMonthly - contIncome, 0) };
+    /* the plan runs till the younger spouse reaches life expectancy, so ages at the end differ: "Preetam 95, Pavithra 85" */
+    const endAges = [d.self, d.spouse].filter(p => p?.dob).map(p => [String(p.first || p.name || '').trim(), endYear - p.dob.getFullYear()]);
+    const agesTxt = endAges.length > 1 ? 'ages ' + endAges.map(([n, a]) => `${FP.esc(n)} ${a}`).join(', ') : `age ${endAges[0]?.[1] ?? le}`;
+    return { ry, endYear, endAges, agesTxt, age: sd ? ry - sd.getFullYear() : null, today: d.other.retireMonthly, contIncome, contLabels: cont.map(x => x.label), need: Math.max(d.other.retireMonthly - contIncome, 0) };
   };
 
   FP.mrate = r => Math.pow(1 + r, 1 / 12) - 1;
+  FP.cap = t => String(t || '').replace(/^./, c => c.toUpperCase());
   /* SIP, step-up SIP (starting) and lumpsum that reach fv in n months at annual return r */
   /* k = months the SIP can run (it stops at retirement for goals due after it); the money then stays invested until the goal */
   FP.need = (fv, n, r, g = FP.rate('stepUp'), k = n) => {
@@ -2920,7 +2924,7 @@ Move              = target − today; every change is shown (under ₹1,000 coun
       ${card('infl', 'Prices rise every year', ul([`Living costs: <b>${pc(FP.rate('infl'))}</b> a year`, `Education: <b>${pc(FP.rate('inflEdu'))}</b> a year`, `Weddings: <b>${pc(FP.rate('inflMarriage'))}</b> a year`]))}
       ${card('stepup', 'Your SIP grows every year', ul([`Steps up <b>${pc(FP.rate('stepUp'))}</b> a year`, `In line with your income growth (${pc(FP.rate('salaryInc'))})`]))}
       ${card('grow', 'Expected returns depend on when you need the money', `<div class="tl"><div class="d"><b>${pc(FP.rate('rDebt'))}</b>Under 2 years<br>Safe funds (debt)</div><div class="h"><b>${pc(FP.rate('rHybrid'))}</b>2 to 3 years<br>Balanced funds (hybrid)</div><div class="e"><b>${pc(FP.rate('rEquity'))}</b>3 years or more<br>Growth funds (equity)</div></div>`, 1)}
-      ${R ? card('retire', 'Retirement', ul([`Retire in <b>${MON[rm - 1]} ${R.ry}</b>${R.age ? ` (age ${R.age})` : ''}`, `Money lasts till <b>${R.endYear}</b> (age ${FP.rate('lifeExp')})`, `Earns about <b>${pc(FP.rate('rPost'))}</b> a year after retiring (${re}% growth, ${100 - re}% safe)`])) : ''}
+      ${R ? card('retire', 'Retirement', ul([`Retire in <b>${MON[rm - 1]} ${R.ry}</b>${R.age ? ` (age ${R.age})` : ''}`, `Money lasts till <b>${R.endYear}</b> (${R.agesTxt})`, `Earns about <b>${pc(FP.rate('rPost'))}</b> a year after retiring (${re}% growth, ${100 - re}% safe)`])) : ''}
       ${card('risk', 'Your risk profile', ul([`<b>${E(AA.risk)}</b>`, `Growth ${AA.mix[0]}% · Safe ${AA.mix[1]}% · Gold ${AA.mix[2]}%`, 'For money not needed in the next 3 years']))}
       </div>`);
   };
@@ -3205,7 +3209,7 @@ Move              = target − today; every change is shown (under ₹1,000 coun
     const fig = (l, v, cls = '') => `<div class="${cls}"><small>${l}</small><b>${v}</b></div>`;
     const card = (g, j) => {
       if (g.type === 'retirement') { const r = g.ret;
-        return `<div class="gk"><div class="h">${il('retire', 38, j)}<div><h3>Retirement</h3><div class="m">${MONf(g.mon)} ${g.year}${r.age ? ` · age ${r.age}` : ''} · till age ${FP.rate('lifeExp')}</div></div></div>
+        return `<div class="gk"><div class="h">${il('retire', 38, j)}<div><h3>Retirement</h3><div class="m">${MONf(g.mon)} ${g.year}${r.age ? ` · age ${r.age}` : ''} · till ${r.endYear ?? ''}${r.agesTxt ? ` (${r.agesTxt})` : ''}</div></div></div>
           <div class="f2">${fig('Expense today', S(r.today) + '<span class="u">/mo</span>')}${fig(`Expense in ${g.year}`, S(r.today * r.f) + '<span class="u">/mo</span>')}</div><div class="cr">Needed on retiring <b>${S(g.fv)}</b></div>${nt(g)}</div>`; }
       const sub = g.n <= 0 ? (g.type === 'emergency' ? `Now · ${g.efMonths || 6} months of spending` : 'Due now') : `${MONf(g.mon)} ${g.members ? g.members[0].year + '–' + String(g.members[g.members.length - 1].year).slice(2) : g.year}${g.infl ? ` · ${FP.pct(g.infl, 0)} inflation` : ''}`;
       const today = g.members ? fig('Fees today', `${S(g.members[0].amt)}<span class="u">/yr</span>`) : fig('Cost today', S(g.amt));
@@ -3395,7 +3399,7 @@ Move              = target − today; every change is shown (under ₹1,000 coun
     return [FP.cp.page(c, 'route', 'Your Money Over the Years', 'How your investments grow with the plan\'s SIPs, and are used as each goal falls due. Based on assumed returns, which are not guaranteed.',
       `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Highest value</span><b>${FP.short(pk.v)}</b><small>Around ${pk.y}</small></div>
         ${R ? `<div class="hero"><span>At retirement</span><b>${FP.short(rAt.v)}</b><small>In ${R.year}, including all your other goals' money still invested</small></div>
-        <div><span>Money lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${lastYear}</b><small>${early ? `Before the plan's ${R.ret.endYear}: the SIP gap leaves retirement short` : `Age ${FP.rate('lifeExp')}, as planned`}</small></div>` : ''}</div>
+        <div><span>Money lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${lastYear}</b><small>${early ? `Before the plan's ${R.ret.endYear}: the SIP gap leaves retirement short` : `${FP.cap(R.ret.agesTxt)}, as planned`}</small></div>` : ''}</div>
       <div style="border:1.5px solid #cfdde9;border-radius:14px;background:#fff;padding:14px 10px 6px">${svg}</div>
       <ul class="bl" style="margin-top:14px;font-size:14px;color:#4d4552">
         <li>The line rises as your investments and SIPs grow, and steps down each time a goal is paid for.</li>
@@ -3560,7 +3564,7 @@ Move              = target − today; every change is shown (under ₹1,000 coun
       return `<span class="fp"><i><b style="width:${v * 100}%;background:${col}"></b></i><span style="color:${col};min-width:38px;text-align:right">${Math.round(v * 100)}%</span></span>`; };
     const top = `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Net worth</span><b>${FP.short(N.net)}</b><small>What you own minus what you owe</small></div>
         <div><span>Goals fully funded</span><b>${ok} of ${G.length}</b><small>With your investments and the SIP you can invest</small></div>
-        ${R ? `<div><span>Retirement money lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${early ? ry : R.ret.endYear}</b><small>${early ? 'Earlier than planned: see the gap below' : `Age ${FP.rate('lifeExp')}, as planned`}</small></div>` : `<div><span>Plan date</span><b>${c.date}</b><small>Review every year</small></div>`}</div>
+        ${R ? `<div><span>Retirement money lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${early ? ry : R.ret.endYear}</b><small>${early ? 'Earlier than planned: see the gap below' : `${FP.cap(R.ret.agesTxt)}, as planned`}</small></div>` : `<div><span>Plan date</span><b>${c.date}</b><small>Review every year</small></div>`}</div>
       <h3 class="st">Every month</h3>
       <div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>SIP needed</span><b>${FP.inr(Sx.req)}</b><small>For every goal, in the first year</small></div>
         <div class="hero"><span>You can invest</span><b>${FP.inr(Sx.avail)}</b><small>Current SIPs plus what's left over</small></div>
