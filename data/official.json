@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T13:45:24Z",
+ "updated": "2026-12-16T19:57:09Z",
  "items": [
   {
    "src": "SEBI",
@@ -12,6 +12,13 @@
    "src": "RBI",
    "title": "Conversion/Switch of Government of India Dated Securities",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64206",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Transfer of trading in securities of Arcotech Limited (Symbol - \"ARCOTECH\") from \"BE\" series to \"EQ\" series",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78022.pdf",
    "date": "2026-12-16",
    "important": false
   },
@@ -38,10 +45,38 @@
   },
   {
    "src": "NSE",
+   "title": "Merger of Discontinued Plan(s) with the Continuing Plan(s) in certain schemes of ITI Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78017.zip",
+   "date": "2026-12-16",
+   "important": true
+  },
+  {
+   "src": "NSE",
    "title": "Listing of privately placed securities on capital market segment",
    "url": "https://nsearchives.nseindia.com/content/circulars/CML78016.pdf",
    "date": "2026-12-16",
    "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Merger of Discontinued Plan(s) with the Continuing Plan(s) in certain schemes of UTI Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78015.zip",
+   "date": "2026-12-16",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of Tata Fixed Maturity Plan Series 62 Scheme B (171 Days) NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78012.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Jio BlackRock CRISIL-IBX AAA Financial Services Index - Sep 2027 and Jio BlackRock CRISIL-IBX AAA NBFC Index - Jun 2027 on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78011.pdf",
+   "date": "2026-12-16",
+   "important": true
   },
   {
    "src": "NSE",
@@ -240,8 +275,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   18,
-   17
+   24,
+   22
   ]
  },
  "errors": []
