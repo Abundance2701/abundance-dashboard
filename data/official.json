@@ -1,6 +1,125 @@
 {
- "updated": "2026-12-16T04:46:58Z",
+ "updated": "2026-12-16T13:45:24Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Framework for Electronic Gold Receipts and Standard Operating Procedures for providing Vaulting Services for bullion underlying the bullion related instruments",
+   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-electronic-gold-receipts-and-standard-operating-procedures-for-providing-vaulting-services-for-bullion-underlying-the-bullion-related-instruments_106309.html",
+   "date": "2026-12-16",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Conversion/Switch of Government of India Dated Securities",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64206",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78021.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Lalbaba Engineering Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78020.zip",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78018.pdf",
+   "date": "2026-12-16",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78016.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "List of securities further admitted to dealings on Debt Segment issued by Adani Enterprises Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78010.zip",
+   "date": "2026-12-16",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Reminder for Submission of Cyber Security & Cyber Resilience Audit Report for the period ending September 30, 2026",
+   "url": "https://nsearchives.nseindia.com/content/circulars/INSP78009.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non -Convertible Debentures - IIFL Home Finance Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78008.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issue of Bharti Airtel Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78006.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78005.zip",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78004.zip",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78003.zip",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Social Worth Technologies Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78001.zip",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Aditya Creative Ornaments Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78000.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Additional Exposure Margin on Securities under MWPL",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77998.zip",
+   "date": "2026-12-16",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing & Trading of Equity Shares pursuant to Bonus Issue of Choice International Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML77996.pdf",
+   "date": "2026-12-16",
+   "important": false
+  },
   {
    "src": "SEBI",
    "title": "Review of Periodic Reporting format for Credit Rating Agencies",
@@ -26,13 +145,6 @@
    "src": "RBI",
    "title": "Premature redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for premature redemption of SGB 2020-21 Series III due on December 16, 2026",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64199",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Scheduled Banks’ Statement of Position in India as on November 30, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64196",
    "date": "2026-12-15",
    "important": true
   },
@@ -93,188 +205,6 @@
    "important": false
   },
   {
-   "src": "NSE",
-   "title": "Change in symbol of ETF Schemes of Motilal Oswal Asset Management Company Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77997.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Veritas Finance Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77994.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade - Mehta Hitech Industries Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77993.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Settlement Calendar for Offer for Sale of units of Intelligent Supply chain Infrastructure Trust",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77992.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Commodity Derivatives segment -Settlement calendar (Compulsory Delivery) & GST details reporting calendar for January 2027.",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COM77990.zip",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77989.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of units issued by Aditya Birla Sun Life AMC Limited (Aditya Birla Sun Life Crisil Liquid Overnight ETF - Growth)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77988.pdf",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of InCred Holdings Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77987.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77986.pdf",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Revision in Scheme of Strikes in Long dated Index Options - NIFTY",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP77984.pdf",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Aditya Creative Ornaments Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77983.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Voluntary Delisting of equity shares of Hitech Corporation Limited w.e.f. December 30, 2026",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77982.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77980.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77979.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Shifting of trading in Securities to Z Category",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77977.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77976.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77975.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trading of Rights Entitlements pursuant to Rights Issue of Womancart Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77973.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Submission of Action Taken Report for non-compliance(s) reported in the Internal Audit Report",
-   "url": "https://nsearchives.nseindia.com/content/circulars/INSP77972.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77971.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "List of Securities moving to Stage IV of Graded Surveillance Measure (GSM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77970.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "List of Securities moving to Stage II of Graded Surveillance Measure (GSM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV77969.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Public Issue of Secured, Rated, Listed, Redeemable, Non-Convertible Debentures of Adani Enterprises Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77968.zip",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Non-Business Day for certain schemes of Mutual Fund on NSE MF Invest Platform for December 2026",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77965.zip",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Review of Volatility Scan Range (VSR) for Option Contracts in Commodity Derivatives Segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COM77964.pdf",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Quant Money Market Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF77954.pdf",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
    "src": "SEBI",
    "title": "List of Properties of Pancard Clubs Limited group",
    "url": "https://www.sebi.gov.in/https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/list%20of%20properties%20of%20Pancard_p.pdf",
@@ -299,7 +229,7 @@
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   3
+   4
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
@@ -310,8 +240,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   32,
-   28
+   18,
+   17
   ]
  },
  "errors": []
