@@ -512,8 +512,9 @@ const MT2 = (() => {
   // Life cover need month by month along the plan (low equity case, at the SIP actually used).
   // need(k) = value at k of every goal still to come - money the plan holds at the start of month k
   //           - (share of the SIP that continues after this parent's death) x value at k of the SIPs still to come
-  // per parent: their share of the SIPs still to come + their share of any gap in the plan (a surplus reduces it)
-  function perNeed(pt, keep) { const part = 1 - keep, S = pt.pv - pt.corpus - pt.pvSip; return Math.max(0, part * pt.pvSip + (S > 0 ? part * S : S)); }
+  // per parent: their share of the SIPs still to come + the WHOLE gap in the plan (the other parent's SIP can't close it);
+  // a surplus is shared in proportion, so the covers together also work if both parents are gone
+  function perNeed(pt, keep) { const part = 1 - keep, S = pt.pv - pt.corpus - pt.pvSip; return Math.max(0, part * pt.pvSip + (S > 0 ? S : part * S)); }
   function coverPath(child, fam, s0, endK, mods) {
     const A = fam.a, eq = coverEq(child, fam), me = mRate(eq), V = valuation(child), L = liabilities(child, A);
     const hasCur = !!(child.current && child.current.value > 0 && child.current.date);
@@ -739,7 +740,7 @@ function buildCheckWorkbook(XLSX, child, fam, eq, s0, tool) {
   const earners = fam.parents.map((p, i) => ({ p, i })).filter(x => x.p.earns);
   const shareSum = earners.reduce((s, x) => s + (+x.p.share || 0), 0) || 1;
   const keeps = earners.map(x => ({ name: x.p.name || 'Parent ' + (x.i + 1), keep: fam.coverMode === 'full' ? 0 : 1 - (+x.p.share || 0) / shareSum }));
-  const vh = ['Month k', 'Child age', 'Value then of goals still to come (₹)', 'Money held at start of month (₹)', 'Value then of SIPs still to come (₹)', 'Cover needed if the SIP stops (₹)'].concat(keeps.map(x => `Cover needed: ${x.name} (${Math.round((1 - x.keep) * 100)}% of SIPs still to come + same share of any gap) (₹)`));
+  const vh = ['Month k', 'Child age', 'Value then of goals still to come (₹)', 'Money held at start of month (₹)', 'Value then of SIPs still to come (₹)', 'Cover needed if the SIP stops (₹)'].concat(keeps.map(x => `Cover needed: ${x.name} (${Math.round((1 - x.keep) * 100)}% of SIPs still to come + the whole gap, or that share of a surplus) (₹)`));
   head(wsV, 0, vh);
   const W = 'Inputs!$B$9', sA = `'Month by month'!$A$2:$A$${sN}`, sC = `'Month by month'!$C$2:$C$${sN}`;
   const lastK = Math.min(K, tool.coverEndK != null ? tool.coverEndK : K);
@@ -750,7 +751,7 @@ function buildCheckWorkbook(XLSX, child, fam, eq, s0, tool) {
     put(wsV, 'D' + r, F(`'Month by month'!G${mr}+'Month by month'!F${mr}`), 'inr');
     put(wsV, 'E' + r, F(`SUMPRODUCT((${sA}>=A${r})*${sC}/(1+Inputs!$B$17)^((${sA}>=A${r})*(${sA}-A${r})))`), 'inr');
     put(wsV, 'F' + r, F(`MAX(0,C${r}-D${r})`), 'inr');
-    keeps.forEach((x, j) => { const col = XLSX.utils.encode_col(6 + j); const pt = 1 - x.keep; put(wsV, col + r, F(`MAX(0,${pt}*E${r}+IF(C${r}-D${r}-E${r}>0,${pt}*(C${r}-D${r}-E${r}),C${r}-D${r}-E${r}))`), 'inr'); });
+    keeps.forEach((x, j) => { const col = XLSX.utils.encode_col(6 + j); const pt = 1 - x.keep; put(wsV, col + r, F(`MAX(0,${pt}*E${r}+IF(C${r}-D${r}-E${r}>0,C${r}-D${r}-E${r},${pt}*(C${r}-D${r}-E${r})))`), 'inr'); });
   }
   const vN = lastK + 2, vLastCol = XLSX.utils.encode_col(5 + keeps.length);
   const vNote = vN + 2;
@@ -1504,12 +1505,12 @@ ${foot}</div>`;
       rows = [[`Value then of every goal still to come${seed}`, inr(pt.pv)], ['− money the plan holds by then', inr(pt.corpus)], ['= cover needed', inr(Math.max(0, pt.pv - pt.corpus)), 't']];
     } else {
       rows = [[`Value then of every goal still to come${seed}`, inr(pt.pv)], ['− money the plan holds by then', inr(pt.corpus)], ['− value then of all the SIPs still to come', inr(pt.pvSip)], [S > 0 ? '= gap in the plan' : '= surplus in the plan', inr(Math.abs(S))],
-        [`Their share (${pct(part)}) of the SIPs still to come`, inr(part * pt.pvSip)], S > 0 ? [`+ their share (${pct(part)}) of the gap`, inr(part * S)] : ['− the surplus', inr(-S)],
+        [`Their share (${pct(part)}) of the SIPs still to come`, inr(part * pt.pvSip)], S > 0 ? ['+ the whole gap (the other parent\'s SIP can\'t close it)', inr(S)] : [`− their share (${pct(part)}) of the surplus`, inr(-part * S)],
         ['= cover needed', inr(MT2.perNeed(pt, keep)), 't']];
     }
     const wk = pt.src ? det(`How ${inr(pt.pv)} is worked out`, goalsThenX(pt.src.L, pt.k, pt.src.eq, pt.age)) + det(`How ${inr(pt.corpus)} is worked out`, heldX(pt.src, pt.k)) : '';
     return `<h5>Cover needed at age ${ageLbl(pt.age)}${who ? ' · ' + esc(who) : ''}</h5>${tbl(rows)}${wk}
-      <div class="mut">If the claim comes at this point, ${keep > 0 ? 'their share of the SIP stops' : 'the SIP stops'}. The claim plus the money already invested must then fund everything still to come${keep > 0 ? '; any gap in the plan is shared in proportion to the SIP' : ''}. ${MT2.coverEq(child(), fam)}% case: each goal discounted at ${A.debt}% for its last ${A.safeYears} years and ${MT2.coverEq(child(), fam)}% before that.</div>`;
+      <div class="mut">If the claim comes at this point, ${keep > 0 ? 'their share of the SIP stops' : 'the SIP stops'}. The claim plus the money already invested must then fund everything still to come${keep > 0 ? '; any gap in the plan is carried in full by each parent\'s cover' : ''}. ${MT2.coverEq(child(), fam)}% case: each goal discounted at ${A.debt}% for its last ${A.safeYears} years and ${MT2.coverEq(child(), fam)}% before that.</div>`;
   }
 
   function results() {
