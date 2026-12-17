@@ -1284,22 +1284,25 @@ ${foot}</div>`;
     // protection check: cover bought at the start (plan SIP) vs what is needed now at today's SIP
     let protHTML = '';
     if (!okNow && R.sipPlanNow > 0) {
+      // cover the family holds = the policy sized at the start of the plan
       const c0 = Object.assign({}, c, { current: { value: 0, date: '' } }), cp0 = MT2.coverPlan(c0, fam, s0);
       const held = cp0.per.map(p => p ? p.existing + p.sa : 0), heldTot = held.reduce((t, x) => t + x, 0);
-      const mm = { multFrom: R.k0, mult: R.mult0 };
-      const cpNow = MT2.coverPlan(c, fam, s0, mm);
-      const extra = cpNow.per.map((p, i) => p ? Math.max(0, p.need - held[i]) : 0).map(x => x > 0 ? Math.ceil(x / 500000) * 500000 : 0);
-      const extraOf = m => MT2.coverPlan(c, fam, s0, m).per.map((p, i) => p ? Math.max(0, p.need - held[i]) : 0).map(x => x > 1 ? Math.ceil(x / 500000) * 500000 : 0);
-      const enough = m => extraOf(m).every(x => !x);
-      const whoOf = ex => cpNow.per.map((p, i) => ex[i] ? `<b>${inr(ex[i])}</b> on ${esc(p.name || 'Parent ' + (i + 1))}` : '').filter(Boolean).join(' and ');
-      const sipFix = needR != null && needR > R.sipNow && R.sipPlanNow > 0, lumpFix = !!R.lumpNeeded;
-      const okSip = sipFix && enough({ multFrom: R.k0, mult: needR / R.sipPlanNow }), okLump = lumpFix && enough(Object.assign({}, mm, { lumpAt: R.k0, lump: R.lumpNeeded }));
-      const fixOk = okSip && (okLump || !lumpFix);
-      const fixTxt = [needR != null && needR > R.sipNow ? `take the SIP to <b>${inr(needR)}</b> a month` : '', R.lumpNeeded ? `add <b>${sh(R.lumpNeeded)}</b> once` : ''].filter(Boolean).join(', or ');
-      const who = cpNow.per.map((p, i) => extra[i] ? `<b>${inr(extra[i])}</b> on ${esc(p.name || 'Parent ' + (i + 1))}` : '').filter(Boolean).join(' and ');
+      // extra cover only for money NOT invested (SIP below plan, step-ups missed), never for returns:
+      // value assumed exactly on plan today, SIP from today at what is actually running
+      const investShort = R.sipNow < R.sipPlanNow - 1;
+      let extra = held.map(() => 0);
+      if (investShort) {
+        const cOn = Object.assign({}, c, { current: Object.assign({}, c.current, { value: R.planVal }) });
+        extra = MT2.coverPlan(cOn, fam, s0, { multFrom: R.k0, mult: R.mult0 }).per.map((p, i) => p ? Math.max(0, p.need - held[i]) : 0).map(x => x > 1 ? Math.ceil(x / 500000) * 500000 : 0);
+      }
+      const who = cp0.per.map((p, i) => extra[i] ? `<b>${inr(extra[i])}</b> on ${esc(p.name || 'Parent ' + (i + 1))}` : '').filter(Boolean).join(' and ');
+      const opts = [needR != null && needR > R.sipNow ? `take the SIP to <b>${inr(needR)}</b> a month` : '', R.lumpNeeded ? `add <b>${sh(R.lumpNeeded)}</b> once` : ''].filter(Boolean).join(', or ');
+      const why = investShort ? `The SIP running now (${inr(R.sipNow)}) is below the plan's ${inr(R.sipPlanNow)}${R.diff < 0 ? ', and the tree is also behind on growth' : ''}.` : 'The SIP is as planned; the tree is behind only because of market growth.';
       protHTML = `<h4>Keeping every goal protected</h4>
-        <div class="td2"><span class="n">1</span><div><b>First, bring the tree back on track</b><br>${fixTxt ? fixTxt.charAt(0).toUpperCase() + fixTxt.slice(1) + '.' : 'A small top-up brings it back on track.'} ${fixOk ? `Then the cover the family already holds (${sh(heldTot)}) stays enough for every goal.` : okSip ? `With the SIP back on track, the cover the family already holds (${sh(heldTot)}) stays enough; with the one-time top-up alone, check the cover once more.` : sipFix ? `Because the tree is a little behind, the cover they hold (${sh(heldTot)}) then needs a small top-up of ${whoOf(extraOf({ multFrom: R.k0, mult: needR / R.sipPlanNow }))} to look after every goal fully.` : `Then check the cover once more against the ${sh(heldTot)} they hold.`}</div></div>
-        ${who ? `<div class="td2"><span class="n">2</span><div><b>Only if the family would rather wait</b><br>The goals stay short for now, and the cover they hold no longer looks after every goal fully. A top-up term cover of ${who} keeps every goal safe if life doesn't go to plan. It looks after the family's plan; it doesn't replace the top-up, which is still needed later.</div></div>` : ''}`;
+        <div class="mut" style="margin:-2px 0 6px">${why}</div>
+        <div class="td2"><span class="n">1</span><div><b>Bring the tree back on track</b><br>${opts ? opts.charAt(0).toUpperCase() + opts.slice(1) + '.' : 'A small top-up brings it back on track.'} This is the real fix: it works whether or not life goes to plan, and keeps the cover they hold (${sh(heldTot)}) in line with the plan.</div></div>
+        ${who ? `<div class="td2"><span class="n">2</span><div><b>Only if the family would rather wait</b><br>Because less has been invested than planned, the cover they hold no longer looks after every goal fully. A top-up term cover of ${who} keeps every goal safe if life doesn't go to plan. It doesn't replace step 1, which is still needed later.</div></div>` : ''}
+        ${!investShort ? `<div class="mut">No extra cover is suggested: cover protects against a missed income, not against market returns.</div>` : ''}`;
     }
     return `<section class="card" data-st="review"><h3>Birthday review <small>${esc(c.name || 'Child')} at ${ageLbl(R.age)} · ${dmy(R.date)} · ${eq}% case</small></h3>
       <div class="rv-top">
