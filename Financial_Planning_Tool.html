@@ -2343,7 +2343,15 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
   FP.ICON.allocation = '<path d="M12 3v9h9"/><path d="M21 12a9 9 0 1 1-9-9"/>';
   const PROFILES = { 'Conservative': [20, 70, 10], 'Moderately Conservative': [35, 55, 10], 'Balanced': [50, 40, 10], 'Moderately Aggressive': [65, 25, 10], 'Aggressive': [80, 10, 10] };
   const CL = ['Equity', 'Debt', 'Gold'], COL = { Equity: '#1E7A46', Debt: '#2F86BC', Gold: '#D99A1A' };
-  const prof = s => Object.keys(PROFILES).find(k => k.toLowerCase() === String(s || '').trim().toLowerCase()) || 'Balanced';
+  /* Read the Excel's risk profile even when it isn't spelt exactly like the five names (e.g. "Agressive", "High", "Moderate-Aggressive").
+     null = couldn't read it (falls back to Balanced and the data check says so). */
+  const read = s => { const t = String(s || '').trim().toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' '); if (!t) return null;
+    const ex = Object.keys(PROFILES).find(k => k.toLowerCase() === t); if (ex) return ex;
+    const ag = /ag+res|high|growth/.test(t), co = /cons|low|safe/.test(t), mo = /moder|medium|mid/.test(t);
+    if (mo && ag) return 'Moderately Aggressive'; if (mo && co) return 'Moderately Conservative';
+    if (ag) return 'Aggressive'; if (co) return 'Conservative'; if (mo || /balanc/.test(t)) return 'Balanced'; return null; };
+  const prof = s => read(s) || 'Balanced';
+  FP.riskRead = read;
 
   FP.calc.aa = (d, st) => {
     const a = st.aa || {}, risk = a.risk || prof(d.other.risk), mix = a.mix?.[risk] || PROFILES[risk];
@@ -2372,6 +2380,13 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
   };
 
   FP.sec.allocation = {
+    checks(d, st) {
+      const x = d.other.risk, r = read(x), cur = (st.aa || {}).risk || prof(x), o = [];
+      if (!x) o.push({ msg: 'Risk profile is blank in the client data, so the plan uses Balanced. Check Section 8.' });
+      else if (!r) o.push({ msg: `Risk profile "${FP.esc(x)}" in the client data couldn't be read, so the plan uses Balanced. Check Section 8.` });
+      else if (cur !== r) o.push({ msg: `Risk profile: the client data says ${FP.esc(r)}, but the plan uses ${FP.esc(cur)} (changed in Section 8).` });
+      return o;
+    },
     render(el, d, st) {
       const C = FP.calc.aa(d, st), pc = v => C.total ? v / C.total : 0, big = CL.filter(k => Math.abs(C.move[k]) >= 1000);
       el.innerHTML = `
@@ -3051,7 +3066,7 @@ Move              = target − today; every change is shown (under ₹1,000 coun
       ${card('infl', 'Prices rise every year', ul([`Living costs: <b>${pc(FP.rate('infl'))}</b> a year`, `Education: <b>${pc(FP.rate('inflEdu'))}</b> a year`, `Weddings: <b>${pc(FP.rate('inflMarriage'))}</b> a year`]))}
       ${card('stepup', 'Your SIP grows every year', ul([`Steps up <b>${pc(FP.rate('stepUp'))}</b> a year`, `In line with your income growth (${pc(FP.rate('salaryInc'))})`]))}
       ${card('grow', 'Expected returns depend on when you need the money', `<div class="tl"><div class="d"><b>${pc(FP.rate('rDebt'))}</b>Under 2 years<br>Safe funds (debt)</div><div class="h"><b>${pc(FP.rate('rHybrid'))}</b>2 to 3 years<br>Balanced funds (hybrid)</div><div class="e"><b>${pc(FP.rate('rEquity'))}</b>3 years or more<br>Growth funds (equity)</div></div>`, 1)}
-      ${R ? card('retire', 'Retirement', ul([...(R.split ? R.split.map(r => { const m = st.goals?.[r.gname]?.month ?? 3; return `${E(r.person)} retires in <b>${MON[m - 1]} ${r.ry}</b>${r.age ? ` (age ${r.age})` : ''}; money lasts till <b>${r.endYear}</b>`; }) : [`Retire in <b>${MON[rm - 1]} ${R.ry}</b>${R.age ? ` (age ${R.age})` : ''}`, `Money lasts till <b>${R.endYear}</b> (${R.agesTxt})`]), `Earns about <b>${pc(FP.rate('rPost'))}</b> a year after retiring (${re}% growth, ${100 - re}% safe)`])) : ''}
+      ${R ? card('retire', 'Retirement', ul([...(R.split ? R.split.map(r => { const m = st.goals?.[r.gname]?.month ?? 3; return `${E(r.person)} retires in <b>${MON[m - 1]} ${r.ry}</b>${r.age ? ` (age ${r.age})` : ''}; life expectancy <b>${FP.rate('lifeExp')} years</b>`; }) : [`Retire in <b>${MON[rm - 1]} ${R.ry}</b>${R.age ? ` (age ${R.age})` : ''}`, `Life expectancy <b>${FP.rate('lifeExp')} years</b>`]), `Earns about <b>${pc(FP.rate('rPost'))}</b> a year after retiring (${re}% growth, ${100 - re}% safe)`])) : ''}
       ${card('risk', 'Your risk profile', ul([`<b>${E(AA.risk)}</b>`, `Growth ${AA.mix[0]}% · Safe ${AA.mix[1]}% · Gold ${AA.mix[2]}%`, 'For money not needed in the next 3 years']))}
       </div>`);
   };
