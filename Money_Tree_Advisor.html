@@ -441,7 +441,7 @@ const MT2 = (() => {
         const p = Math.max(0, Math.min(total, l.need));
         total -= p; due += l.need; paid += p;
         const r = paidBy[l.gid]; r.need += l.need; r.paid += p; r.ages.push(l.age);
-        pays.push({ gid: l.gid, label: l.label, age: l.age, need: l.need, paid: p });
+        pays.push({ gid: l.gid, label: l.label, age: l.age, need: l.need, paid: p, k });
       });
       dB = Math.max(0, dB - paid); eqB = total - dB;
       if (eqB < 0) { dB += eqB; eqB = 0; }
@@ -943,12 +943,12 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     const wait = [0, 1, 2, 3, 5].map(n => {
       const cc = JSON.parse(JSON.stringify(c)); const [yy, mm, dd] = c.startDate.split('-');
       cc.startDate = `${+yy + n}-${mm}-${mm === '02' && dd === '29' ? '28' : dd}`; cc.current = { value: 0, date: '' };
-      return { n, age: (a0m + n * 12) / 12, sip: MT2.requiredSipA(cc, fam, A.eqLow).rounded };
+      return { n, age: (a0m + n * 12) / 12, sip: MT2.requiredSipA(cc, fam, MT2.coverEq(c, fam)).rounded };
     });
     const delay = [0, 1, 2, 3].map(n => {
       const cc = JSON.parse(JSON.stringify(c)); const [yy, mm, dd] = c.startDate.split('-');
       cc.startDate = `${+yy + n}-${mm}-${mm === '02' && dd === '29' ? '28' : dd}`; cc.current = { value: 0, date: '' };
-      const sim = MT2.simulate(cc, fam, { eq: A.eqLow, s0: wait[0].sip }), m0 = Math.max(0, MT2.monthsBetween(cc.dob, cc.startDate));
+      const sim = MT2.simulate(cc, fam, { eq: MT2.coverEq(c, fam), s0: wait[0].sip }), m0 = Math.max(0, MT2.monthsBetween(cc.dob, cc.startDate));
       const curve = [{ a: a0m / 12, v: 0 }]; if (n) curve.push({ a: m0 / 12, v: 0 });
       sim.rows.forEach(r => { const end = (m0 + r.k + 1) / 12; if (Math.abs(end - Math.round(end)) < 1e-6 || r.k === sim.rows.length - 1) curve.push({ a: Math.min(end, cc.seed.age), v: r.close }); });
       const short = sim.goals.reduce((t, g) => t + Math.max(0, g.need - g.paid), 0), goals = {};
@@ -1053,7 +1053,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
       h += `<div class="mtw-age" style="${Lf ? 'right:' + (794 - ax) : 'left:' + ax}px;top:${ay}px;transform:translateY(-50%)">${ageOf(b)}</div>`; });
     const [sx, sy] = P(516, 41), harvest = paid.reduce((t, l) => t + l.need, 0) + (seedL ? seedL.need : 0);
     if (seedL) {
-      const yrs = 60 - c.seed.age, grow = yrs > 0 ? seedL.need * Math.pow(1 + fam.a.eqLow / 100, yrs) : 0;
+      const yrs = 60 - c.seed.age, grow = yrs > 0 ? seedL.need * Math.pow(1 + MT2.coverEq(c, fam) / 100, yrs) : 0;
       h += `<div class="mtw-glow" style="left:${sx - 50}px;top:${sy - 60}px"></div><div class="mtw-seed" style="left:${sx - 29}px;top:${sy - 48}px"><img src="${W.ic.coin}"><div><div class="mtw-sv">${shortInr(seedL.need)}</div><div class="mtw-n">${esc(c.seed.name || 'Golden Seed')} · ${shortInr(seedL.today)} today</div>${grow ? `<div class="mtw-opt">Left untouched, could grow to <b>${grow >= 1e7 ? '₹' + (grow / 1e7).toFixed(1) + ' Cr' : shortInr(grow)}</b> by 60</div>` : ''}</div></div>`;
       ageYs.push(sy + 48);
       h += `<div class="mtw-age" style="right:${794 - 397 + 10}px;top:${sy + 48}px;transform:translateY(-50%)">${c.seed.age}Y · ${+c.dob.slice(0, 4) + c.seed.age}</div>`;
@@ -1073,7 +1073,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
       <img class="mtw-roots" src="${W.roots}" style="left:${397 - 746 * rs}px;top:${cutY - 16}px;width:${1482 * rs}px"><img class="mtw-tree" src="${W.tree}" style="left:${LX}px;top:${T0}px;width:${1007 * s}px">
       <div class="mtw-tot"><div class="mtw-k" style="color:#9aa89c">The tree gives</div><div class="mtw-big">${shortInr(harvest)}</div>${mult >= 1.05 ? `<div class="mtw-s">${mult.toFixed(1)}× what you plant</div>` : ''}</div>
       ${h}
-      <div class="mtw-fn">Illustrative at ${fam.a.eqLow}% a year; not guaranteed. Big figures are what each goal will cost then; “today” is the same cost in today's money.</div>
+      <div class="mtw-fn">Illustrative at ${MT2.coverEq(c, fam)}% a year; not guaranteed. Big figures are what each goal will cost then; “today” is the same cost in today's money.</div>
       <div class="mtp-foot">Designing Portfolio. Delivering Peace. · service@abundanceindia.com · abundance.co.in</div></div>`;
   }
 
@@ -1153,7 +1153,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     const labels = W.map((w, i) => `<div class="mts-l">${ICO(i ? 'cake' : 'plant-2', 20, i ? ink[i] : '#3B6D11')}<div${i ? '' : ' style="font-weight:700"'}>${i ? bday(w.n) : 'Today'}</div></div>`).join('');
     const totSa = D.earners.reduce((s, p) => s + p.sa, 0), totEx = D.earners.reduce((s, p) => s + p.existing, 0);
     const p3 = `<div class="mtp-page" style="background-image:url(${M.dots})">${head(4, 'Today is the cheapest day to start')}
-      <div class="mtp-sub">${c.sip.type === 'stepup' ? 'Step-up' : 'Fixed'} SIP needed each month for every one of ${esc(kidS)} goals, if returns are ${A.eqLow}% and you start…</div>
+      <div class="mtp-sub">${c.sip.type === 'stepup' ? 'Step-up' : 'Fixed'} SIP needed each month for every one of ${esc(kidS)} goals, if returns are ${MT2.coverEq(c, fam)}% and you start…</div>
       <div class="mts"><div class="mts-row">${steps}</div><div class="mts-axis">${labels}</div></div>
       <div class="mts-cta">${ICO('plant-2', 20, '#27500A')}<span>Start before ${D.a0m === 0 ? esc(kidS) + ' 1st birthday' : 'the next birthday'}, at ${inr(minS)} a month. Every birthday you wait, the monthly SIP goes up.</span></div>
       ${SEP}<h2 class="mtp-h2">Protecting the tree</h2>
@@ -1166,7 +1166,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
       <div class="mth">${card(isUp, 'plant-2', 'Step-up SIP', `Starts lower, grows ${req.low.upStep}% every year`, req.low.up.rounded, req.high.up.rounded, 'a month to start')}${card(!isUp, 'lock', 'Fixed SIP', 'The same amount every month', req.low.fx.rounded, req.high.fx.rounded, 'a month')}</div>
       <div class="mth-n">${NOTE('hourglass', `SIP till ${esc(kidN)} is ${c.sip.endAge}${c.sip.lumpsum ? `, plus ${inr(c.sip.lumpsum)} at the start` : ''}; then the money keeps working. Each goal's money moves to debt funds 2 years before it's due.`)}</div>
       ${SEP}<h2 class="mtp-h2">Today is the cheapest day to start</h2>
-      <div class="mtp-sub">${c.sip.type === 'stepup' ? 'Step-up' : 'Fixed'} SIP needed each month, at ${A.eqLow}%, if you start…</div>
+      <div class="mtp-sub">${c.sip.type === 'stepup' ? 'Step-up' : 'Fixed'} SIP needed each month, at ${MT2.coverEq(c, fam)}%, if you start…</div>
       <div class="mts"><div class="mts-row" style="height:${D.earners.length > 1 || totEx ? 150 : 200}px">${steps}</div><div class="mts-axis">${labels}</div></div>
       <div class="mts-cta">${ICO('plant-2', 18, '#27500A')}<span>Start before ${D.a0m === 0 ? esc(kidS) + ' 1st birthday' : 'the next birthday'}, at ${inr(minS)} a month. Every birthday you wait, the SIP goes up.</span></div>
       ${SEP}<h2 class="mtp-h2">Protecting the tree</h2>
@@ -1176,14 +1176,14 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     // ---- page 4: let's plant it ----
     const stepsK = [[`${esc(kidS)} documents`, `Birth certificate, and the guardian parent's KYC (PAN, Aadhaar).`],
       [`A bank account in ${esc(kidS)} name`, 'Can be joint with a parent. Every payout goes to this account.'],
-      ['Start the SIP', `${c.sip.type === 'stepup' ? `Step-up SIP from ${inr(req.low.up.rounded)} a month` : `Fixed SIP of ${inr(req.low.fx.rounded)} a month`}, in ${esc(kidS)} name, paid from your account.`],
+      ['Start the SIP', `${c.sip.type === 'stepup' ? `Step-up SIP from ${inr(req[c.caseSel].up.rounded)} a month` : `Fixed SIP of ${inr(req[c.caseSel].fx.rounded)} a month`}, in ${esc(kidS)} name, paid from your account.`],
       ['Put up the fence', totSa ? `Term cover of ${shortInr(totSa)} for ${cp.term} years. We'll share quotes.` : 'Your existing cover already protects the plan.'],
       ['Meet once a year', `On ${esc(kidS)} birthday we review the tree together and send you a keepsake report.`]];
     const p4 = `<div class="mtp-page" style="background-image:url(${M.dots})">${head(4, "Let's plant it")}
       <div class="mtp-sub">Five simple steps, and we handle the paperwork with you.</div>
       <div class="mtk">${stepsK.map((s, i) => `<div class="mtk-r"><div class="mtk-n">${i + 1}</div><div class="mtk-box"></div><div><div class="mtk-t">${s[0]}</div><div class="mtk-d">${s[1]}</div></div></div>`).join('')}</div>
       ${SEP}<h2 class="mtp-h2">In short</h2>
-      <ul class="mtp-ul mtp-sum"><li>${esc(kidS)} goals cost ${shortInr(D.goals.reduce((s, g) => s + g.today, 0))} in today's prices, and about ${shortInr(harvestTot)} by the time they come.</li><li>A step-up SIP of ${inr(req.low.up.rounded)} a month (or a fixed ${inr(req.low.fx.rounded)}) funds them all, if returns are ${A.eqLow}%.</li>${totSa ? `<li>A ${shortInr(totSa)} term cover keeps the plan safe whatever happens.</li>` : ''}${W[1] ? `<li>Today the SIP is ${inr(minS)} a month; at ${bday(W[1].n).replace(' birthday', ' birthday,')} it becomes ${inr(W[1].sip)}.</li>` : ''}</ul>
+      <ul class="mtp-ul mtp-sum"><li>${esc(kidS)} goals cost ${shortInr(D.goals.reduce((s, g) => s + g.today, 0))} in today's prices, and about ${shortInr(harvestTot)} by the time they come.</li><li>A step-up SIP of ${inr(req[c.caseSel].up.rounded)} a month (or a fixed ${inr(req[c.caseSel].fx.rounded)}) funds them all, if returns are ${MT2.coverEq(c, fam)}%.</li>${totSa ? `<li>A ${shortInr(totSa)} term cover keeps the plan safe whatever happens.</li>` : ''}${W[1] ? `<li>Today the SIP is ${inr(minS)} a month; at ${bday(W[1].n).replace(' birthday', ' birthday,')} it becomes ${inr(W[1].sip)}.</li>` : ''}</ul>
       <div class="mtp-as"><b>This plan is for illustration only and is not guaranteed.</b><br>It assumes equity returns ${A.eqLow}% and ${A.eqHigh}% a year; debt ${A.debt}% a year. Each goal's money moves to debt ${A.safeYears} years before it is due. Costs rise at ${[...new Set(c.goals.filter(g => g.on).map(g => g.infl))].sort((a, b) => a - b).join('% to ')}% a year. Investments are made in ${esc(kidS)} name. Actual results depend on actual returns.</div>
 ${foot}</div>`;
     return p1 + treeGoalsPage(c, D, req, 2, 4) + pGrow + p4;
@@ -1338,7 +1338,7 @@ ${foot}</div>`;
   }
   function proposalHTML(c, req, cp, simL) {
     return `<section class="card" data-st="proposal"><h3>Client proposal <small>4-page PDF from the numbers above</small></h3>
-      <div class="hint">Uses the required SIPs (both cases), the cost of waiting at ${fam.a.eqLow}%, and the life cover to buy. Type the parents' message in the Child card on the left.</div>
+      <div class="hint">Uses the required SIPs (both cases), the SIP and cost of waiting at the chosen ${MT2.coverEq(c, fam)}% case, and the life cover to buy. Type the parents' message in the Child card on the left.</div>
       <div class="mtp-prev"><div class="mtp-scale" id="mtpScale">${proposalPages(c, req, cp, simL)}</div></div>
       <div class="xrow"><div>Check every page here, then download. The file is named "Money Tree Proposal - ${esc(c.name || 'Child')}".</div><button class="btn" id="propBtn">⬇ Proposal PDF</button></div></section>`;
   }
@@ -1492,14 +1492,19 @@ ${foot}</div>`;
       const tX = `<h5>Age ${y.a} after the claim</h5>${tbl([['Start', inr(y.open)], ['+ SIP that carries on', inr(y.sip)]].concat(y.add ? [['+ claim paid in', inr(y.add)]] : []).concat(y.paid ? [['− goals paid', inr(y.paid)]] : []).concat([[`+ growth (equity ${eq}%, debt ${A.debt}%)`, inr(g)], ['= end of year', inr(y.close), 't']]))}`;
       return `<tr><td>${y.a}</td><td class="n">${inr(y.sip)}</td><td class="n">${y.add ? inr(y.add) : '—'}</td><td class="n">${y.paid ? inr(y.paid) : '—'}</td><td class="n">${xn(inr(y.close), tX)}</td></tr>`; }).join('');
     const ok = simC.ok, pvOk = gap <= 0.5;
+    const tR = rows => `<table class="rt sm">${rows.map(r => `<tr class="${r[2] === 't' ? 'tot' : ''}"><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')}</table>`;
+    const rowAt = {}; after.forEach(r => { rowAt[r.k] = r; });
+    const costX = p => { const l = L.list.find(x => x.gid === p.gid && x.age === p.age); return l ? `<h5>${esc(p.label)}, age ${p.age}: cost then</h5><div class="eq">${inr(l.today)} × ${pw(l.infl, l.k)} = <b>${inr(l.need)}</b></div><div class="mut">Cost today grows at ${l.infl}% a year for ${yrs(l.k)} years.</div>` : ''; };
+    const paidX = (p, k) => { const r = rowAt[k]; if (!r) return ''; const before = r.debtIn + r.eqIn + r.paid;
+      return `<h5>${esc(p.label)}, age ${p.age}: paid</h5>${tbl([['Money in the tree that month, before paying', inr(before)], ['Goals due that month', inr(r.due)], ['Paid', inr(r.paid), 't']])}<div class="mut">${p.paid >= p.need - 0.5 ? 'Enough money, so the goal is paid in full.' : 'The money ran out, so this goal is only partly paid.'} Year by year below.</div>`; };
     const verdict = ok ? `<div class="ccv ok"><b>Every goal is fully funded.</b> ${sd ? `${esc(sd.label)} at ${sd.age}: ${inr(sd.val)} (target ${inr(sd.need)}).` : ''} Spare cover: ${inr(-gap)}.</div>`
       : `<div class="ccv no"><b>The goals are short by ${inr(gap)} (value at age ${ageLbl(age)}).</b> A claim of at least <b>${inr(minClaim)}</b> keeps every goal funded at this age.</div>`;
     return `${verdict}
       <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start">
-      <div><h5 style="margin:4px 0">Method B: values at age ${ageLbl(age)}</h5>${tbl([['Value of every goal still to come' + (c.seed.on ? ' + ' + esc(c.seed.name) : ''), xn(inr(pvG), gX)], [`− money the plan holds (grown at ${gR}%)`, xn(inr(corpus), hX)], ['− claim', inr(amt)], [`− SIPs that carry on (${pct(keep)})`, xn(inr(sipC), sipX)], [gap > 0 ? '= short by' : '= spare', inr(Math.abs(gap)), 't']])}
-        <div class="mut">Claim on ${goneNames.join(' and ')} at age ${ageLbl(age)}. Before the claim the money grows at a safer <b>${gR}%</b>; from the claim on, at ${eq}% equity and ${A.debt}% debt. Click a number for its working.</div></div>
-      <div><h5 style="margin:4px 0">Method A: month by month after the claim</h5><table class="pt2"><tr><th>Goal</th><th>Age</th><th class="n">Cost then</th><th class="n">Paid</th><th></th></tr>${pays.map(p => `<tr><td>${esc(p.label)}</td><td>${p.age}</td><td class="n">${inr(p.need)}</td><td class="n">${inr(p.paid)}</td><td>${p.paid >= p.need - 0.5 ? '<span class="ok">✓</span>' : '<span class="no">short</span>'}</td></tr>`).join('')}${sd ? `<tr><td>${esc(sd.label)} (target)</td><td>${sd.age}</td><td class="n">${inr(sd.need)}</td><td class="n">${inr(sd.val)}</td><td>${sd.val >= sd.need - 0.5 ? '<span class="ok">✓</span>' : '<span class="no">short</span>'}</td></tr>` : ''}</table>
-        <div class="mut">Methods agree: ${ok === pvOk ? '<span class="ok">yes</span>' : '<span class="no">no, check inputs</span>'}</div></div></div>
+      <div><h5 style="margin:4px 0">Method B: values at age ${ageLbl(age)}</h5>${tR([['Value of every goal still to come' + (c.seed.on ? ' + ' + esc(c.seed.name) : ''), xn(inr(pvG), gX)], [`− money the plan holds (grown at ${gR}%)`, xn(inr(corpus), hX)], ['− claim', inr(amt)], [`− SIPs that carry on (${pct(keep)})`, xn(inr(sipC), sipX)], [gap > 0 ? '= short by' : '= spare', inr(Math.abs(gap)), 't']])}
+        <div class="hint">Claim on ${goneNames.join(' and ')} at age ${ageLbl(age)}. Before the claim the money grows at a safer <b>${gR}%</b>; from the claim on, at ${eq}% equity and ${A.debt}% debt. Click a number for its working.</div></div>
+      <div><h5 style="margin:4px 0">Method A: month by month after the claim</h5><table class="rt sm"><tr><th>Goal</th><th>Age</th><th class="n">Cost then</th><th class="n">Paid</th><th></th></tr>${pays.map(p => `<tr><td>${esc(p.label)}</td><td>${p.age}</td><td class="n">${xn(inr(p.need), costX(p))}</td><td class="n">${xn(inr(p.paid), paidX(p, p.k))}</td><td>${p.paid >= p.need - 0.5 ? '<span class="ok">✓</span>' : '<span class="no">short</span>'}</td></tr>`).join('')}${sd ? `<tr><td>${esc(sd.label)} (target)</td><td>${sd.age}</td><td class="n">${inr(sd.need)}</td><td class="n">${xn(inr(sd.val), `<h5>${esc(sd.label)} at ${sd.age}</h5>${tbl([['What is left after paying every goal', inr(sd.val)], ['Target', inr(sd.need)], [sd.val >= sd.need ? 'Above target by' : 'Short by', inr(Math.abs(sd.val - sd.need)), 't']])}<div class="mut">The claim money keeps growing at ${eq}% until age ${sd.age}; whatever is left after every goal is the ${esc(sd.label)}.</div>`)}</td><td>${sd.val >= sd.need - 0.5 ? '<span class="ok">✓</span>' : '<span class="no">short</span>'}</td></tr>` : ''}</table>
+        <div class="hint">Methods agree: ${ok === pvOk ? '<span class="ok">yes</span>' : '<span class="no">no, check inputs</span>'}</div></div></div>
       <details class="dx"><summary>Year by year after the claim</summary><table class="rt sm"><tr><th>Age</th><th class="n">SIP that carries on</th><th class="n">Claim</th><th class="n">Goals paid</th><th class="n">Total at year end</th></tr>${yRows}</table></details>`;
   }
   document.addEventListener('input', e => {
