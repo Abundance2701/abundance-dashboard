@@ -514,7 +514,8 @@ const MT2 = (() => {
   //           - (share of the SIP that continues after this parent's death) x value at k of the SIPs still to come
   // per parent: their share of the SIPs still to come + the WHOLE gap in the plan (the other parent's SIP can't close it);
   // a surplus is shared in proportion, so the covers together also work if both parents are gone
-  function perNeed(pt, keep) { const part = 1 - keep, S = pt.pv - pt.corpus - pt.pvSip; return Math.max(0, part * pt.pvSip + (S > 0 ? S : part * S)); }
+  // a parent with no SIP share has no income, so cannot be insured: their cover is 0 and the gap sits on the earning parent(s)
+  function perNeed(pt, keep) { const part = 1 - keep, S = pt.pv - pt.corpus - pt.pvSip; if (part <= 1e-9) return 0; return Math.max(0, part * pt.pvSip + (S > 0 ? S : part * S)); }
   function coverPath(child, fam, s0, endK, mods) {
     const A = fam.a, eq = coverEq(child, fam), me = mRate(eq), V = valuation(child), L = liabilities(child, A);
     const hasCur = !!(child.current && child.current.value > 0 && child.current.date);
