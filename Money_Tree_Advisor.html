@@ -418,7 +418,7 @@ const MT2 = (() => {
   // ---- Method A: month-by-month simulation ----
   // opts: { eq, s0, mods, goals (override), fromK, startBal }
   function simulate(child, fam, o) {
-    const A = fam.a, me = mRate(o.eq), md = mRate(A.debt), W = Math.round(A.safeYears * 12);
+    const A = fam.a, meP = mRate(o.eq), mePre = o.eqPre != null ? mRate(o.eqPre) : meP, md = mRate(A.debt), W = Math.round(A.safeYears * 12);
     const L = liabilities(child, A, o.goals), F = flows(child, fam, o.eq, o.s0, o.mods);
     const fromK = o.fromK || 0, K = L.K;
     let eqB = 0, dB = 0, total = o.startBal || 0;
@@ -447,7 +447,7 @@ const MT2 = (() => {
       if (eqB < 0) { dB += eqB; eqB = 0; }
       const row = { k, age: (F.a0m + k) / 12, sip, add, target, debtIn: dB, eqIn: eqB, due, paid, pays };
       if (k === K) { seedVal = total; row.close = total; row.eqEnd = eqB; row.dEnd = dB; rows.push(row); break; }
-      eqB *= 1 + me; dB *= 1 + md; total = eqB + dB;
+      eqB *= 1 + (o.preUntil != null && k < o.preUntil ? mePre : meP); dB *= 1 + md; total = eqB + dB;
       row.close = total; row.eqEnd = eqB; row.dEnd = dB; rows.push(row);
     }
     const seedL = L.list.find(l => l.gid === 'seed');
@@ -495,6 +495,8 @@ const MT2 = (() => {
   }
   // life cover is worked out at the equity case chosen for this child (10% or 12%)
   function coverEq(child, fam) { return child.caseSel === 'high' ? fam.a.eqHigh : fam.a.eqLow; }
+  // to be safe, money already invested before a claim is grown at a lower rate (default 8%), never above the plan's rate
+  function coverGrowth(child, fam) { const g = fam.a.covGrowth; return Math.min(coverEq(child, fam), g == null || g === '' ? 8 : +g); }
   // life cover needed: PV of remaining goals + seed - money already invested
   function coverB(child, fam) {
     const eq = coverEq(child, fam), V = valuation(child), L = liabilities(child, fam.a);
@@ -519,7 +521,9 @@ const MT2 = (() => {
   function coverPath(child, fam, s0, endK, mods) {
     const A = fam.a, eq = coverEq(child, fam), me = mRate(eq), V = valuation(child), L = liabilities(child, A);
     const hasCur = !!(child.current && child.current.value > 0 && child.current.date);
-    const sim = simulate(child, fam, Object.assign(hasCur ? { eq, s0, fromK: V.k0, startBal: V.value, noLump: true } : { eq, s0 }, mods ? { mods } : {}));
+    const g = coverGrowth(child, fam), oB = Object.assign(hasCur ? { fromK: V.k0, startBal: V.value, noLump: true } : {}, mods ? { mods } : {});
+    const sim = simulate(child, fam, Object.assign({ eq, s0 }, oB));          // plan path at the plan's rate
+    const simG = simulate(child, fam, Object.assign({ eq: g, s0 }, oB));      // money held, grown at the safer rate
     const K = L.K, sipArr = sim.F.sip;
     const pvSip = new Array(K + 2).fill(0);
     for (let k = K; k >= 0; k--) pvSip[k] = (sipArr[k] || 0) + pvSip[k + 1] / (1 + me);
@@ -528,25 +532,25 @@ const MT2 = (() => {
     const keep = fam.parents.map(p => !p.earns ? null : fam.coverMode === 'full' ? 0 : 1 - (+p.share || 0) / shareSum);
     const last = Math.max(V.k0, Math.min(K, endK == null ? K : endK)), pts = [];
     for (let k = V.k0; k <= last; k++) {
-      const corpus = k === V.k0 ? V.value : sim.rows[k - V.k0 - 1].close;
+      const corpus = k === V.k0 ? V.value : simG.rows[k - V.k0 - 1].close;
       const pv = L.list.filter(l => l.k >= k).reduce((s, l) => s + pvOf(l, k, eq, A).pv, 0);
       const all = Math.max(0, pv - corpus);
       const pt = { k, age: (L.a0m + k) / 12, pv, corpus, pvSip: pvSip[k], all };
       pt.per = keep.map(kp => kp == null ? null : perNeed(pt, kp));
       pts.push(pt);
     }
-    const src = { sim, V, hasCur, eq, L };
+    const src = { sim: simG, V, hasCur, eq, g, L };
     pts.forEach(pt => { pt.src = src; });
     const peakOf = f => pts.reduce((b, x) => f(x) > f(b) ? x : b, pts[0]);
     const peakAll = peakOf(x => x.all);
     const peakPer = keep.map((kp, i) => kp == null ? null : peakOf(x => x.per[i]));
-    return { pts, peakAll, peakPer, keep, now: pts[0], V, sim };
+    return { pts, peakAll, peakPer, keep, now: pts[0], V, sim, simG, g };
   }
   // Method A check of a peak: the smallest claim, paid on that parent's death at that month, that keeps every goal funded
   function claimNeededA(child, fam, s0, pi, k, keep) {
     const age = (Math.max(0, monthsBetween(child.dob, child.startDate)) + k) / 12;
     const V = valuation(child), hasCur = !!(child.current && child.current.value > 0 && child.current.date);
-    const ok = x => simulate(child, fam, Object.assign({ eq: coverEq(child, fam), s0, mods: { events: [{ type: 'death', age, keep, payout: x }] } }, hasCur ? { fromK: V.k0, startBal: V.value, noLump: true } : {})).ok;
+    const ok = x => simulate(child, fam, Object.assign({ eq: coverEq(child, fam), eqPre: coverGrowth(child, fam), preUntil: k, s0, mods: { events: [{ type: 'death', age, keep, payout: x }] } }, hasCur ? { fromK: V.k0, startBal: V.value, noLump: true } : {})).ok;
     if (ok(0)) return 0;
     return bisect(0, 5e9, ok);
   }
@@ -653,7 +657,7 @@ const MT2 = (() => {
     return { base, scen, kR, restartAge: (a0m + kR) / 12, fix, goalsUsed: goals };
   }
 
-  return { defaultFamily, defaultChild, GOALS, monthsBetween, mRate, productOf, liabilities, flows, simulate, requiredSipA, requiredSipB, pvOf, coverEq, perNeed, coverA, coverB, coverPath, claimNeededA, coverPlan, valuation, whatIf, review };
+  return { defaultFamily, defaultChild, GOALS, monthsBetween, mRate, productOf, liabilities, flows, simulate, requiredSipA, requiredSipB, pvOf, coverEq, coverGrowth, perNeed, coverA, coverB, coverPath, claimNeededA, coverPlan, valuation, whatIf, review };
 })();
 if (typeof module !== 'undefined') module.exports = MT2;
 </script>
@@ -694,7 +698,8 @@ function buildCheckWorkbook(XLSX, child, fam, eq, s0, tool) {
     ['Monthly equity rate', F('(1+B4/100)^(1/12)-1'), 'rate'], ['Monthly debt rate', F('(1+B5/100)^(1/12)-1'), 'rate'], ['Debt window (months)', F('B6*12'), 'int'],
     ['First-year monthly SIP (₹) - edit to test', s0, 'inr', true], ['Step-up % a year (0 = fixed)', child.sip.type === 'stepup' ? child.sip.stepUp : 0, 'p'],
     ['SIP continues till age', child.sip.endAge, 'int'], ['Lump sum at start (₹)', child.sip.lumpsum || 0, 'inr'], ['General inflation % (Golden Seed)', A.infl, 'p'],
-    ['Last month (k) = Golden Seed month', F('B3*12-B2'), 'int'], ['Equity return % for life cover (chosen case)', MT2.coverEq(child, fam), 'p'], ['Monthly equity rate, cover case', F('(1+B16/100)^(1/12)-1'), 'rate']
+    ['Last month (k) = Golden Seed month', F('B3*12-B2'), 'int'], ['Equity return % for life cover (chosen case)', MT2.coverEq(child, fam), 'p'], ['Monthly equity rate, cover case', F('(1+B16/100)^(1/12)-1'), 'rate'],
+    ['Life cover: growth % on money already invested (safer)', MT2.coverGrowth(child, fam), 'p'], ['Monthly rate, safer growth', F('(1+B18/100)^(1/12)-1'), 'rate']
   ];
   const wsI = {}; head(wsI, 0, ['Input', 'Value']);
   inRows.forEach((r, i) => { put(wsI, 'A' + (i + 2), r[0]); put(wsI, 'B' + (i + 2), r[1], r[2], r[3] || i === 2 ? S.input : null); });
@@ -719,7 +724,8 @@ function buildCheckWorkbook(XLSX, child, fam, eq, s0, tool) {
   put(wsG, 'J' + gT, F(`SUM(J2:J${gN})`), 'inr', S.tot); put(wsG, 'K' + gT, F(`SUM(K2:K${gN})`), 'inr', S.tot);
   fin(wsG, 'A1:K' + gT, [26, 8, 13, 9, 11, 14, 14, 9, 10, 15, 15], 0, 42);
   // --- Month-by-month simulation ---
-  const wsS = {}, sh = ['Month k', 'Child age', 'SIP (₹)', 'SIP of ₹1 (step-ups)', '₹1 SIP valued today', 'Lump sum (₹)', 'Opening (₹)', 'After SIP (₹)', 'Debt target (₹)', 'In debt (₹)', 'Goals due (₹)', 'Paid (₹)', 'Debt after paying (₹)', 'Equity after paying (₹)', 'Closing (₹)'];
+  const wsS = {}, sh = ['Month k', 'Child age', 'SIP (₹)', 'SIP of ₹1 (step-ups)', '₹1 SIP valued today', 'Lump sum (₹)', 'Opening (₹)', 'After SIP (₹)', 'Debt target (₹)', 'In debt (₹)', 'Goals due (₹)', 'Paid (₹)', 'Debt after paying (₹)', 'Equity after paying (₹)', 'Closing (₹)',
+    'Safer path: opening (₹)', 'Safer: after SIP (₹)', 'Safer: in debt (₹)', 'Safer: paid (₹)', 'Safer: debt after paying (₹)', 'Safer: closing, equity at safer rate (₹)'];
   head(wsS, 0, sh);
   const gE = `Goals!$E$2:$E$${gN}`, gF = `Goals!$F$2:$F$${gN}`, gG = `Goals!$G$2:$G$${gN}`;
   for (let k = 0; k <= K; k++) {
@@ -733,15 +739,19 @@ function buildCheckWorkbook(XLSX, child, fam, eq, s0, tool) {
     put(wsS, 'J' + r, F(`MIN(H${r},I${r})`), 'inr'); put(wsS, 'K' + r, F(`SUMPRODUCT((${gE}=A${r})*${gG}*${gF})`), 'inr');
     put(wsS, 'L' + r, F(`MIN(H${r},K${r})`), 'inr'); put(wsS, 'M' + r, F(`MAX(0,J${r}-L${r})`), 'inr'); put(wsS, 'N' + r, F(`H${r}-L${r}-M${r}`), 'inr');
     put(wsS, 'O' + r, k === K ? F(`H${r}-L${r}`) : F(`N${r}*(1+Inputs!$B$7)+M${r}*(1+Inputs!$B$8)`), 'inr');
+    // same plan, equity growing at the safer life-cover rate (money already invested before a claim)
+    put(wsS, 'P' + r, k === 0 ? 0 : F(`U${r - 1}`), 'inr'); put(wsS, 'Q' + r, F(`P${r}+C${r}+F${r}`), 'inr');
+    put(wsS, 'R' + r, F(`MIN(Q${r},I${r})`), 'inr'); put(wsS, 'S' + r, F(`MIN(Q${r},K${r})`), 'inr'); put(wsS, 'T' + r, F(`MAX(0,R${r}-S${r})`), 'inr');
+    put(wsS, 'U' + r, k === K ? F(`Q${r}-S${r}`) : F(`(Q${r}-S${r}-T${r})*(1+Inputs!$B$19)+T${r}*(1+Inputs!$B$8)`), 'inr');
   }
   const sN = K + 2;
-  fin(wsS, 'A1:O' + sN, [8, 9, 11, 10, 10, 11, 13, 13, 13, 13, 12, 12, 13, 14, 14], 0, 30);
+  fin(wsS, 'A1:U' + sN, [8, 9, 11, 10, 10, 11, 13, 13, 13, 13, 12, 12, 13, 14, 14, 14, 14, 13, 12, 13, 16], 0, 30);
   // --- Cover by age: need at each month along the plan (cover case) ---
   const covE = MT2.coverEq(child, fam), wsV = {}, coverOk = eq === covE;
   const earners = fam.parents.map((p, i) => ({ p, i })).filter(x => x.p.earns);
   const shareSum = earners.reduce((s, x) => s + (+x.p.share || 0), 0) || 1;
   const keeps = earners.map(x => ({ name: x.p.name || 'Parent ' + (x.i + 1), keep: fam.coverMode === 'full' ? 0 : 1 - (+x.p.share || 0) / shareSum }));
-  const vh = ['Month k', 'Child age', 'Value then of goals still to come (₹)', 'Money held at start of month (₹)', 'Value then of SIPs still to come (₹)', 'Cover needed if the SIP stops (₹)'].concat(keeps.map(x => `Cover needed: ${x.name} (${Math.round((1 - x.keep) * 100)}% of SIPs still to come + the whole gap, or that share of a surplus) (₹)`));
+  const vh = ['Month k', 'Child age', 'Value then of goals still to come (₹)', 'Money held at start of month, grown at the safer rate (₹)', 'Value then of SIPs still to come (₹)', 'Cover needed if the SIP stops (₹)'].concat(keeps.map(x => `Cover needed: ${x.name} (${Math.round((1 - x.keep) * 100)}% of SIPs still to come + the whole gap, or that share of a surplus) (₹)`));
   head(wsV, 0, vh);
   const W = 'Inputs!$B$9', sA = `'Month by month'!$A$2:$A$${sN}`, sC = `'Month by month'!$C$2:$C$${sN}`;
   const lastK = Math.min(K, tool.coverEndK != null ? tool.coverEndK : K);
@@ -749,10 +759,10 @@ function buildCheckWorkbook(XLSX, child, fam, eq, s0, tool) {
     const r = k + 2, mr = k + 2, d = `(${gE}-A${r})`;
     put(wsV, 'A' + r, k, 'int'); put(wsV, 'B' + r, FS(`'Month by month'!B${mr}`), 'txt');
     put(wsV, 'C' + r, F(`SUMPRODUCT((${d}>=0)*${gF}/(1+Inputs!$B$8)^((${d}<=${W})*${d}+(${d}>${W})*${W})/(1+Inputs!$B$17)^((${d}>${W})*(${d}-${W})))`), 'inr');
-    put(wsV, 'D' + r, F(`'Month by month'!G${mr}+'Month by month'!F${mr}`), 'inr');
+    put(wsV, 'D' + r, F(`'Month by month'!P${mr}+'Month by month'!F${mr}`), 'inr');
     put(wsV, 'E' + r, F(`SUMPRODUCT((${sA}>=A${r})*${sC}/(1+Inputs!$B$17)^((${sA}>=A${r})*(${sA}-A${r})))`), 'inr');
     put(wsV, 'F' + r, F(`MAX(0,C${r}-D${r})`), 'inr');
-    keeps.forEach((x, j) => { const col = XLSX.utils.encode_col(6 + j); const pt = 1 - x.keep; put(wsV, col + r, F(`MAX(0,${pt}*E${r}+IF(C${r}-D${r}-E${r}>0,C${r}-D${r}-E${r},${pt}*(C${r}-D${r}-E${r})))`), 'inr'); });
+    keeps.forEach((x, j) => { const col = XLSX.utils.encode_col(6 + j); const pt = 1 - x.keep; put(wsV, col + r, pt <= 1e-9 ? 0 : F(`MAX(0,${pt}*E${r}+IF(C${r}-D${r}-E${r}>0,C${r}-D${r}-E${r},${pt}*(C${r}-D${r}-E${r})))`), 'inr'); });
   }
   const vN = lastK + 2, vLastCol = XLSX.utils.encode_col(5 + keeps.length);
   const vNote = vN + 2;
@@ -881,7 +891,8 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
       ${sp.mode === 'custom' ? `<div class="row">${field('Monthly SIP they can invest (₹, first year)', 'c.sip.amount', sp.amount, 'amt')}</div>` : ''}`;
     $('pAssume').innerHTML = `<div class="row">${field('Equity return, low case %', 'fam.a.eqLow', fam.a.eqLow, 'num')}${field('Equity return, high case %', 'fam.a.eqHigh', fam.a.eqHigh, 'num')}${field('Debt return %', 'fam.a.debt', fam.a.debt, 'num')}</div>
       <div class="row">${field('Move each goal to debt, years before it is due', 'fam.a.safeYears', fam.a.safeYears, 'num')}${field('General inflation % (Golden Seed)', 'fam.a.infl', fam.a.infl, 'num')}</div>
-      <div class="hint">Only debt counts as safe. Life cover always uses the low equity case.</div>`;
+      <div class="row">${field('Life cover: growth % on money already invested (to be safe)', 'fam.a.covGrowth', fam.a.covGrowth == null ? 8 : fam.a.covGrowth, 'num')}</div>
+      <div class="hint">Only debt counts as safe. Life cover uses the chosen equity case for the claim money, but grows the money already invested at the safer rate above (never higher than the plan's rate).</div>`;
     $('pNow').innerHTML = `<div class="row">${field('Value today (₹, from Wealth Elite)', 'c.current.value', c.current.value, 'amt')}${field('As on', 'c.current.date', c.current.date, 'date')}${field('SIP running now (₹/month, 0 = as planned)', 'c.current.sip', c.current.sip || '', 'amt')}</div>
       <div class="hint">Market value, not cost. Once filled in, life cover and what-ifs also start from today's value.</div>`;
   }
@@ -1423,8 +1434,8 @@ ${foot}</div>`;
     if (k === V.k0) return src.hasCur ? `<div>Market value from the Wealth Elite statement as on ${dmy(V.date)}: <b>${inr(V.value)}</b>.</div>` : `<div>At the SIP start: ${V.value ? 'the lump sum of ' + inr(V.value) : 'nothing invested yet'}.</div>`;
     const open = src.hasCur ? V.value : 0, sip = rows.reduce((t, r) => t + r.sip, 0), add = rows.reduce((t, r) => t + r.add, 0), paid = rows.reduce((t, r) => t + r.paid, 0);
     const close = rows[rows.length - 1].close, growth = close - open - sip - add + paid;
-    return tbl([[src.hasCur ? `Value on ${dmy(V.date)} (Wealth Elite)` : 'Start', inr(open)], ['+ SIPs paid in (full plan SIP)', inr(sip)]].concat(add ? [['+ lump sum', inr(add)]] : []).concat(paid ? [['− goals already paid', inr(paid)]] : []).concat([[`+ growth (equity ${src.eq}%, debt ${fam.a.debt}%)`, inr(growth)], ['= money the plan holds', inr(close), 't']]))
-      + `<div class="mut">Along the plan's own path, before any claim. Year by year in Check the math.</div>`;
+    return tbl([[src.hasCur ? `Value on ${dmy(V.date)} (Wealth Elite)` : 'Start', inr(open)], ['+ SIPs paid in (full plan SIP)', inr(sip)]].concat(add ? [['+ lump sum', inr(add)]] : []).concat(paid ? [['− goals already paid', inr(paid)]] : []).concat([[`+ growth at the safer <b>${src.g}%</b> (debt ${fam.a.debt}%)`, inr(growth)], ['= money the plan holds', inr(close), 't']]))
+      + `<div class="mut">To be safe, the money already invested is grown at <b>${src.g}%</b>, not the plan's ${src.eq}%. The claim money and the goals still use ${src.eq}%.</div>`;
   }
   // ---------- claim check: pick an age, a claim amount and who the claim is on; does every goal still get paid? ----------
   function ccState(c, cp) {
@@ -1458,13 +1469,14 @@ ${foot}</div>`;
     let kc = Math.round((+st.age || 0) * 12) - a0m; kc = Math.max(V.k0, Math.min(L.K, kc));
     const age = (a0m + kc) / 12, amt = Math.max(0, +st.amt || 0);
     if (!goneNames.length) return `<div class="ccv no">Tick at least one parent the claim is on.</div>`;
-    const simB = MT2.simulate(c, fam, base);
-    const src = { sim: simB, V, hasCur, eq, L };
+    const gR = Math.min(eq, fam.a.covGrowth == null || fam.a.covGrowth === '' ? 8 : +fam.a.covGrowth);
+    const simB = MT2.simulate(c, fam, Object.assign({}, base, { eq: gR }));   // money held before the claim, at the safer rate
+    const src = { sim: simB, V, hasCur, eq, g: gR, L };
     const corpus = kc === V.k0 ? V.value : simB.rows[kc - V.k0 - 1].close;
     const pvG = L.list.filter(l => l.k >= kc).reduce((t, l) => t + MT2.pvOf(l, kc, eq, A).pv, 0);
     let pvS = 0; for (let k = L.K; k >= kc; k--) pvS = (simB.F.sip[k] || 0) + pvS / (1 + me);
     const sipC = keep * pvS, gap = pvG - corpus - amt - sipC, minClaim = Math.max(0, pvG - corpus - sipC);
-    const simC = MT2.simulate(c, fam, Object.assign({}, base, { mods: { events: [{ type: 'death', age, keep, payout: amt }] } }));
+    const simC = MT2.simulate(c, fam, Object.assign({}, base, { eqPre: gR, preUntil: kc, mods: { events: [{ type: 'death', age, keep, payout: amt }] } }));
     // SIPs that carry on, grouped by year of age
     const yrS = {}; for (let k = kc; k <= L.K; k++) { const v = simB.F.sip[k] || 0; if (!v) continue; const a = Math.floor((a0m + k) / 12); const y = yrS[a] = yrS[a] || { a, n: 0, sum: 0, pv: 0 }; y.n++; y.sum += v; y.pv += v / Math.pow(1 + me, k - kc); }
     const sipX = `<h5>SIPs still to come after the claim</h5><table class="pt2"><tr><th>Age</th><th class="n">Months</th><th class="n">Full plan SIP</th><th class="n">Value at age ${ageLbl(age)}</th></tr>${Object.values(yrS).map(y => `<tr><td>${y.a}</td><td class="n">${y.n}</td><td class="n">${inr(y.sum)}</td><td class="n">${inr(y.pv)}</td></tr>`).join('')}<tr class="t"><td colspan="3">Total</td><td class="n">${inr(pvS)}</td></tr><tr class="t"><td colspan="3">× share that carries on (${pct(keep)})</td><td class="n">${inr(sipC)}</td></tr></table>
@@ -1484,8 +1496,8 @@ ${foot}</div>`;
       : `<div class="ccv no"><b>The goals are short by ${inr(gap)} (value at age ${ageLbl(age)}).</b> A claim of at least <b>${inr(minClaim)}</b> keeps every goal funded at this age.</div>`;
     return `${verdict}
       <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start">
-      <div><h5 style="margin:4px 0">Method B: values at age ${ageLbl(age)}</h5>${tbl([['Value of every goal still to come' + (c.seed.on ? ' + ' + esc(c.seed.name) : ''), xn(inr(pvG), gX)], ['− money the plan holds', xn(inr(corpus), hX)], ['− claim', inr(amt)], [`− SIPs that carry on (${pct(keep)})`, xn(inr(sipC), sipX)], [gap > 0 ? '= short by' : '= spare', inr(Math.abs(gap)), 't']])}
-        <div class="mut">Claim on ${goneNames.join(' and ')} at age ${ageLbl(age)}; ${eq}% equity, ${A.debt}% debt. Click a number for its working.</div></div>
+      <div><h5 style="margin:4px 0">Method B: values at age ${ageLbl(age)}</h5>${tbl([['Value of every goal still to come' + (c.seed.on ? ' + ' + esc(c.seed.name) : ''), xn(inr(pvG), gX)], [`− money the plan holds (grown at ${gR}%)`, xn(inr(corpus), hX)], ['− claim', inr(amt)], [`− SIPs that carry on (${pct(keep)})`, xn(inr(sipC), sipX)], [gap > 0 ? '= short by' : '= spare', inr(Math.abs(gap)), 't']])}
+        <div class="mut">Claim on ${goneNames.join(' and ')} at age ${ageLbl(age)}. Before the claim the money grows at a safer <b>${gR}%</b>; from the claim on, at ${eq}% equity and ${A.debt}% debt. Click a number for its working.</div></div>
       <div><h5 style="margin:4px 0">Method A: month by month after the claim</h5><table class="pt2"><tr><th>Goal</th><th>Age</th><th class="n">Cost then</th><th class="n">Paid</th><th></th></tr>${pays.map(p => `<tr><td>${esc(p.label)}</td><td>${p.age}</td><td class="n">${inr(p.need)}</td><td class="n">${inr(p.paid)}</td><td>${p.paid >= p.need - 0.5 ? '<span class="ok">✓</span>' : '<span class="no">short</span>'}</td></tr>`).join('')}${sd ? `<tr><td>${esc(sd.label)} (target)</td><td>${sd.age}</td><td class="n">${inr(sd.need)}</td><td class="n">${inr(sd.val)}</td><td>${sd.val >= sd.need - 0.5 ? '<span class="ok">✓</span>' : '<span class="no">short</span>'}</td></tr>` : ''}</table>
         <div class="mut">Methods agree: ${ok === pvOk ? '<span class="ok">yes</span>' : '<span class="no">no, check inputs</span>'}</div></div></div>
       <details class="dx"><summary>Year by year after the claim</summary><table class="rt sm"><tr><th>Age</th><th class="n">SIP that carries on</th><th class="n">Claim</th><th class="n">Goals paid</th><th class="n">Total at year end</th></tr>${yRows}</table></details>`;
@@ -1506,9 +1518,9 @@ ${foot}</div>`;
     const S = pt.pv - pt.corpus - pt.pvSip, part = 1 - (keep || 0);
     let rows;
     if (!(keep > 0)) {
-      rows = [[`Value then of every goal still to come${seed}`, inr(pt.pv)], ['− money the plan holds by then', inr(pt.corpus)], ['= cover needed', inr(Math.max(0, pt.pv - pt.corpus)), 't']];
+      rows = [[`Value then of every goal still to come${seed} (at ${pt.src ? pt.src.eq : ''}%)`, inr(pt.pv)], [`− money the plan holds by then (grown at a safer ${pt.src ? pt.src.g : ''}%)`, inr(pt.corpus)], ['= cover needed', inr(Math.max(0, pt.pv - pt.corpus)), 't']];
     } else {
-      rows = [[`Value then of every goal still to come${seed}`, inr(pt.pv)], ['− money the plan holds by then', inr(pt.corpus)], ['− value then of all the SIPs still to come', inr(pt.pvSip)], [S > 0 ? '= gap in the plan' : '= surplus in the plan', inr(Math.abs(S))],
+      rows = [[`Value then of every goal still to come${seed} (at ${pt.src ? pt.src.eq : ''}%)`, inr(pt.pv)], [`− money the plan holds by then (grown at a safer ${pt.src ? pt.src.g : ''}%)`, inr(pt.corpus)], ['− value then of all the SIPs still to come', inr(pt.pvSip)], [S > 0 ? '= gap in the plan' : '= surplus in the plan', inr(Math.abs(S))],
         [`Their share (${pct(part)}) of the SIPs still to come`, inr(part * pt.pvSip)], S > 0 ? ['+ the whole gap (the other parent\'s SIP can\'t close it)', inr(S)] : [`− their share (${pct(part)}) of the surplus`, inr(-part * S)],
         ['= cover needed', inr(MT2.perNeed(pt, keep)), 't']];
     }
@@ -1558,6 +1570,19 @@ ${foot}</div>`;
       <tr><td>Step-up SIP (${req.low.upStep}% a year), first-year monthly</td>${cell('low', 'up')}${cell('high', 'up')}</tr>
       <tr><td>Fixed SIP, monthly</td>${cell('low', 'fx')}${cell('high', 'fx')}</tr></table>
       <div class="hint">Highlighted = the SIP type and case chosen in SIP settings. Rounded up to the next ₹500. Debt ${A.debt}% · each goal moves to debt ${A.safeYears} years before it is due${c.sip.lumpsum ? ' · lump sum ' + inr(c.sip.lumpsum) + ' at start' : ''}.</div></section>`;
+    // 1b. one-time investment instead of SIP, for each age it could be made at
+    {
+      const paidL = L.list.filter(l => l.paid), firstGoal = paidL.length ? Math.min(...paidL.map(l => l.age)) : c.seed.age;
+      const a0 = Math.ceil(L.a0m / 12), ages = []; for (let a = a0; a < firstGoal; a++) ages.push(a);
+      const lumpAt = (a, eq) => { const k = a * 12 - L.a0m; return L.list.filter(l => l.k >= k).reduce((t, l) => t + MT2.pvOf(l, k, eq, A).pv, 0); };
+      const cellL = (a, eq) => { const v = lumpAt(a, eq), k = a * 12 - L.a0m;
+        return `<td class="n">${xn((v / 1e5).toFixed(1), `<h5>One-time investment at age ${a}, ${eq}% case: ${inr(v)}</h5>${goalsThenX(L, k, eq, a)}<div class="mut">Invested once at age ${a}, with no SIP before or after, this pays every goal${seedTxt}. It is the value at age ${a} of everything still to come.</div>`)}</td>`; };
+      if (ages.length) h += `<section class="card" data-st="plan"><h3>One-time investment instead of SIP <small>₹ lakh · invested once at that age, no SIP at all</small></h3>
+        <div class="scroll"><table class="rt sm"><tr><th>Child's age</th>${ages.map(a => `<th class="n">${a}</th>`).join('')}</tr>
+        <tr><td>Equity ${A.eqLow}%</td>${ages.map(a => cellL(a, A.eqLow)).join('')}</tr>
+        <tr><td>Equity ${A.eqHigh}%</td>${ages.map(a => cellL(a, A.eqHigh)).join('')}</tr></table></div>
+        <div class="hint">Each goal's money moves to debt (${A.debt}%) ${A.safeYears} years before it is due, as in the SIP plan. Click a number for the goal-by-goal working.${c.sip.lumpsum ? ' This replaces the SIP and the planned lump sum.' : ''}</div></section>`;
+    }
     // 2. what the SIP covers
     const st = f => f >= 0.9999 ? '<span class="ok">✓ 100%</span>' : f > 0.0001 ? `<span class="part">${pct(f)}</span>` : '<span class="no">0%</span>';
     let totToday = 0, totThen = 0;
@@ -1601,6 +1626,7 @@ ${foot}</div>`;
         <li><b>Policy term: ${cp.term} years</b>, until the child is ${cp.endAge}, when the SIP ends. After that the money is already invested, so the cover has done its job.</li>
         <li><b>Premium paying term: ${cp.ppt} years</b> (regular pay). Limited pay (e.g. 10 years) is an option: higher yearly premium, finishes earlier.</li>
         <li>Sum assured = the highest gap in any year, rounded up to the next ₹5,00,000. One level term policy bought now; it never needs changing.</li>
+        <li><b>Built-in safety margin:</b> the money already invested is assumed to grow at only <b>${cp.path.g}%</b> (not ${cp.eq}%) until the claim, so the cover still holds if returns before the claim are weaker.</li>
         <li>This is cover for this plan only, on top of cover for the family's other needs (home loan, spouse's income).</li></ul>` : ''}</section>`;
 
     // ---- v4: plan picture + tiles + summary + steps ----
