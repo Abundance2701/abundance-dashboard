@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-16T19:57:09Z",
+ "updated": "2026-12-17T08:54:29Z",
  "items": [
+  {
+   "src": "RBI",
+   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The Valsad Mahila Nagrik Sahakari Bank Ltd., Valsad Gujarat– Extension of period",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64211",
+   "date": "2026-12-17",
+   "important": false
+  },
   {
    "src": "SEBI",
    "title": "Framework for Electronic Gold Receipts and Standard Operating Procedures for providing Vaulting Services for bullion underlying the bullion related instruments",
@@ -12,146 +19,6 @@
    "src": "RBI",
    "title": "Conversion/Switch of Government of India Dated Securities",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64206",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Transfer of trading in securities of Arcotech Limited (Symbol - \"ARCOTECH\") from \"BE\" series to \"EQ\" series",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78022.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78021.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Lalbaba Engineering Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78020.zip",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78018.pdf",
-   "date": "2026-12-16",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Merger of Discontinued Plan(s) with the Continuing Plan(s) in certain schemes of ITI Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78017.zip",
-   "date": "2026-12-16",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78016.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Merger of Discontinued Plan(s) with the Continuing Plan(s) in certain schemes of UTI Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78015.zip",
-   "date": "2026-12-16",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Tata Fixed Maturity Plan Series 62 Scheme B (171 Days) NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78012.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Jio BlackRock CRISIL-IBX AAA Financial Services Index - Sep 2027 and Jio BlackRock CRISIL-IBX AAA NBFC Index - Jun 2027 on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78011.pdf",
-   "date": "2026-12-16",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "List of securities further admitted to dealings on Debt Segment issued by Adani Enterprises Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78010.zip",
-   "date": "2026-12-16",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Reminder for Submission of Cyber Security & Cyber Resilience Audit Report for the period ending September 30, 2026",
-   "url": "https://nsearchives.nseindia.com/content/circulars/INSP78009.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non -Convertible Debentures - IIFL Home Finance Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78008.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issue of Bharti Airtel Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78006.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78005.zip",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78004.zip",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78003.zip",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Social Worth Technologies Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78001.zip",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade - Aditya Creative Ornaments Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78000.pdf",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Additional Exposure Margin on Securities under MWPL",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT77998.zip",
-   "date": "2026-12-16",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing & Trading of Equity Shares pursuant to Bonus Issue of Choice International Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML77996.pdf",
    "date": "2026-12-16",
    "important": false
   },
@@ -168,20 +35,6 @@
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/rationalisation-and-harmonisation-of-disclosures-relating-to-executive-remuneration-by-amcs_106292.html",
    "date": "2026-12-15",
    "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "RBI Issues Amendment Directions on ‘Branch Authorisation’",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64201",
-   "date": "2026-12-15",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Premature redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for premature redemption of SGB 2020-21 Series III due on December 16, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64199",
-   "date": "2026-12-15",
-   "important": true
   },
   {
    "src": "RBI",
@@ -268,15 +121,15 @@
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   3
+   2
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   24,
-   22
+   2,
+   0
   ]
  },
  "errors": []
