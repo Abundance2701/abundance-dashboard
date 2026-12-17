@@ -183,6 +183,7 @@ table{border-collapse:collapse;width:100%}
 .mtw-pair{display:flex;gap:4px;flex:none;flex-direction:row-reverse}.mtw-gl.L .mtw-pair{flex-direction:row}.mtw-ib.sm{width:40px;height:40px;margin-bottom:4px}.mtw-ib.sm img{max-width:40px;max-height:40px}
 .mtw-v{font:700 21px Montserrat,sans-serif;color:#005826;line-height:1.05}.mtw-v.sm{font-size:17px}.mtw-v2{font:700 15.5px Montserrat,sans-serif;color:#005826}
 .mtw-r{line-height:1.25;white-space:nowrap}.mtw-n{font-size:12.5px;color:#7a6f7d;margin-top:1px}
+.mtw-nm{display:inline-block;margin:3px 0 2px;padding:2px 9px;border-radius:7px;background:rgba(0,88,38,.075);color:#2f5e40;font-weight:500;white-space:nowrap}
 .mtw-age{position:absolute;transform:translate(-50%,-50%);font:500 9.5px Montserrat,sans-serif;color:#86684F;letter-spacing:.4px;white-space:nowrap;text-shadow:0 0 3px #FBFCF8,0 0 3px #FBFCF8,0 0 2px #FBFCF8,0 0 4px #FBFCF8}
 .mtw-glow{position:absolute;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(249,183,56,.55) 0%,rgba(249,183,56,.18) 45%,rgba(249,183,56,0) 70%)}
 .mtw-seed{position:absolute;display:flex;align-items:center;gap:10px}.mtw-seed img{width:58px}
@@ -1004,7 +1005,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
       for (let q = 0; q + 1 < col.length; q++) { const my = (col[q].yc + col[q].hgt / 2 + col[q + 1].yc - col[q + 1].hgt / 2) / 2;
         h += `<div class="mtw-rule" style="top:${my}px;${k === 'L' ? 'left:56px' : 'left:545px'};width:193px"></div>`; } });
     blocks.forEach(B => { const { b, Lf, ax, ay } = B, top = B.yc - B.hgt / 2, two = b.length > 1;
-      const txt = it => `<div class="mtw-v${two ? ' sm' : ''}">${shortInr(it.amt)}</div><div class="mtw-n">${esc(two ? it.label.replace(/ · Year (\d+)/, ' Y$1') : it.label)}</div><div class="mtw-pv">${shortInr(it.pv)} today</div>`;
+      const txt = it => `<div class="mtw-v${two ? ' sm' : ''}">${shortInr(it.amt)}</div><div><span class="mtw-n mtw-nm">${esc(two ? it.label.replace(/ · Year (\d+)/, ' Y$1') : it.label)}</span></div><div class="mtw-pv">${shortInr(it.pv)} today</div>`;
       if (!two) { const it = b[0];
         h += `<div class="mtw-gl${Lf ? ' L' : ''}" style="${Lf ? 'left:56px' : 'left:545px'};top:${top}px;height:${B.hgt}px"><span class="mtw-ib"><img src="${W.ic[it.ic]}"></span><div>${txt(it)}</div></div>`;
       } else {
