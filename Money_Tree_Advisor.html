@@ -135,6 +135,9 @@ table{border-collapse:collapse;width:100%}
 .mth{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
 .mth-c{background:#fff;border:1px solid #e4dccf;border-radius:14px;padding:10px 14px;position:relative}
 .mth-c.on{border:2px solid #005826;background:#f6fbf2}
+.mth-c:not(.on){opacity:.45;filter:grayscale(.6)}
+.mth-v div.dim{opacity:.45;background:#f7f7f5;border-color:#e6e6e0}.mth-v div.dim b{color:#8a8f8a;font-size:16px}
+.mth-c.on .mth-v div.sel{background:#fff;border:2px solid #F9B738;box-shadow:0 2px 8px rgba(249,183,56,.25)}
 .mth-tag{position:absolute;top:-10px;right:14px;background:#F9B738;color:#4a3000;font:700 10.5px Montserrat,sans-serif;letter-spacing:.4px;text-transform:uppercase;border-radius:999px;padding:3px 10px}
 .mth-h{display:flex;align-items:center;gap:10px}.mth-i{display:inline-flex;width:34px;height:34px;border-radius:10px;background:#EAF3DE;align-items:center;justify-content:center;flex:none}
 .mth-t{font:700 16px Montserrat,sans-serif;color:#005826}.mth-d{font-size:13.5px;color:#7a6f7c;margin-top:1px}
@@ -1130,7 +1133,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     const gRows = D.goals.map(g => `<tr><td><div class="gnm"><span class="gi">${ICO(iconFor(g), 15)}</span>${short(g.label)}</div></td><td>Age ${ageTx(g)} <span class="yr">· ${dobY + g.ages[0]}</span></td><td class="n">${todayTx(g)}</td><td class="n then">${shortInr(g.then)}</td></tr>`).join('');
     const NOTE = (ic, t) => `<div>${ICO(ic, 18, '#005826')}<span>${t}</span></div>`;
     const card = (on, ic, t, d, lo, hi, unit) => `<div class="mth-c${on ? ' on' : ''}">${on ? '<span class="mth-tag">This plan</span>' : ''}<div class="mth-h"><span class="mth-i">${ICO(ic, 20, '#005826')}</span><div><div class="mth-t">${t}</div><div class="mth-d">${d}</div></div></div>
-      <div class="mth-v"><div><span>If returns are ${A.eqLow}%</span><b>${inr(lo)}</b><small>${unit}</small></div><div><span>If returns are ${A.eqHigh}%</span><b>${inr(hi)}</b><small>${unit}</small></div></div></div>`;
+      <div class="mth-v"><div class="${c.caseSel === 'low' ? 'sel' : 'dim'}"><span>If returns are ${A.eqLow}%</span><b>${inr(lo)}</b><small>${unit}</small></div><div class="${c.caseSel === 'high' ? 'sel' : 'dim'}"><span>If returns are ${A.eqHigh}%</span><b>${inr(hi)}</b><small>${unit}</small></div></div></div>`;
     const p2 = `<div class="mtp-page" style="background-image:url(${M.dots})">${head(2, 'The harvest ahead')}
       <div class="mtp-sub">What ${kid ? esc(kidS) : 'your child&#39;s'} tree will pay for, in today's prices and at the time each goal comes.</div>
       <table class="mtg"><tr><th>Goal</th><th>When</th><th class="n">Cost today</th><th class="n">Cost then (total)</th></tr>${gRows}
