@@ -1,10 +1,192 @@
 {
- "updated": "2026-12-18T08:50:36Z",
+ "updated": "2026-12-18T16:21:32Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Common Advertisement Code for Specified SEBI Regulated Entities",
+   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/common-advertisement-code-for-specified-sebi-regulated-entities_106360.html",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64221",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Minutes of the Monetary Policy Committee Meeting, December 2 to 4, 2026",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+   "date": "2026-12-18",
+   "important": true
+  },
   {
    "src": "RBI",
    "title": "626<sup>th</sup> Meeting of Central Board of the Reserve Bank of India",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64217",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78079.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "SPLIT and BONUS: Adjustment of Futures and Options contracts in the security BOSCHLTD",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78078.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of units issued by Aditya Birla Sun Life AMC Limited [Aditya Birla Sun Life Fixed Maturity Plan - Series VE (90 Days)]",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78076.pdf",
+   "date": "2026-12-18",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of units issued by Mahindra Manulife Investment Management Private Limited (MSIF Hybrid Long-Short Fund)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78075.pdf",
+   "date": "2026-12-18",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78074.pdf",
+   "date": "2026-12-18",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "UCC details for Mobile Number Revocation List (MNRL) & Fraud Risk Indicator (FRI)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/ISC78073.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Introduction of Interoperability under Mechanism for acquisition of shares through Stock Exchange pursuant to Tender-Offers under Takeover, Buy Back and Delisting",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMTR78072.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Implementation of Section 51A of UAPA, 1967: Security Council ISIL (Da'esh) and Al-Qaida Sanctions Committee Amends Thirteen Entries on Its Sanctions List",
+   "url": "https://nsearchives.nseindia.com/content/circulars/ISC78071.zip",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure under IBC",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78069.zip",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78067.zip",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78066.zip",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of Trading in Non-Convertible Securities (Privately Placed)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78065.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Securities of compulsory delisted companies made available on Dissemination Board of NSE",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78064.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78063.zip",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Revised MWPL, Institutional and Non-Institutional Client Limits for CHOICEIN",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78062.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non -Convertible Debentures - Sammaan Capital Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78061.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78060.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Removal of Exclusively Listed Companies of De-Recognized/Non-operational/Exited Stock Exchanges placed on the Dissemination Board (DB)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78059.pdf",
+   "date": "2026-12-18",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Change in name of Auro Impex & Chemicals Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78058.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Adjustment of Futures and Options contracts in the security GAIL (INIDA) LIMITED (GAIL)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78057.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of MSIF Hybrid Long Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78056.pdf",
+   "date": "2026-12-18",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Mirae Asset Contra Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78055.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Face Value Split - Bosch Limited (BOSCHLTD)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78054.pdf",
    "date": "2026-12-18",
    "important": false
   },
@@ -31,6 +213,20 @@
   },
   {
    "src": "SEBI",
+   "title": "Order in respect of Vijay Chemical Industries India P Ltd issued under RC-3747 of 2021 drawn against Chromatic India Ltd",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/order-in-respect-of-vijay-chemical-industries-india-p-ltd-issued-under-rc-3747-of-2021-drawn-against-chromatic-india-ltd_106357.html",
+   "date": "2026-12-17",
+   "important": false
+  },
+  {
+   "src": "SEBI",
+   "title": "Order in respect of Gharda Chemicals Ltd issued under RC-3747 of 2021 drawn against Chromatic India Ltd",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/order-in-respect-of-gharda-chemicals-ltd-issued-under-rc-3747-of-2021-drawn-against-chromatic-india-ltd_106356.html",
+   "date": "2026-12-17",
+   "important": false
+  },
+  {
+   "src": "SEBI",
    "title": "General Remittance Order dated December 17, 2026 against Sunitadevi Niranjan Agarwal (PAN: ADRPS3295H) in the matter of Kalahridhaan Trendz Limited under RC No. 9311 of 2026",
    "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-17-2026-against-sunitadevi-niranjan-agarwal-pan-adrps3295h-in-the-matter-of-kalahridhaan-trendz-limited-under-rc-no-9311-of-2026_106320.html",
    "date": "2026-12-17",
@@ -44,46 +240,11 @@
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Governor’s Interaction with MSMEs and Banks",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64214",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The Gauhati Co-operative Urban Bank Ltd., Guwahati – Extension of period",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64212",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The Valsad Mahila Nagrik Sahakari Bank Ltd., Valsad Gujarat– Extension of period",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64211",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
    "src": "SEBI",
    "title": "Framework for Electronic Gold Receipts and Standard Operating Procedures for providing Vaulting Services for bullion underlying the bullion related instruments",
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-electronic-gold-receipts-and-standard-operating-procedures-for-providing-vaulting-services-for-bullion-underlying-the-bullion-related-instruments_106309.html",
    "date": "2026-12-16",
    "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Review of Periodic Reporting format for Credit Rating Agencies",
-   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/review-of-periodic-reporting-format-for-credit-rating-agencies_106293.html",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "Rationalisation and harmonisation of disclosures relating to executive remuneration by AMCs",
-   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/rationalisation-and-harmonisation-of-disclosures-relating-to-executive-remuneration-by-amcs_106292.html",
-   "date": "2026-12-15",
-   "important": false
   },
   {
    "src": "RBI",
@@ -159,19 +320,19 @@
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   5
+   6
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   4
+   3
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   6,
-   6
+   30,
+   30
   ]
  },
  "errors": []
