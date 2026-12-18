@@ -196,6 +196,14 @@ body.pdfdrag::after{content:"Drop a saved portfolio PDF, or an Excel / CSV list 
 .sheet-list button.hl{background:#e3efe7;box-shadow:inset 3px 0 0 var(--green);}
 .sheet-list button .sc{display:block;font-size:12px;color:var(--ink-3);margin-top:2px;}
 .sheet-list button.use{background:#eef5f0;color:var(--green);font-family:var(--head);font-weight:700;font-size:14px;}
+.sheet-list button .sacts{float:right;display:flex;gap:6px;margin-left:10px;}
+.sheet-list button .sacts span{font-family:var(--head);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:8px;border:1.5px solid var(--green);color:var(--green);background:#fff;cursor:pointer;}
+.sheet-list button .sacts span.del{border-color:#b3261e;color:#b3261e;}
+.sheet-list button .mine{display:inline-block;font-size:10.5px;font-weight:700;color:var(--brown,#934E32);margin-left:6px;}
+.sedit{padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff;}
+.sedit label{font-family:var(--head);font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.04em;}
+.sedit .row{display:flex;gap:8px;flex-wrap:wrap;}
+.sedit .note{font-size:12.5px;color:var(--ink-3);line-height:1.45;}
 .sheet-none{padding:26px 18px;color:var(--ink-3);font-size:13.5px;text-align:center;line-height:1.5;}
 
 .ncat{display:none;margin:-2px 0 8px;}
@@ -1362,6 +1370,15 @@ function rememberScheme(nm, cat){
   const k = knownSchemes(); k[nm.trim()] = cat;
   store.set('ab_schemes', JSON.stringify(k));
 }
+/* Schemes you added yourself (not in the built-in list) can be renamed, re-filed or removed */
+function inLibrary(nm){ return Object.keys(LIBRARY).some(c => LIBRARY[c].includes(nm)); }
+function isMine(nm){ return Object.prototype.hasOwnProperty.call(knownSchemes(), nm) && !inLibrary(nm); }
+function editScheme(oldNm, newNm, cat){
+  const k = knownSchemes(); newNm = newNm.trim();
+  delete k[oldNm]; k[newNm] = cat; store.set('ab_schemes', JSON.stringify(k));
+  activeSecs().forEach(sec => S[sec].forEach(f => { if(f.name.trim() === oldNm){ f.name = newNm; f.cat = cat; f.manual = true; } }));
+}
+function forgetScheme(nm){ const k = knownSchemes(); delete k[nm]; store.set('ab_schemes', JSON.stringify(k)); }
 /* Re-runs on every edit of the name. A category the user picked by hand is
    marked manual and never overwritten. */
 function guessCat(f){
@@ -1515,8 +1532,9 @@ function renderSheet(){
   let html = '';
   if(typed && !exact) html += `<button type="button" class="use" data-use="1">Use “${esc(typed)}” as typed</button>`;
   if(list.length){
-    html += list.map(([n,c])=>`<button type="button" data-nm="${esc(n)}" data-ct="${esc(c)}">${esc(n)}${
-      scope ? '' : `<span class="sc">${esc(c)}</span>`}</button>`).join('');
+    html += list.map(([n,c])=>{ const mine = isMine(n);
+      return `<button type="button" data-nm="${esc(n)}" data-ct="${esc(c)}">${mine ? `<span class="sacts"><span data-sedit="${esc(n)}" title="Edit the name or category">✎ Edit</span><span class="del" data-sdel="${esc(n)}" title="Remove from your saved schemes">✕</span></span>` : ''}${esc(n)}${mine ? '<span class="mine">ADDED BY YOU</span>' : ''}${
+      scope ? '' : `<span class="sc">${esc(c)}</span>`}</button>`; }).join('');
   } else if(scope){
     /* nothing under this category — the fund is probably filed elsewhere */
     html += `<div class="sheet-none">No match in ${esc(f.cat)}.<br>Switch to all categories above, or use what you typed.</div>`;
@@ -1569,7 +1587,33 @@ document.getElementById('sheetList').addEventListener('mousemove', e=>{
 });
 document.getElementById('sheetScope').addEventListener('click', ()=>{ SHEET.all = !SHEET.all; renderSheet(); });
 document.getElementById('sheetClose').addEventListener('click', closeSheet);
+function renderSchemeEdit(nm){
+  const cur = knownSchemes()[nm] || '';
+  const cats = CATS.map(c => c[0]).concat(Object.keys(customCats()).filter(c => !CAT_ASSET[c]));
+  document.getElementById('sheetList').innerHTML = `<div class="sedit">
+    <label>SCHEME NAME</label>
+    <input class="inp" type="text" id="seName" value="${esc(nm)}" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <label>CATEGORY</label>
+    <select class="inp" id="seCat">${cats.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <div class="note">Saving also updates this scheme in the portfolio you have open.</div>
+    <div class="row"><button type="button" class="btn btn-o" id="seCancel">Cancel</button><button type="button" class="btn btn-g" id="seSave">Save changes</button></div>
+  </div>`;
+  document.getElementById('seCancel').onclick = renderSheet;
+  document.getElementById('seSave').onclick = () => {
+    const nn = document.getElementById('seName').value.trim(), ct = document.getElementById('seCat').value;
+    if(!nn){ alert('Give the scheme a name.'); return; }
+    if(nn !== nm && inLibrary(nn)){ alert('That name is already in the built-in list. Pick it from the list instead.'); return; }
+    editScheme(nm, nn, ct);
+    document.getElementById('sheetQ').value = nn;
+    activeSecs().forEach(sec => { redrawList(sec); paintAlloc(sec); }); refresh();
+    renderSheet();
+  };
+  document.getElementById('seName').focus();
+}
 document.getElementById('sheetList').addEventListener('click', e=>{
+  const ed = e.target.closest('[data-sedit]'); if(ed){ e.preventDefault(); e.stopPropagation(); renderSchemeEdit(ed.dataset.sedit); return; }
+  const dl = e.target.closest('[data-sdel]');
+  if(dl){ e.preventDefault(); e.stopPropagation(); if(confirm(`Remove "${dl.dataset.sdel}" from your saved schemes? Portfolios already using it keep it.`)){ forgetScheme(dl.dataset.sdel); renderSheet(); } return; }
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.use) applyScheme(document.getElementById('sheetQ').value.trim(), '');
   else applyScheme(b.dataset.nm, b.dataset.ct);
