@@ -1332,8 +1332,8 @@ function columns(v, R) {
     { k: 'n', label: '3-year periods', sub: 'tested · from', cell: o => o.roll ? `${o.roll.n}<span class="fund-meta">${fmtDate(o.roll.from).slice(3)}</span>` : na, sort: o => o.roll && o.roll.n },
   ];
   if (v === 'cap') return [
-    { k: 'upCap', label: 'Up capture', sub: 'index rises ₹100 → fund rises ₹…', cell: o => isNum(o.upCap) ? `<b class="${o.upCap >= 100 ? 'up' : ''}">${o.upCap.toFixed(0)}</b>` : na, sort: o => o.upCap, y: () => '100' },
-    { k: 'downCap', label: 'Down capture', sub: 'index falls ₹100 → fund falls ₹… (lower is better)', asc: true, cell: o => isNum(o.downCap) ? `<b class="${o.downCap < 100 ? 'up' : 'down'}">${o.downCap.toFixed(0)}</b>` : na, sort: o => o.downCap, y: () => '100' },
+    { k: 'upCap', label: 'Up capture', sub: (R.isPeer ? 'peer median' : 'index') + ' rises ₹100 → fund rises ₹…', cell: o => isNum(o.upCap) ? `<b class="${o.upCap >= 100 ? 'up' : ''}">${o.upCap.toFixed(0)}</b>` : na, sort: o => o.upCap, y: () => '100' },
+    { k: 'downCap', label: 'Down capture', sub: (R.isPeer ? 'peer median' : 'index') + ' falls ₹100 → fund falls ₹… (lower is better)', asc: true, cell: o => isNum(o.downCap) ? `<b class="${o.downCap < 100 ? 'up' : 'down'}">${o.downCap.toFixed(0)}</b>` : na, sort: o => o.downCap, y: () => '100' },
     { k: 'capRatio', label: 'Capture ratio', sub: 'up ÷ down, above 1 is good', cell: o => cell(o.capRatio, f2, isNum(o.capRatio) ? (o.capRatio >= 1 ? 'up' : 'down') : ''), sort: o => o.capRatio, y: () => '1.00' },
     { k: 'beta', label: 'Beta', sub: '1 = moves with index', cell: o => cell(o.beta, f2), sort: o => o.beta, y: () => '1.00' },
   ];
@@ -1664,10 +1664,10 @@ const CMP = (() => {
   async function open(code) {
     list = [String(code)];
     $('modal').innerHTML = `<button class="close" title="Close (Esc)" onclick="document.getElementById('modalBg').style.display='none'">×</button>
-      <h2 style="margin-bottom:2px">Compare funds</h2><div class="meta">Up to ${MAX} funds from any category · same dates · one common yardstick</div>
+      <h2 style="margin-bottom:2px">Compare funds</h2><div class="meta">Up to ${MAX} funds from any category · same dates · one common yardstick (funds from one category: the same yardstick as Fund Lab, so the numbers match; mixed categories: Nifty 500 TRI)</div>
       <div class="cmp-in">
         <input id="cmpQ" list="cmpNames" autocomplete="off" placeholder="Add a fund to compare: type its name"><datalist id="cmpNames"></datalist>
-        <label class="cmp-sel">Yardstick <select id="cmpIdx"><option value="NIFTY 500" selected>Nifty 500 TRI</option><option value="NIFTY 50">Nifty 50 TRI</option><option value="NIFTY 100">Nifty 100 TRI</option><option value="NIFTY LARGEMIDCAP 250">LargeMidcap 250 TRI</option><option value="NIFTY MIDCAP 150">Midcap 150 TRI</option><option value="NIFTY SMALLCAP 250">Smallcap 250 TRI</option><option value="NIFTY500 MULTICAP 50:25:25">500 Multicap 50:25:25 TRI</option></select></label>
+        <label class="cmp-sel">Yardstick <select id="cmpIdx"><option value="__auto" selected>Same as Fund Lab</option><option value="NIFTY 500">Nifty 500 TRI</option><option value="NIFTY 50">Nifty 50 TRI</option><option value="NIFTY 100">Nifty 100 TRI</option><option value="NIFTY LARGEMIDCAP 250">LargeMidcap 250 TRI</option><option value="NIFTY MIDCAP 150">Midcap 150 TRI</option><option value="NIFTY SMALLCAP 250">Smallcap 250 TRI</option><option value="NIFTY500 MULTICAP 50:25:25">500 Multicap 50:25:25 TRI</option></select></label>
         <label class="cmp-sel">Risk over <select id="cmpWin"><option value="36">3 years</option><option value="60">5 years</option><option value="120">10 years</option></select></label>
       </div>
       <div id="cmpChips" class="cmp-chips"></div><div id="cmpStars" class="cmp-stars"></div>
@@ -1693,23 +1693,46 @@ const CMP = (() => {
       st('<span class="spinner"></span>Loading…');
       await loadTRI(); await loadHoldings(); await fetchNavs(list);
       if (id !== runId || !g('cmpOut')) return;
-      const bk = g('cmpIdx').value, W = +g('cmpWin').value, rfA = (parseFloat($('rf').value) || 0) / 100, Y = TRI.idx[bk];
-      if (!Y) throw new Error('index data missing for ' + bk);
-      const yard = Y.arr, yd = DAILY && DAILY[bk], yLab = Y.label + ' TRI';
+      const sel = g('cmpIdx').value, W = +g('cmpWin').value, rfA = (parseFloat($('rf').value) || 0) / 100;
       const F = list.map((c, i) => ({ code: c, r: byCode.get(c), arr: NAVS[c], col: COLS[i] })).filter(f => f.r && f.arr && f.arr.length);
       const miss = list.filter(c => !F.some(f => f.code === c)).map(c => byCode.get(c) ? short(byCode.get(c).scheme_name) : c);
       if (F.length < 2) throw new Error('NAV history could not be loaded');
+      // Yardstick: "Same as Fund Lab" = the category's own yardstick when every fund is from one category; otherwise Nifty 500 TRI
+      const cks = [...new Set(F.map(f => catKeyOf(f.r)))], ck1 = cks.length === 1 ? cks[0] : null;
+      let bk = null, yard, yd = null, yLab, peerRows = null, why = '';
+      if (sel !== '__auto') bk = sel;
+      else if (ck1 && TIER1[ck1] && TRI.idx[TIER1[ck1].bench]) { bk = TIER1[ck1].bench; why = `same yardstick as Fund Lab for ${CAT_LABEL[ck1]}`; }
+      else if (ck1) {
+        const plan = planGroup(F[0].r), R = RESULTS[ck1];
+        if (R && R.isPeer && R.plan === plan) { yard = R.yard; yLab = R.yardLabel; peerRows = R.funds.map(o => NAVS[o.code]).filter(Boolean); }
+        else {
+          st(`<span class="spinner"></span>Building the ${esc(CAT_LABEL[ck1])} peer median (${plan} plans)…`);
+          const cand = uni.filter(r => catKeyOf(r) === ck1 && planOk(r, plan));
+          await fetchNavs(cand.map(r => r.scheme_code)); if (id !== runId || !g('cmpOut')) return;
+          const seen = new Set(), rows = [];   // same share-class de-duplication as Fund Lab
+          for (const r of cand.filter(r => NAVS[r.scheme_code] && NAVS[r.scheme_code].length).sort((a, b) => (parseFloat(b.aaum_cr_quarterly_avg) || 0) - (parseFloat(a.aaum_cr_quarterly_avg) || 0))) {
+            const arr = NAVS[r.scheme_code], p0 = valAt(arr, 0), p12 = valAt(arr, 12), key = p0 && p12 ? `${r.amc}|${p0.nav.toFixed(4)}|${p12.nav.toFixed(4)}` : null;
+            if (key && seen.has(key)) continue; if (key) seen.add(key); rows.push(arr);
+          }
+          peerRows = rows; yard = peerSeries(rows); yLab = `Peer median (${rows.length} funds)`;
+        }
+        why = `same yardstick as Fund Lab for ${CAT_LABEL[ck1]} (${plan} plans): no free index data for this category`;
+      } else { bk = 'NIFTY 500'; why = 'funds from different categories, so all are measured against one index'; }
+      if (bk) { const Y = TRI.idx[bk]; if (!Y) throw new Error('index data missing for ' + bk); yard = Y.arr; yd = DAILY && DAILY[bk]; yLab = Y.label + ' TRI'; }
+      const betBk = bk || 'NIFTY 500';   // active share needs an index portfolio; peer-median categories use Nifty 500
       const endT = Math.min(...F.map(f => f.arr[f.arr.length - 1].t), yd ? yd[yd.length - 1].t : Infinity);
       for (const f of F) {
         const ck = catKeyOf(f.r), own = ck && TIER1[ck] && TRI.idx[TIER1[ck].bench] ? TIER1[ck].bench : null;
         Object.assign(f, { name: f.r.scheme_name, sn: short(f.r.scheme_name), cat: normCat(f.r), plan: planGroup(f.r),
           tr: trailing(f.arr, endT), an: analyse(f.arr, yard, W, rfA), cal: Object.fromEntries(calYears(f.arr).map(x => [x.y, x.r])), hist: histMonths(f.arr) });
         f.ownLab = own ? TRI.idx[own].label : null; f.ownRoll = own ? rolling3(f.arr, TRI.idx[own].arr) : null;
-        f.hold = findHoldings(f.name); f.b = f.hold ? bets(f.hold, bk) : null;
+        f.hold = findHoldings(f.name); f.b = f.hold ? bets(f.hold, betBk) : null;
       }
-      const yr = { tr: yd ? trailing(yd, endT) : {}, an: analyse(yard, yard, W, rfA), cal: calYears(yard), hist: histMonths(yard) };
-      draw(F, { bk, yLab, W, endT, yr, yard });
-      st(`Returns to ${fmtDate(endT)} for every fund · measured against ${esc(yLab)}${miss.length ? ` · <span class="warn">⚠ no NAV data for ${esc(miss.join(', '))}</span>` : ''}`);
+      let ytr = yd ? trailing(yd, endT) : {};
+      if (peerRows) { ytr = {}; for (const [k] of TRAIL) { const v = peerRows.map(a => trailing(a, endT)[k]).filter(isNum); ytr[k] = v.length >= 3 ? median(v) : null; } }
+      const yr = { tr: ytr, an: analyse(yard, yard, W, rfA), cal: calYears(yard), hist: histMonths(yard) };
+      draw(F, { bk: betBk, yLab, W, endT, yr, yard });
+      st(`Returns to ${fmtDate(endT)} for every fund · measured against <b>${esc(yLab)}</b>${why ? ` (${esc(why)})` : ''}${miss.length ? ` · <span class="warn">⚠ no NAV data for ${esc(miss.join(', '))}</span>` : ''}`);
     } catch (e) { console.error(e); st('Could not complete: ' + esc(e.message) + '. Nothing has been estimated; please retry.', true); }
   }
   function growthChart(F, yard, yLab, yHist) {
@@ -1743,11 +1766,11 @@ const CMP = (() => {
       row('Typical lead', 'Median lead over the yardstick, pts a year', f => f.an.roll ? f.an.roll.med : null, PT, 'hi'),
       row('Worst 3-year lead', 'Weakest 3-year stretch vs the yardstick, pts a year', f => f.an.roll ? f.an.roll.worst : null, PT, 'hi'),
       `<tr title="Each fund against its own official category index, for reference"><td class="sk l">Beat own category index</td>${F.map(f => `<td>${f.ownRoll ? `${f.ownRoll.hit.toFixed(0)}%<small class="fund-meta">${esc(f.ownLab)}</small>` : na}</td>`).join('')}<td class="idx"></td></tr>`,
-      G('Risk & reward', `last ${winLabel(W)}`),
+      G('Risk & reward', `last ${winLabel(W)} · captures vs ${esc(yLab)}`),
       row('Volatility', '% a year; lower = smoother ride', f => f.an.sd, P, 'lo', yr.an.sd),
       row('Biggest fall', 'Peak to bottom at month-ends', f => f.an.mdd, P, 'hi', yr.an.mdd),
-      row('Down capture', 'Index falls ₹100 → fund falls ₹…; lower is better', f => f.an.downCap, x0, 'lo', 100),
-      row('Up capture', 'Index rises ₹100 → fund rises ₹…; higher is better', f => f.an.upCap, x0, 'hi', 100),
+      row('Down capture', 'Yardstick falls ₹100 → fund falls ₹…; lower is better', f => f.an.downCap, x0, 'lo', 100),
+      row('Up capture', 'Yardstick rises ₹100 → fund rises ₹…; higher is better', f => f.an.upCap, x0, 'hi', 100),
       row('Up/down ratio', 'Up capture ÷ down capture; above 1 = gains more in rises than it loses in falls', f => f.an.capRatio, f2, 'hi', 1),
       row('Information ratio', 'Average lead ÷ tracking error: how much extra return per unit of deviating from the yardstick', f => f.an.ir, f2, 'hi'),
       row('Sortino ratio', 'Return per unit of downside risk', f => f.an.sortino, f2, 'hi', yr.an.sortino),
