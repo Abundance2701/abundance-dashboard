@@ -977,7 +977,7 @@ const terOf = name => TER && TER.by.get(holdKey(name)) || null;
 const ytmOf = name => YTM && YTM.by.get(holdKey(name)) || null;
 const YTM_CATS = new Set(['overnight', 'liquid', 'money_market', 'ultra_short', 'low_duration', 'short_duration']);   // YTM collected only for these
 function holdKey(name) {
-  return String(name || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/&/g, ' and ')
+  return String(name || '').toLowerCase().replace(/aggresive/g, 'aggressive').replace(/\(.*?\)/g, ' ').replace(/&/g, ' and ')
     .replace(/\b(fund|plan|growth|option|regular|direct|the|scheme|cumulative|erstwhile|formerly|known|as)\b/g, ' ').replace(/[^a-z0-9]/g, '');
 }
 function findHoldings(name) {
