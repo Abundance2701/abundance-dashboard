@@ -1,6 +1,34 @@
 {
- "updated": "2026-12-17T16:41:25Z",
+ "updated": "2026-12-18T08:50:36Z",
  "items": [
+  {
+   "src": "RBI",
+   "title": "626<sup>th</sup> Meeting of Central Board of the Reserve Bank of India",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64217",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Mock trading on Saturday, December 15, 2026 - No new version release",
+   "url": "https://nsearchives.nseindia.com/content/circulars/EGR78053.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Mock session on Saturday, December 19, 2026 - No new version release",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COM78052.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Mock trading on Saturday, December 19, 2026 - No new version release",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SLBS78051.pdf",
+   "date": "2026-12-18",
+   "important": false
+  },
   {
    "src": "SEBI",
    "title": "General Remittance Order dated December 17, 2026 against Sunitadevi Niranjan Agarwal (PAN: ADRPS3295H) in the matter of Kalahridhaan Trendz Limited under RC No. 9311 of 2026",
@@ -37,172 +65,11 @@
    "important": false
   },
   {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78048.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Oravel Stays Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78047.zip",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Guidelines in pursuance of amendment to SEBI KYC (Know Your Client) Registration Agency (KRA) Regulations, 2011",
-   "url": "https://nsearchives.nseindia.com/content/circulars/ISC78046.pdf",
-   "date": "2026-12-17",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Atomberg Technologies Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78044.zip",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Merger of certain schemes of Kotak Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78043.zip",
-   "date": "2026-12-17",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Mirae Asset Nifty NBFC ETF Hybrid NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78042.pdf",
-   "date": "2026-12-17",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78041.pdf",
-   "date": "2026-12-17",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issue of Lloyds Engineering Works Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78040.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in scheme name of the Exchange Traded Fund (ETF) schemes of Zerodha Asset Management Private Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78039.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "DIVIDEND: Adjustment of Futures and Options contracts in the security GAIL",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78038.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Revision in Scheme of Strikes in Stock Options",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78036.zip",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011.",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78035.zip",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78034.zip",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78033.zip",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78032.zip",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78031.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Non-Business Day for ICICI Prudential Strategic Metal and Energy Equity Fund of Fund of ICICI Mutual Fund on NSE MF Invest Platform for December 2026",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78030.pdf",
-   "date": "2026-12-17",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78028.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of partly paid-up equity shares of Century Extrusions Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78026.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Quant Diversified Equity All Cap Active FOF on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78025.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Baroda BNP Paribas Balanced Hybrid Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78024.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Bandhan Fixed Maturity Plan (FMP) - Series 222 (77 Days)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78023.pdf",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
    "src": "SEBI",
    "title": "Framework for Electronic Gold Receipts and Standard Operating Procedures for providing Vaulting Services for bullion underlying the bullion related instruments",
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-electronic-gold-receipts-and-standard-operating-procedures-for-providing-vaulting-services-for-bullion-underlying-the-bullion-related-instruments_106309.html",
    "date": "2026-12-16",
    "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Conversion/Switch of Government of India Dated Securities",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64206",
-   "date": "2026-12-16",
-   "important": false
   },
   {
    "src": "SEBI",
@@ -303,8 +170,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   27,
-   25
+   6,
+   6
   ]
  },
  "errors": []
