@@ -1781,12 +1781,16 @@ ${foot}</div>`;
     const yr = {};
     let prevClose = 0;
     sim.rows.forEach(r => { const a = Math.floor(r.age + 1e-9);
-      if (!yr[a]) yr[a] = { a, open: prevClose, sip: 0, add: 0, paid: 0, pays: [], sips: [], eq: 0, debt: 0, close: 0, k: 0, gE: 0, gD: 0, m: 0 };
+      if (!yr[a]) yr[a] = { a, open: prevClose, sip: 0, add: 0, paid: 0, pays: [], sips: [], eq: 0, debt: 0, close: 0, k: 0, k1: r.k, gE: 0, gD: 0, m: 0 };
       const y = yr[a]; y.sip += r.sip; y.add += r.add; y.paid += r.paid; y.pays.push(...r.pays); y.sips.push(r.sip); y.eq = r.eqEnd; y.debt = r.dEnd; y.close = r.close; y.k = r.k; y.gE += r.eqEnd - r.eqIn; y.gD += r.dEnd - r.debtIn; y.m++; prevClose = r.close; });
     const grp = arr => { const out = []; arr.forEach(v => { const l = out[out.length - 1]; if (l && Math.abs(l.v - v) < 0.005) l.n++; else out.push({ v, n: 1 }); }); return out; };
+    // calendar month of plan month k (k = 0 is the SIP start)
+    const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const calK = k => { const [yy, mm] = c.startDate.split('-').map(Number), t = (yy * 12 + mm - 1) + k; return MN[t % 12] + ' ' + Math.floor(t / 12); };
+    const periodOf = y => `${calK(y.k1)}${y.m > 1 ? ' – ' + calK(y.k) : ''} <small style="color:#8a7f8d">· ${y.m} month${y.m > 1 ? 's' : ''}</small>`;
     const yrows = Object.values(yr).map(y => {
       const g = y.open + y.sip + y.add - y.paid, growth = y.close - g;
-      const sipX = `<h5>SIP paid in during age ${y.a}</h5>${tbl(grp(y.sips).map(s => [`${s.n} month${s.n > 1 ? 's' : ''} × ${inr(s.v)}`, inr(s.v * s.n)]).concat([['Total', inr(y.sip), 't']]))}`;
+      const sipX = `<h5>SIP paid in during age ${y.a} (${calK(y.k1)}${y.m > 1 ? ' – ' + calK(y.k) : ''})</h5>${tbl(grp(y.sips).map(s => [`${s.n} month${s.n > 1 ? 's' : ''} × ${inr(s.v)}`, inr(s.v * s.n)]).concat([['Total', inr(y.sip), 't']]))}`;
       const debtList = L.list.map(l => ({ l, m: l.k - y.k - 1 })).filter(x => x.m >= 0 && x.m < W);
       const debtX = `<h5>In debt at the end of age ${y.a}</h5>${debtList.length ? `<div>Money for every goal due in the next ${A.safeYears} years, each discounted at ${A.debt}%:</div>${tbl(debtList.map(x => [`${esc(x.l.label)}${x.l.paid ? '' : ' (kept)'}, age ${x.l.age}: ${inr(x.l.need)} ÷ ${pw(A.debt, x.m)}`, inr(x.l.need / Math.pow(1 + md, x.m))]).concat([['Total in debt', inr(y.debt), 't']]))}` : `<div>Nothing is due in the next ${A.safeYears} years, so all the money stays in equity.</div>`}`;
       const eqX = `<h5>In equity at the end of age ${y.a}</h5>${tbl([['Total at year end', inr(y.close)], ['− in debt', inr(y.debt)], ['= in equity', inr(y.eq), 't']])}<div class="mut">Everything not needed for goals in the next ${A.safeYears} years stays in equity.</div>`;
@@ -1794,7 +1798,7 @@ ${foot}</div>`;
         <h5 style="margin-top:10px">How the growth is worked out</h5>${tbl([[`Equity part: grows ${(MT2.mRate(eq) * 100).toFixed(4)}% every month (= ${eq}% a year), ${y.m} months`, inr(y.gE)], [`Debt part: grows ${(MT2.mRate(A.debt) * 100).toFixed(4)}% every month (= ${A.debt}% a year), ${y.m} months`, inr(y.gD)], ['= growth', inr(y.gE + y.gD), 't']])}
         <div class="mut">Month by month: this month's SIP is added, goals due are paid, then the equity part × ${fx(eq)}<sup>1/12</sup> and the debt part × ${fx(A.debt)}<sup>1/12</sup>. The growth of all ${y.m} months is added up. The debt part holds the money for goals due in the next ${A.safeYears} years.</div>`;
       const addX = `<h5>${y.add > 0 ? 'Lump sum' : 'Withdrawal'} during age ${y.a}</h5><div class="eq">${inr(Math.abs(y.add))}</div><div class="mut">${y.a === Math.floor(sim.rows[0].age) && c.sip.lumpsum ? 'Lump sum at the SIP start.' : 'From the what-if events (not applied here) or the start lump sum.'}</div>`;
-      return `<tr><td>${y.a}</td><td>${+c.dob.slice(0, 4) + y.a}</td><td class="n">${xn(inr(y.sip), sipX)}</td><td class="n">${y.add ? xn(inr(y.add), addX, true) : '—'}</td><td class="n">${y.paid ? xn(inr(y.paid), paidListX(y.pays, `Goals paid during age ${y.a}`), true) : '—'}</td><td class="n">${xn(inr(y.eq), eqX)}</td><td class="n">${xn(inr(y.debt), debtX)}</td><td class="n">${xn(inr(y.close), totX)}</td></tr>`;
+      return `<tr><td>${y.a}</td><td>${periodOf(y)}</td><td class="n">${xn(inr(y.sip), sipX)}</td><td class="n">${y.add ? xn(inr(y.add), addX, true) : '—'}</td><td class="n">${y.paid ? xn(inr(y.paid), paidListX(y.pays, `Goals paid during age ${y.a}`), true) : '—'}</td><td class="n">${xn(inr(y.eq), eqX)}</td><td class="n">${xn(inr(y.debt), debtX)}</td><td class="n">${xn(inr(y.close), totX)}</td></tr>`;
     }).join('');
     const cpA = MT2.coverA(c, fam).need, cpB = MT2.coverB(c, fam).need, pk = cp.path.peakAll;
     const pkA = MT2.claimNeededA(c, fam, s0, null, pk.k, 0);
@@ -1812,7 +1816,7 @@ ${foot}</div>`;
       <tr class="tot"><td colspan="8">Value today of ₹1 of first-year SIP (sum of each month's SIP factor ÷ (1 + equity monthly)^k)</td><td class="n">${B.pvS.toFixed(4)}</td></tr>
       <tr class="tot"><td colspan="8">Required SIP = (${inr(B.pvL)} − ${inr(c.sip.lumpsum || 0)}) ÷ ${B.pvS.toFixed(4)}</td><td class="n">${inr(B.exact)}</td></tr></table>
       <h4>Year by year at ${inr(s0)}/month, equity ${eq}%</h4>
-      <div class="scroll"><table class="rt sm"><tr><th>Age</th><th>Year</th><th class="n">SIP paid in</th><th class="n">Lump sum / withdrawal</th><th class="n">Goals paid</th><th class="n">In equity*</th><th class="n">In debt*</th><th class="n">Total at year end</th></tr>${yrows}</table></div>
+      <div class="scroll"><table class="rt sm"><tr><th>Age</th><th>Months</th><th class="n">SIP paid in</th><th class="n">Lump sum / withdrawal</th><th class="n">Goals paid</th><th class="n">In equity*</th><th class="n">In debt*</th><th class="n">Total at year end</th></tr>${yrows}</table></div>
       <div class="hint">*At the end of each year of age: in equity + in debt = total. Hover over <b>Goals paid</b> to see which goals; click any number for its working.</div>
       <h4>Claim check <small style="font-weight:400;color:#7a6f7d">pick the age, the claim and who it is on; see whether every goal is still paid</small></h4>
       ${ccInputs(c, cp)}<div id="ccOut">${ccHTML(c, eq, s0)}</div>
