@@ -1367,6 +1367,20 @@ function columns(v, R) {
     const eqOf = o => o.bets && isNum(o.bets.eq) ? Math.min(100, o.bets.eq) : null, restOf = o => isNum(eqOf(o)) ? 100 - eqOf(o) : null, foOf = o => o.bets && isNum(o.bets.foreign) ? o.bets.foreign : null;
     const mid = fn => { const v = R.funds.map(fn).filter(isNum); return v.length >= 3 ? median(v) : null; };
     const gross = ['dynamic_asset', 'multi_asset', 'arbitrage', 'equity_savings'].includes(R.ck);
+    const MX = R.funds.some(o => o.hold && o.hold.mx);   // full asset split from the holdings pipeline (from Dec 2026 run)
+    if (MX) {
+      const m = (o, k) => o.hold && o.hold.mx && isNum(o.hold.mx[k]) ? o.hold.mx[k] : null;
+      const MXC = [['ne', 'Net equity', '#005826'], ['hg', 'Hedged', '#8fbf9f'], ['dt', 'Debt', '#F9B738'], ['gs', 'Gold & silver', '#c9a227'], ['ri', 'REITs / InvITs', '#934E32'], ['cs', 'Cash & other', '#b9c4bd']];
+      const bar = o => o.hold && o.hold.mx ? `<span class="capbar" style="width:140px">${MXC.filter(([k]) => (m(o, k) || 0) > 0.05).map(([k, l, c]) => `<i style="width:${Math.min(100, m(o, k)).toFixed(1)}%;background:${c}" title="${l} ${m(o, k).toFixed(1)}%"></i>`).join('')}</span>` : na;
+      const midK = k => mid(o => m(o, k));
+      return [
+        { k: 'mxbar', label: 'Asset mix', sub: 'net equity · hedged · debt · gold · REITs · cash', l: true, cell: bar, sort: o => m(o, 'ne'), y: () => na },
+        ...MXC.map(([k, l], i) => ({ k: 'mx_' + k, label: l, sub: k === 'ne' ? '% of fund, after hedges' : k === 'hg' ? 'shares offset by futures' : '% of fund', grp: i === 0, cell: o => k === 'ne' && isNum(m(o, k)) ? `<b>${m(o, k).toFixed(1)}%</b>` : cell(m(o, k), f1), sort: o => m(o, k), y: () => isNum(midK(k)) ? `${midK(k).toFixed(1)}%<span class="fund-meta">middle fund</span>` : na })),
+        { k: 'heq', label: 'Shares, gross', sub: 'incl. hedged', grp: true, cell: o => cell(eqOf(o), f1), sort: eqOf, y: () => na },
+        { k: 'as', label: 'Different from Nifty 500', sub: 'active share, share part only', cell: o => o.bets && isNum(o.bets.activeShare) ? `<b>${o.bets.activeShare.toFixed(0)}%</b><span class="asbar"><i style="width:${o.bets.activeShare.toFixed(0)}%"></i></span>` : na, sort: o => o.bets && o.bets.activeShare, y: () => na },
+        { k: 'capmix', label: 'Company size', sub: 'share part: large · mid · small', l: true, cell: o => o.bets ? capBar(o.bets.capF) + `<span class="fund-meta">${capTxt(o.bets.capF)}</span>` : na, sort: o => o.bets ? (o.bets.capF.M || 0) + (o.bets.capF.S || 0) : null, y: () => na },
+      ];
+    }
     const mixBar = e => isNum(e) ? `<span class="capbar" style="width:120px"><i style="width:${e.toFixed(1)}%;background:#005826" title="Shares ${e.toFixed(1)}%"></i><i style="width:${(100 - e).toFixed(1)}%;background:#F9B738" title="Debt, cash &amp; other ${(100 - e).toFixed(1)}%"></i></span>` : '';
     return [
       { k: 'heq', label: 'In shares', sub: gross ? '% of fund, gross (incl. hedged)' : '% of fund', cell: o => isNum(eqOf(o)) ? `<b>${eqOf(o).toFixed(1)}%</b>${mixBar(eqOf(o))}` : na, sort: eqOf, y: () => isNum(mid(eqOf)) ? `${mid(eqOf).toFixed(1)}%<span class="fund-meta">middle fund</span>` : na },
@@ -1396,6 +1410,7 @@ const INTRO = {
   cons: 'Every 3-year period ending at a month-end over the last 10 years (up to 85). <b>Lead</b> = fund\'s yearly return − index\'s. <b>Beat index</b> = share of periods with a positive lead · <b>Typical lead</b> = the middle value · <b>Worst / Best</b> = the weakest and strongest period.',
   cap: '<b>Up capture 95</b> = when the index rose ₹100, the fund rose ₹95. <b>Down capture 80</b> = when the index fell ₹100, the fund fell ₹80. Green = better than the index.',
   risk: '<b>Tracking error</b> = how differently the fund moves from its index · <b>Average lead</b> = the extra return it earned · <b>Information ratio</b> = lead ÷ tracking error, like mileage: extra return per unit of difference.',
+  hybMix: 'Holdings as on <b>__ASOF__</b> (AMC monthly portfolios). <b>Net equity</b> = shares minus the part hedged with futures, the equity that really moves with the market. <b>Hedged</b> = shares offset by a short future (earns a near-debt return). <b>Debt</b> = bonds, government securities, CPs, CDs, T-bills. <b>Cash &amp; other</b> = TREPS, cash, net receivables. Each row adds up to about 100%. <b>Different from Nifty 500</b> and <b>Company size</b> look at the share part only.',
   hybStyle: 'Holdings as on <b>__ASOF__</b> (AMC monthly portfolios). <b>In shares</b> = part of the fund in shares; the rest is bonds, cash, gold, REITs and, for balanced advantage, multi asset, arbitrage and equity savings funds, shares hedged with futures, so their <b>net</b> equity is lower than shown (see the factsheet). <b>Different from Nifty 500</b> and <b>Company size</b> look at the share part only. The split of the rest (debt vs gold vs cash) is not in the holdings data yet.',
   style: 'Holdings as on <b>__ASOF__</b>. <b>Different from index</b> (active share): 0% = a copy of the index, 100% = nothing in common.',
   phase: 'Each of the last 120 months is tagged by what led the market that month. Each cell = fund minus index in an <b>average month</b> of that kind, in pts (hover a cell for the index and fund returns). <b>Example:</b> −0.54 under “Mid caps led” = in those months the index rose 2.72% on average and the fund rose 2.17%: still up, just less. <span class="up">Green</span> = did better, <span class="down">red</span> = worse. The index row shows how many months of each kind there were.',
@@ -1462,7 +1477,7 @@ function render() {
   else if (view === 'phase') when = `<b>${fmtDate(me(120))} – ${fmtDate(M0)}</b>`;
   else when = `last ${winLabel(R.W)}, <b>${fmtDate(me(R.W))} – ${fmtDate(M0)}</b>`;
   $('meta').innerHTML = `<b>${esc(R.label)}</b> · ${R.plan} · ${starOnly ? `${funds.length} starred of ${R.funds.length}` : funds.length} funds · vs <b>${esc(R.yardLabel)}</b> · ${when}`;
-  $('intro').innerHTML = (hybStyle ? INTRO.hybStyle : INTRO[view]).replace('__ASOF__', HOLD && HOLD.asof ? esc(HOLD.asof) : '—');
+  $('intro').innerHTML = (hybStyle ? (R.funds.some(o => o.hold && o.hold.mx) ? INTRO.hybMix : INTRO.hybStyle) : INTRO[view]).replace('__ASOF__', HOLD && HOLD.asof ? esc(HOLD.asof) : '—');
   const notes = [];
   if (R.plan === 'Regular') notes.push('Regular plans carry a higher expense ratio and the index has none (median gap to Direct: 1.2 pts a year, AMFI 30/10/2026).');
   if (R.dupes) notes.push(`${R.dupes} duplicate share class(es) hidden.`);
