@@ -614,7 +614,7 @@ const MT2 = (() => {
       gapAmt = simC.goals.reduce((t, g) => t + Math.max(0, g.need - g.paid), 0) + (child.seed.on ? Math.max(0, simC.seedTarget - simC.seedVal) : 0);
       if (runL(5e9).ok) lumpFix = Math.ceil(bisect(0, 5e9, x => runL(x).ok) / 1000) * 1000;
     }
-    return { B, A, term, endAge, fullyFundedLow, reqLow, eq: cEq, per, ppt: term, path, short, gapAmt, lumpFix };
+    return { B, A, term, endAge, fullyFundedLow, reqLow, eq: cEq, per, ppt: term, path, short, gapAmt, lumpFix, sip0: chosenSip };
   }
 
   // ---- What if: apply events, compare, and find ways to catch up ----
@@ -961,7 +961,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     delay.forEach(d => { d.lost = Math.max(0, delay[0].seedVal - d.seedVal) + d.short; });
     const base = delay[0].sim, planted = base.rows.reduce((t, r) => t + r.sip, 0) + (c.sip.lumpsum || 0);
     const earners = cp.per.map((p, i) => p ? Object.assign({ nm: p.name || 'Parent ' + (i + 1) }, p) : null).filter(Boolean);
-    return { A, goals, seedL, wait, delay, base, planted, earners, a0m, totToday: goals.reduce((s, g) => s + g.today, 0) + (seedL ? seedL.today : 0), totThen: goals.reduce((s, g) => s + g.then, 0) };
+    return { A, goals, seedL, wait, delay, base, planted, earners, a0m, sip0: cp.sip0, totToday: goals.reduce((s, g) => s + g.today, 0) + (seedL ? seedL.today : 0), totThen: goals.reduce((s, g) => s + g.then, 0) };
   }
 
   function coverPage(c) {
@@ -1069,7 +1069,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     h = `<div class="mtw-aline" style="top:${topY}px;height:${gy - topY}px"></div>` + ageYs.concat([gy]).map(y => `<div class="mtw-dot" style="top:${y}px"></div>`).join('') + h;
     const isUp = c.sip.type === 'stepup', tt = gy + 52;
     h += `<div class="mtw-arr up" style="left:111px;top:${gy + 8}px;height:36px"></div><div class="mtw-arr dn" style="left:111px;top:${tt + 124}px;height:36px"></div>`;
-    h += `<div class="mtw-sip" style="left:110px;top:${tt}px"><div class="mtw-k">You plant</div><div class="mtw-v3">${inr(D.wait[0].sip)}/month</div><div class="mtw-s">From today till ${c.sip.endAge}<br>${isUp ? `Rising @ ${req.low.upStep}% p.a.` : 'Same every month'}${c.sip.lumpsum ? `<br>plus ${inr(c.sip.lumpsum)} at the start` : ''}</div><div class="mtw-k" style="margin-top:12px">Total planted</div><div class="mtw-v3">${shortInr(D.planted)}</div></div>`;
+    h += `<div class="mtw-sip" style="left:110px;top:${tt}px"><div class="mtw-k">You plant</div><div class="mtw-v3">${inr(D.sip0)}/month</div><div class="mtw-s">From today till ${c.sip.endAge}<br>${isUp ? `Rising @ ${req.low.upStep}% p.a.` : 'Same every month'}${c.sip.lumpsum ? `<br>plus ${inr(c.sip.lumpsum)} at the start` : ''}</div><div class="mtw-k" style="margin-top:12px">Total planted</div><div class="mtw-v3">${shortInr(D.planted)}</div></div>`;
     const mult = D.planted > 0 ? harvest / D.planted : 0;
     return `<div class="mtp-page mtw" style="background-image:url(${M.dots})">
       <div class="mtp-hd"><img src="${M.logo}" alt="Abundance"><span class="mtp-sp"></span><span class="mtp-pg">${esc(kidS)} ${prod} · ${n} of ${N}</span></div>
@@ -1124,7 +1124,7 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
       return `<div class="mtt-st" style="width:${HC}px"><div class="mtt-top">Age ${ageTx(g)}</div><div class="mtt-tr" style="height:${TH + 4}px"><img src="${M.trees[b]}" style="width:${HC}px;height:${Math.round(TWH)}px;display:block"></div><div class="mtt-tk"></div>
         <span class="mtt-ic">${ICO(iconFor(g), 18)}</span><div class="mtt-nm">${tiny(g)}</div><div class="mtt-bx"><div class="mtt-am">${shortInr(g.then)}</div></div></div>`; }).join('');
     const harvestTot = D.goals.reduce((s, g) => s + g.then, 0);
-    const sip0 = D.wait[0].sip, isUp = c.sip.type === 'stepup', x0 = cen[0] - 14, x18 = Math.min(TW, xAt(c.sip.endAge));
+    const sip0 = cp.sip0, isUp = c.sip.type === 'stepup', x0 = cen[0] - 14, x18 = Math.min(TW, xAt(c.sip.endAge));
     const sipBar = `<div class="mtsb"><div class="mtsb-bar" style="left:${x0}px;width:${Math.max(40, x18 - x0 - 14)}px">SIP ${inr(sip0)} a month${isUp ? `, rising ${req.low.upStep}% a year` : ''}</div><div class="mtsb-hd" style="left:${x18 - 14}px"></div>
       <div class="mtsb-end" style="right:${TW - x18}px">SIP ends · age ${c.sip.endAge}</div>
       ${x18 < TW - 40 ? `<div class="mtsb-rest" style="left:${x18 + 6}px;width:${TW - x18 - 6}px"></div>` : ''}</div>`;
@@ -1179,14 +1179,14 @@ if (typeof module !== 'undefined') module.exports = buildCheckWorkbook;
     // ---- page 4: let's plant it ----
     const stepsK = [[`${esc(kidS)} documents`, `Birth certificate, and the guardian parent's KYC (PAN, Aadhaar).`],
       [`A bank account in ${esc(kidS)} name`, 'Can be joint with a parent. Every payout goes to this account.'],
-      ['Start the SIP', `${c.sip.type === 'stepup' ? `Step-up SIP from ${inr(req[c.caseSel].up.rounded)} a month` : `Fixed SIP of ${inr(req[c.caseSel].fx.rounded)} a month`}, in ${esc(kidS)} name, paid from your account.`],
+      ['Start the SIP', `${c.sip.type === 'stepup' ? `Step-up SIP from ${inr(cp.sip0)} a month` : `Fixed SIP of ${inr(cp.sip0)} a month`}, in ${esc(kidS)} name, paid from your account.`],
       ['Put up the fence', totSa ? `Term cover of ${shortInr(totSa)} for ${cp.term} years. We'll share quotes.` : 'Your existing cover already protects the plan.'],
       ['Meet once a year', `On ${esc(kidS)} birthday we review the tree together and send you a keepsake report.`]];
     const p4 = `<div class="mtp-page" style="background-image:url(${M.dots})">${head(4, "Let's plant it")}
       <div class="mtp-sub">Five simple steps, and we handle the paperwork with you.</div>
       <div class="mtk">${stepsK.map((s, i) => `<div class="mtk-r"><div class="mtk-n">${i + 1}</div><div class="mtk-box"></div><div><div class="mtk-t">${s[0]}</div><div class="mtk-d">${s[1]}</div></div></div>`).join('')}</div>
       ${SEP}<h2 class="mtp-h2">In short</h2>
-      <ul class="mtp-ul mtp-sum"><li>${esc(kidS)} goals cost ${shortInr(D.goals.reduce((s, g) => s + g.today, 0))} in today's prices, and about ${shortInr(harvestTot)} by the time they come.</li><li>A step-up SIP of ${inr(req[c.caseSel].up.rounded)} a month (or a fixed ${inr(req[c.caseSel].fx.rounded)}) funds them all, if returns are ${MT2.coverEq(c, fam)}%.</li>${totSa ? `<li>A ${shortInr(totSa)} term cover keeps the plan safe whatever happens.</li>` : ''}${W[1] ? `<li>Today the SIP is ${inr(minS)} a month; at ${bday(W[1].n).replace(' birthday', ' birthday,')} it becomes ${inr(W[1].sip)}.</li>` : ''}</ul>
+      <ul class="mtp-ul mtp-sum"><li>${esc(kidS)} goals cost ${shortInr(D.goals.reduce((s, g) => s + g.today, 0))} in today's prices, and about ${shortInr(harvestTot)} by the time they come.</li><li>A ${c.sip.type === 'stepup' ? 'step-up' : 'fixed'} SIP of ${inr(cp.sip0)} a month funds them all, if returns are ${MT2.coverEq(c, fam)}%.</li>${totSa ? `<li>A ${shortInr(totSa)} term cover keeps the plan safe whatever happens.</li>` : ''}${W[1] ? `<li>Today the SIP is ${inr(minS)} a month; at ${bday(W[1].n).replace(' birthday', ' birthday,')} it becomes ${inr(W[1].sip)}.</li>` : ''}</ul>
       <div class="mtp-as"><b>This plan is for illustration only and is not guaranteed.</b><br>It assumes equity returns ${A.eqLow}% and ${A.eqHigh}% a year; debt ${A.debt}% a year. Each goal's money moves to debt ${A.safeYears} years before it is due. Costs rise at ${[...new Set(c.goals.filter(g => g.on).map(g => g.infl))].sort((a, b) => a - b).join('% to ')}% a year. Investments are made in ${esc(kidS)} name. Actual results depend on actual returns.</div>
 ${foot}</div>`;
     return p1 + treeGoalsPage(c, D, req, 2, 4) + pGrow + p4;
