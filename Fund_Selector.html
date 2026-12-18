@@ -2409,7 +2409,7 @@ function wbMake(D) { return (() => {
   const g = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
-  const mdate = s => { const [y, m] = s.split('-'); return (m === '09' ? '30' : '31') + '/' + m + '/' + y; };
+  const mdate = s => { const [y, m] = s.split('-').map(Number); return String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0') + '/' + String(m).padStart(2, '0') + '/' + y; };   // true month-end (30/11, 28/02 …)
   const SHORT = [[/^ICICI Prudential /i, 'ICICI Pru '], [/^Mahindra Manulife /i, 'Mahindra '], [/^Motilal Oswal /i, 'Motilal '], [/^Franklin India /i, 'Franklin '], [/^Canara Robeco /i, 'Canara '], [/^Mirae Asset /i, 'Mirae '], [/^Nippon India /i, 'Nippon '], [/^PGIM India /i, 'PGIM ']];
   const short = n => SHORT.reduce((x, [r, t]) => x.replace(r, t), n.replace(/\s+Fund$/i, ''));
   function norm(n) { return String(n).toLowerCase().replace(/&/g, ' and ').replace(/\(.*?\)/g, ' ').replace(/\b(fund|plan|the|erstwhile|formerly|known|as)\b/g, ' ').replace(/[^a-z0-9]+/g, '') }
