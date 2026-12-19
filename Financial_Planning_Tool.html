@@ -2032,7 +2032,11 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
 .scard.sc2 label.pdf{display:flex;align-items:center;gap:4px;font:600 11.5px var(--fh);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:2px 8px;white-space:nowrap;cursor:pointer}
 .scard.sc2 label.pdf input{margin:0;width:13px;height:13px;accent-color:#005826}
 .scard.sc2 .g{font:700 22px var(--fh)}.scard.sc2 .g small{font:500 12.5px var(--fb,inherit);color:var(--muted)}
-.scard.sc2 ul{margin:2px 0 0;padding-left:15px;font-size:12.5px}.scard.sc2 li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scard.sc2 li.more{list-style:none;margin-left:-15px;color:#005826}
+.scard.sc2 ul{margin:2px 0 0;padding-left:15px;font-size:12.5px}.scard.sc2 li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scard.sc2 li.more{list-style:none;margin-left:-15px}.scard.sc2 li.more button{font-size:12.5px;color:#005826}
+.scard.sc2 li.x{display:none}.scard.sc2.open li.x{display:list-item}.scard.sc2.open li{white-space:normal}
+.scch{margin:12px 20px 4px;border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:10px 14px}.scch b{font:700 13.5px var(--fh);color:var(--dark)}
+.scch ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;columns:2;column-gap:28px}.scch li{break-inside:avoid;margin-bottom:3px}.scch p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+@media (max-width:700px){.scch ul{columns:1}}
 .scard.sc2 .acts{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end;gap:4px}
 .scard.sc2 .ib{border:0;background:none;cursor:pointer;font-size:14px;padding:3px 7px;border-radius:6px;color:var(--muted)}.scard.sc2 .ib:hover{background:#eef4f0;color:#005826}
 .scard.sc2.base{background:#f4faf6;border-color:#cfe5d6}
@@ -2060,7 +2064,7 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
       const card = (r, base) => `<div class="scard sc2${!base && !r.sc.cmp ? ' noprint' : ''}${base ? ' base' : ''}" role="button" tabindex="0" ${base ? '' : `data-pick="${r.sc.id}" aria-pressed="${r === X}"`}>
           <span class="t"><span class="nm">${base ? 'As planned' : FP.esc(r.sc.name)}</span>${base ? '' : `<label class="pdf noprint" title="Compare below and include in the PDF"><input type="checkbox" class="sctick" data-scpdf="${r.sc.id}" ${r.sc.cmp ? 'checked' : ''} aria-label="Include ${FP.esc(r.sc.name)} in the PDF"> PDF</label>`}</span>
           ${!base && r.sc.job ? jobLine(r) + `<span class="m">${r.m.ok} of ${r.m.n} goals still funded</span>` : `<span class="g">${gapTxt(r.m.gap)}<small> gap a month</small></span><span class="m">${r.m.ok} of ${r.m.n} goals funded · target ${FP.short(r.m.t)}</span>`}
-          ${base ? '' : `<ul>${r.nt.out.slice(0, 2).map(x => `<li title="${FP.esc(x)}">${FP.esc(x)}</li>`).join('')}${r.nt.out.length > 2 ? `<li class="more">+${r.nt.out.length - 2} more</li>` : ''}${r.nt.out.length ? '' : '<li>No changes yet</li>'}</ul>
+          ${base ? '' : `<ul>${r.nt.out.map((x, i) => `<li${i > 1 ? ' class="x"' : ''} title="${FP.esc(x)}">${FP.esc(x)}</li>`).join('')}${r.nt.out.length > 2 ? `<li class="more"><button class="link" data-scmore="${r.nt.out.length - 2}">+${r.nt.out.length - 2} more</button></li>` : ''}${r.nt.out.length ? '' : '<li>No changes yet</li>'}</ul>
           <span class="acts noprint"><button class="ib" data-sced="${r.sc.id}" title="Edit">✎</button><button class="ib" data-scdup="${r.sc.id}" title="Copy">⧉</button><button class="ib" data-scdel="${r.sc.id}" title="Delete">🗑</button></span>`}</div>`;
       const G = FP.goalOrder(st, S.goals), CR = res.filter(r => r.sc.cmp && !r.sc.job), JR = res.filter(r => r.sc.job && FP.jobLoss(d, st, r.sc)), cls = r => (r === X ? 'colsel' : '');
       el.innerHTML = `
@@ -2106,6 +2110,7 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
       el.querySelectorAll('[data-pick]').forEach(c => { c.onclick = e => { if (!e.target.closest('button,label,input')) pick(c.dataset.pick); }; c.onkeydown = e => { if (e.key === 'Enter') pick(c.dataset.pick); }; });
       const save = fn => FP.set(s => { s.scen = clone(list); fn(s); });
       el.querySelectorAll('[data-sced]').forEach(b => b.onclick = () => openEd(list.find(x => x.id === b.dataset.sced)));
+      el.querySelectorAll('[data-scmore]').forEach(b => b.onclick = e => { e.stopPropagation(); const c = b.closest('.scard'), o = c.classList.toggle('open'); b.textContent = o ? 'Show less' : `+${b.dataset.scmore} more`; });
       el.querySelectorAll('[data-scdup]').forEach(b => b.onclick = () => { const c = clone(list.find(x => x.id === b.dataset.scdup)); c.id = 's' + Date.now(); c.name += ' (copy)'; save(s => { s.scen.push(c); s.scSel = c.id; }); });
       el.querySelectorAll('[data-scdel]').forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure?'; return; } save(s => { s.scen = s.scen.filter(x => x.id !== b.dataset.scdel); }); });
       el.querySelector('[data-scnew]').onclick = () => openEd(null);
@@ -2137,6 +2142,7 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
           $('#mbox').classList.add('wide');
           $('#mbox').innerHTML = `<header><h2 id="mTitle">${isNew ? 'New scenario' : 'Edit scenario'}</h2><button class="x" id="seX" aria-label="Close">✕</button></header>
             <div class="scsum" id="scSum"></div>
+            <div class="scch" id="scCh"></div>
             <div class="sced" style="padding:8px 20px 16px">
               <div class="row3"><label>Scenario name<input id="se_name" type="text" value="${FP.esc(dr.name)}"></label>
                 <label>SIP type${sel('id="se_sipMode"', [['', `Same as plan (${st.sipMode === 'flat' ? 'flat' : 'step-up'})`], ['step', `Step-up (${sp} a year)`], ['flat', 'Flat']], dr.sipMode || '')}</label>
@@ -2195,6 +2201,8 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
         const calc = () => {
           const r = FP.scenRun(d, st, dr), m = sum(r.S), byN = Object.fromEntries(r.S.goals.map(g => [g.name, g]));
           $('#scSum').innerHTML = `<span>Monthly gap <b>${FP.inr(m.gap)}</b> <small>(plan ${FP.inr(pm.gap)})</small></span><span>Target income <b>${FP.inr(m.t)}</b> <small>(plan ${FP.inr(pm.t)})</small></span><span>SIP needed <b>${FP.inr(m.sip)}</b></span><span>Goals fully funded <b>${m.ok} of ${m.n}</b></span>${m.now > 1 ? `<span>Due now, not covered <b>${FP.short(m.now)}</b></span>` : ''}`;
+          const ch = FP.scenNotes(d, st, dr).out.filter(x => !/^Note:/.test(x));   /* what this scenario changes from the plan, updated as you edit */
+          $('#scCh').innerHTML = `<b>Changes from the plan</b>${ch.length ? `<ul>${ch.map(x => `<li>${FP.esc(x)}</li>`).join('')}</ul>` : '<p>No changes yet.</p>'}`;
           const JX = FP.jobLoss(d, st, dr) ? FP.jobResult(d, st, dr) : null, jb = JX ? Object.fromEntries(JX.goals.map(x => [x.g.name, x])) : {};
           $('#seG').querySelectorAll('tr[data-g]').forEach(tr => { const g = byN[tr.dataset.g], x = jb[tr.dataset.g]; tr.querySelector('.fu').innerHTML = x ? (x.folded ? '<span class="note">In living costs</span>' : fbar(x.job)) : FP.scenOff(dr, tr.dataset.g) ? fbar(0) : g ? fbar(g.funded) : '—'; tr.querySelector('.si').textContent = g?.sipAlloc ? FP.inr(g.sipAlloc) : '—'; });
           const used = r.S.inflows || [], live = dr.inflows.filter(x => +x.amt > 0);
