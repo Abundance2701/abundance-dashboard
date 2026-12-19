@@ -635,6 +635,12 @@ FP.boot = () => {
     return k ? d.loans.filter(l => k.test(l.desc)) : [];
   };
 
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#nwTbl td{padding:5px 10px;vertical-align:middle}#nwTbl td small{color:var(--muted);font-size:12px;margin-left:4px}
+#nwTbl select,#nwTbl input.efin{height:30px;padding:2px 8px;font-size:13px;min-height:0}
+#nwTbl tr.grp td{padding:7px 10px;font-size:13.5px}#nwTbl i.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+#nwTbl td:nth-child(5){text-align:center}#nwTbl input.efin{width:110px}
+</style>`);
   FP.sec.networth = {
     checks(d, st) {
       const c = FP.calc.nw(d, st), out = [];
@@ -660,13 +666,13 @@ FP.boot = () => {
         ${FP.ratio('Debt to assets', dta, FP.pct(dta, 0), [{ max: .3, label: 'Healthy', tone: 'good' }, { max: .5, label: 'Watch', tone: 'warn' }, { max: Infinity, label: 'High', tone: 'bad' }], 'Portion of your assets funded by loans.', `Total liabilities ÷ total assets. Bands: up to 30% healthy, 30–50% watch, over 50% high.`)}
       </div></div>
       <div class="appendix"><h3>Asset details by class</h3>
-      <div class="tbl"><table><thead><tr><th>Asset</th><th class="n">Value</th><th class="n">Share</th><th class="noprint">Class</th><th class="noprint">Use</th><th class="noprint">Liquid</th><th class="noprint n">Emergency fund ₹</th></tr></thead><tbody>
-      ${segs.map(g => `<tr class="grp"><td>${g.n}</td><td class="n">${FP.inr(g.v)}</td><td class="n">${FP.pct(g.v / c.total, 1)}</td><td class="noprint" colspan="4"></td></tr>` + c.rows.filter(r => r.cls === g.n).map(r => { const i = idx.get(r); return `<tr><td>${FP.esc(r.label)}${r.note ? `<span class="note">${FP.esc(r.note)}</span>` : ''}</td><td class="n">${FP.inr(r.m)}</td><td class="n">${FP.pct(r.m / c.total, 1)}</td>
+      <div class="tbl"><table id="nwTbl"><thead><tr><th>Asset</th><th class="n">Value</th><th class="noprint">Class</th><th class="noprint">Use</th><th class="noprint" title="Can be accessed within days">Liquid</th><th class="noprint n">Emergency fund ₹</th></tr></thead><tbody>
+      ${segs.map(g => `<tr class="grp"><td><i class="dot" style="background:${g.c}"></i>${g.n}</td><td class="n">${FP.inr(g.v)} <small>${FP.pct(g.v / c.total, 0)}</small></td><td class="noprint" colspan="4"></td></tr>` + c.rows.filter(r => r.cls === g.n).map(r => { const i = idx.get(r); return `<tr><td>${FP.esc(r.label)}${r.note ? `<span class="note">${FP.esc(r.note)}</span>` : ''}</td><td class="n">${FP.inr(r.m)} <small>${FP.pct(r.m / c.total, 0)}</small></td>
         <td class="noprint"><select data-i="${i}" data-f="cls" aria-label="Class for ${FP.esc(r.label)}">${opt(CLASSES, r.cls)}</select></td>
         <td class="noprint"><select data-i="${i}" data-f="use" aria-label="Use for ${FP.esc(r.label)}">${opt(['Investable', 'Personal'], r.use)}</select></td>
         <td class="noprint"><input type="checkbox" data-i="${i}" data-f="liquid" ${r.liquid ? 'checked' : ''} aria-label="Liquid"></td>
         <td class="noprint"><input type="text" inputmode="decimal" class="efin money" id="ef_${i}" data-i="${i}" data-f="ef" data-raw="${r.ef}" value="${FP.inrx(r.ef)}" aria-label="Emergency fund amount from ${FP.esc(r.label)}"></td></tr>`; }).join('')).join('')}
-      <tr class="tot"><td>Total assets</td><td class="n">${FP.inr(c.total)}</td><td class="n">100%</td><td class="noprint" colspan="4"></td></tr></tbody></table></div></div>`;
+      <tr class="tot"><td>Total assets</td><td class="n">${FP.inr(c.total)}</td><td class="noprint" colspan="4"></td></tr></tbody></table></div></div>`;
       el.querySelectorAll('[data-f]').forEach(x => x.onchange = () => { const r = c.rows[x.dataset.i]; FP.set(s => { s.nw[r.label] = { cls: r.cls, use: r.use, liquid: r.liquid, ef: r.ef, [x.dataset.f]: x.type === 'checkbox' ? x.checked : x.dataset.f === 'ef' ? Math.max(0, FP.num(x.value)) : x.value }; }); });
     }
   };
@@ -1111,14 +1117,15 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
         <tr class="tot"><td class="noprint"></td><td colspan="3">Total</td><td></td><td></td><td class="n">${FP.inr(sum(G, 'gotRs'))}</td><td></td><td class="n">${FP.inr(stillT)}<span class="note">in today's money</span></td></tr></tbody></table></div>
         </div>
       <div><h3>Where each investment goes</h3>
-      <div class="tbl"><table id="alTbl"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Investment</th><th class="n">Available</th><th class="n noprint">Use for goals ₹</th><th data-nosort title="Return this investment earns till the goal: Equity, Hybrid or Debt (assumed rates), or its own rate. Default: its class">Specific Return%</th><th>Assigned to</th><th>Used for</th><th class="n">Left</th></tr></thead><tbody>
-        ${FP.alSort(assets.filter(a => a.full > 0 || a.ef > 0), st).map((a, i) => `<tr data-al="${FP.esc(a.label)}"><td class="noprint drag" draggable="true" title="Drag to reorder (also sets the order in the client PDF)">⠿</td><td>${FP.esc(a.label)}<span class="note">${a.cls}${a.ef ? ` · ${FP.short(a.ef)} emergency fund` : ''}</span></td><td class="n">${FP.inr(a.full)}</td>
+      <div class="tbl"><table id="alTbl"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Investment</th><th class="n noprint">Use for goals ₹</th><th data-nosort title="Return this investment earns till the goal: Equity, Hybrid or Debt (assumed rates), or its own rate. Default: its class">Return</th><th>Goes to</th><th class="n">Left</th></tr></thead><tbody>
+        ${FP.alSort(assets.filter(a => a.full > 0), st).map((a, i) => `<tr data-al="${FP.esc(a.label)}"><td class="noprint drag" draggable="true" title="Drag to reorder (also sets the order in the client PDF)">⠿</td><td>${FP.esc(a.label)}<span class="note">${a.cls} · ${FP.short(a.full)}${a.ef ? ` (+ ${FP.short(a.ef)} emergency fund)` : ''}</span></td>
           <td class="n noprint">${a.full > 0 ? `<input type="text" inputmode="decimal" class="money efin${a.free < a.full ? ' capd' : ''}" id="cap_${i}" data-cap="${FP.esc(a.label)}" data-full="${a.full}" data-raw="${a.free}" value="${FP.inrx(a.free)}" title="Count only this much for goals">` : ''}</td>
           <td>${a.full > 0 ? (() => { const v = (st.alRate || {})[a.label], ar = FP.assetRate(st, a.label, a.cls), pc = k => FP.pct(FP.rate({ Equity: 'rEquity', Hybrid: 'rHybrid', Debt: 'rDebt' }[k]), 1).replace('.0%', '%'), isOwn = ar.how === 'own' || v === 'own';
             return `<div class="rtw"><select class="rts" data-rsel="${FP.esc(a.label)}" title="Return this investment earns till the goal">${['Equity', 'Hybrid', 'Debt'].map(k => `<option value="${k}"${ar.how === k || (ar.how === 'class' && ar.k === k) ? ' selected' : ''}>${k} ${pc(k)}</option>`).join('')}<option value="own"${isOwn ? ' selected' : ''}>Own rate</option></select>
               ${isOwn ? `<input type="text" inputmode="decimal" class="rt" data-rate="${FP.esc(a.label)}" value="${ar.how === 'own' ? +(ar.r * 100).toFixed(2) : ''}" placeholder="rate%" title="Own return, e.g. 8.25 for EPF">` : ''}</div>`; })() : ''}</td>
-          <td>${a.full > 0 ? pick(a, i) : '<span class="hint">Emergency fund only</span>'}</td>
-          <td>${a.uses.map(([g, v]) => `<span class="note" style="color:var(--ink)">${FP.esc(FP.gname(g))}: ${FP.short(v)}</span>`).join('') || '<span class="hint">—</span>'}</td><td class="n">${a.to === 'none' ? '<span class="hint">Kept aside</span>' : FP.inr(a.full - a.used) + (a.full - a.free > 0.5 ? `<span class="note">${FP.short(a.full - a.free)} not counted for goals</span>` : '')}</td></tr>`).join('')}</tbody></table></div></div>
+          <td>${pick(a, i)}</td>
+          <td class="n">${a.to === 'none' ? '<span class="hint">Kept aside</span>' : a.full - a.used > 0.5 ? FP.inr(a.full - a.used) + (a.full - a.free > 0.5 ? `<span class="note">${FP.short(a.full - a.free)} not for goals</span>` : '') : '<span class="hint">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+        ${(e => e.length ? `<p class="hint" style="margin:8px 0 0">Kept for the emergency fund: ${e.map(a => `${FP.esc(a.label)} ${FP.short(a.ef)}`).join(' · ')}</p>` : '')(assets.filter(a => !(a.full > 0) && a.ef > 0))}</div>
       <div><h3>Money coming in later</h3>
         <datalist id="inSrc">${srcs.map(l => `<option value="${FP.esc(l)}">`).join('')}</datalist>
         <div class="tbl"><table class="bulk" id="plIn"><thead><tr><th data-nosort>Source</th><th class="n" data-nosort>Expected amount</th><th data-nosort>Month</th><th data-nosort>Year</th><th data-nosort title="What the money is invested in once it arrives">Invest in</th><th data-nosort>Use for</th><th class="n" data-nosort>Used</th><th class="noprint" data-nosort></th></tr></thead><tbody>
@@ -2017,6 +2024,19 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
   const diff = (a, b, lowGood, fmt = FP.inr) => { const x = b - a; if (Math.abs(x) < 1) return '<span class="hint">same</span>'; const good = lowGood ? x < 0 : x > 0; return `<span class="${good ? 'up' : 'down'}">${x > 0 ? '+' : '−'}${fmt(Math.abs(x))}</span>`; };
   const T = () => FP.trace;
 
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.scgrp{font:700 12.5px var(--fh);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.sccards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}
+.scard.sc2{gap:6px;padding:12px 14px;min-height:0}
+.scard.sc2 .t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.scard.sc2 .nm{font:700 14.5px var(--fh);color:var(--dark);line-height:1.25}
+.scard.sc2 label.pdf{display:flex;align-items:center;gap:4px;font:600 11.5px var(--fh);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:2px 8px;white-space:nowrap;cursor:pointer}
+.scard.sc2 label.pdf input{margin:0;width:13px;height:13px;accent-color:#005826}
+.scard.sc2 .g{font:700 22px var(--fh)}.scard.sc2 .g small{font:500 12.5px var(--fb,inherit);color:var(--muted)}
+.scard.sc2 ul{margin:2px 0 0;padding-left:15px;font-size:12.5px}.scard.sc2 li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scard.sc2 li.more{list-style:none;margin-left:-15px;color:#005826}
+.scard.sc2 .acts{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end;gap:4px}
+.scard.sc2 .ib{border:0;background:none;cursor:pointer;font-size:14px;padding:3px 7px;border-radius:6px;color:var(--muted)}.scard.sc2 .ib:hover{background:#eef4f0;color:#005826}
+.scard.sc2.base{background:#f4faf6;border-color:#cfe5d6}
+</style>`);
   FP.sec.income = {
     get kref() { return { 'Target monthly income': T().row('income', 0, 'TOTAL', 'Per month'), 'Current take-home': T().kpi('cashflow', 'Monthly income'), 'Extra income needed': T().kpi('income', 'Target monthly income'), 'Spare each month': T().kpi('income', 'Target monthly income'), 'Due now, not covered': T().row('lumpsum', 0, 'TOTAL', 'Shortfall') }; },
     ref(w) {
@@ -2037,11 +2057,11 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
       const X = res.find(r => r.sc.id === st.scSel) || res[0];
       const gapTxt = g => g > 1 ? `<span style="color:var(--brown)">${FP.inr(g)}</span>` : '<span style="color:var(--good)">None</span>';
       const jobLine = r => { const Y = FP.jobResult(d, st, r.sc); if (!Y) return ''; return Y.J.perm ? `<span class="m">Money for living costs lasts</span><span class="g" style="color:${Y.forLife ? 'var(--good)' : 'var(--brown)'}">Till ${Y.lastY}${Y.forLife ? ' (plan end)' : ''}</span>` : `<span class="m">From savings</span><span class="g">${FP.short(Y.J.total)}</span>`; };
-      const card = (r, base) => `<div class="scard${!base && !r.sc.cmp ? ' noprint' : ''}${!base && r.sc.cmp ? ' on' : ''}" role="button" tabindex="0" ${base ? '' : `data-pick="${r.sc.id}" aria-pressed="${r === X}"`}>
-          <span class="t">${base ? '' : `<input type="checkbox" class="sctick noprint" data-scpdf="${r.sc.id}" ${r.sc.cmp ? 'checked' : ''} title="Show in the comparison and the PDF" aria-label="Compare ${FP.esc(r.sc.name)}">`}${base ? 'As planned' : FP.esc(r.sc.name)}</span>${!base && r.sc.job ? jobLine(r) + `<span class="m">${r.m.ok} of ${r.m.n} goals still funded</span>` : `<span class="m">Monthly gap</span><span class="g">${gapTxt(r.m.gap)}</span>
-          <span class="m">Target ${FP.inr(r.m.t)} · ${r.m.ok} of ${r.m.n} goals funded</span>`}
-          ${base ? '<span class="m">The plan in Sections 1–5</span>' : `<ul>${r.nt.out.slice(0, 3).map(x => `<li>${FP.esc(x)}</li>`).join('')}${r.nt.out.length > 3 ? `<li>+${r.nt.out.length - 3} more</li>` : ''}${r.nt.out.length ? '' : '<li>No changes yet</li>'}</ul>
-          <span class="acts noprint"><button class="link" data-sced="${r.sc.id}">Edit</button><button class="link" data-scdup="${r.sc.id}">Copy</button><button class="link" data-scdel="${r.sc.id}">Delete</button></span>`}</div>`;
+      const card = (r, base) => `<div class="scard sc2${!base && !r.sc.cmp ? ' noprint' : ''}${base ? ' base' : ''}" role="button" tabindex="0" ${base ? '' : `data-pick="${r.sc.id}" aria-pressed="${r === X}"`}>
+          <span class="t"><span class="nm">${base ? 'As planned' : FP.esc(r.sc.name)}</span>${base ? '' : `<label class="pdf noprint" title="Compare below and include in the PDF"><input type="checkbox" class="sctick" data-scpdf="${r.sc.id}" ${r.sc.cmp ? 'checked' : ''} aria-label="Include ${FP.esc(r.sc.name)} in the PDF"> PDF</label>`}</span>
+          ${!base && r.sc.job ? jobLine(r) + `<span class="m">${r.m.ok} of ${r.m.n} goals still funded</span>` : `<span class="g">${gapTxt(r.m.gap)}<small> gap a month</small></span><span class="m">${r.m.ok} of ${r.m.n} goals funded · target ${FP.short(r.m.t)}</span>`}
+          ${base ? '' : `<ul>${r.nt.out.slice(0, 2).map(x => `<li title="${FP.esc(x)}">${FP.esc(x)}</li>`).join('')}${r.nt.out.length > 2 ? `<li class="more">+${r.nt.out.length - 2} more</li>` : ''}${r.nt.out.length ? '' : '<li>No changes yet</li>'}</ul>
+          <span class="acts noprint"><button class="ib" data-sced="${r.sc.id}" title="Edit">✎</button><button class="ib" data-scdup="${r.sc.id}" title="Copy">⧉</button><button class="ib" data-scdel="${r.sc.id}" title="Delete">🗑</button></span>`}</div>`;
       const G = FP.goalOrder(st, S.goals), CR = res.filter(r => r.sc.cmp && !r.sc.job), JR = res.filter(r => r.sc.job && FP.jobLoss(d, st, r.sc)), cls = r => (r === X ? 'colsel' : '');
       el.innerHTML = `
       <div class="kpis">${FP.kpi('Target monthly income', FP.inr(tgt), 'Take-home needed this year to fund every goal', 1)}
@@ -2057,8 +2077,9 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
           </div>
         
       </div>
-      <div><div class="secbar"><h3>Scenarios</h3><span class="hint noprint">Tick a card to compare it below and include it in the PDF. Click a card to highlight it.</span></div>
-        <div class="sccards">${card({ m: pm }, 1)}${res.map(r => card(r)).join('')}<button class="scard new noprint" data-scnew>+ New scenario</button></div></div>
+      <div><div class="secbar"><h3>Scenarios</h3><button class="addgoal noprint" data-scnew>+ New scenario</button></div>
+        <div class="scgrp">Plan options</div><div class="sccards">${card({ m: pm }, 1)}${res.filter(r => !r.sc.job).map(r => card(r)).join('')}</div>
+        ${res.some(r => r.sc.job) ? `<div class="scgrp">If income stops</div><div class="sccards">${res.filter(r => r.sc.job).map(r => card(r)).join('')}</div>` : ''}</div>
       ${!CR.length && res.some(r => !r.sc.job) ? '' : ''}${CR.length ? `<div><h3>Scenarios compared</h3>
         <div class="tbl"><table class="sccmp"><thead><tr><th data-nosort>Measure</th><th class="n colbase" data-nosort data-h="As planned">As planned<span class="note">The plan</span></th>${CR.map(r => `<th class="n${r === X ? ' colsel' : ''}${r.sc.hide ? ' noprint' : ''}" data-nosort data-h="${FP.esc(r.sc.name)}" data-pick="${r.sc.id}" title="Highlight this scenario">${FP.esc(r.sc.name)}${r === X ? '<span class="note">★ Highlighted</span>' : ''}</th>`).join('')}</tr></thead><tbody>
           <tr data-k="chg" class="chg"><td>What changes</td><td class="colbase"><span class="hint">Goals and SIPs as in Sections 3–5</span></td>${CR.map(r => `<td class="${cls(r)}">${r.nt.out.length ? `<ul>${r.nt.out.map(x => `<li>${FP.esc(x)}</li>`).join('')}</ul>` : '<span class="hint">No changes yet</span>'}</td>`).join('')}</tr>
