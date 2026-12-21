@@ -884,7 +884,7 @@ FP.boot = () => {
       const cov = F.years ? fut.filter(x => F.years.includes(x.name)) : FP.feeDefault(d, child, fut); if (!cov.length) return;
       out = out.filter(x => !cov.includes(x));
       const f = cov[0], L = cov[cov.length - 1], name = 'School fees fund - ' + child, o = (st.goals || {})[name] || {}, fees = cov.map(x => ({ n: x.n, fv: x.fv, name: x.name, year: x.year, mon: x.mon }));
-      FP.glabel[name] = `School fees, ${FP.feeCls(f)} to ${FP.feeCls(L)} - ${child}`;
+      FP.glabel[name] = `School Fund - ${child}`;
       const eq = L.n > 24, lump = fees.reduce((t, x) => t + x.fv / FP.feeDF(x.n), 0);
       out.push({ ...f, idx: undefined, name, label: FP.glabel[name], amt: cov.reduce((t, x) => t + x.amt, 0), amt0: cov.reduce((t, x) => t + x.amt0, 0), by: cov.every(x => x.by === f.by) ? f.by : (cov.some(x => x.by) ? 'mixed' : null),
         fv: cov.reduce((t, x) => t + x.fv, 0), bk: eq ? 'Equity' : 'Debt', r: FP.rate(eq ? 'rEquity' : 'rDebt'), k: L.n, lump, sip: FP.feeSolve(fees, 0, false), step: FP.feeSolve(fees, 0, true),
@@ -4491,6 +4491,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 
