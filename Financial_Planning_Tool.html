@@ -2446,6 +2446,7 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
 /* Section 8 — Asset Allocation: target mix from the risk profile, made goal-aware (money for goals due within 3 years stays in debt),
    compared with today's investments, the moves to rebalance, and where new SIPs go. Settings in st.aa. */
 (() => {
+  document.head.insertAdjacentHTML('beforeend', `<style>.aaIn{display:block;width:84px;margin:2px 0 0 auto;border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit;font-size:12.5px;text-align:right;background:#fff}.aaEd{background:#fff8e1}.aaIn.up{color:#1E7A46;font-weight:700}.aaIn.down{color:#b3261e;font-weight:700}.aaP{display:none}@media print{.aaIn{display:none}.aaP{display:inline}}</style>`);
   FP.ICON.allocation = '<path d="M12 3v9h9"/><path d="M21 12a9 9 0 1 1-9-9"/>';
   const PROFILES = { 'Conservative': [20, 70, 10], 'Moderately Conservative': [35, 55, 10], 'Balanced': [50, 40, 10], 'Moderately Aggressive': [65, 25, 10], 'Aggressive': [80, 10, 10] };
   const CL = ['Equity', 'Debt', 'Gold'], COL = { Equity: '#1E7A46', Debt: '#2F86BC', Gold: '#D99A1A' };
@@ -2480,9 +2481,13 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
     CL.forEach(k => { if (raw[k] >= 0) move[k] = want ? raw[k] * Math.min(freed / want, 1) : 0; });
     const lockGap = CL.reduce((t, k) => t + Math.max(raw[k], 0), 0) - CL.reduce((t, k) => t + Math.max(move[k], 0), 0);   /* imbalance left for new SIPs to even out */
     const lockedNote = Object.entries(locked).filter(([k, v]) => v > 0 && raw[k] < 0 && move[k] > raw[k] + 1).map(([k, v]) => ({ k, v, held: move[k] - raw[k] }));
+    /* Advisor's own targets (typed in Section 8, Target or Move column) replace the suggestion for that class; Move = target − today */
+    const ovr = st.aa?.ovr || {}, sug = { ...tgt }, edited = CL.filter(k => ovr[k] != null && isFinite(ovr[k]));
+    edited.forEach(k => { tgt[k] = Math.max(0, ovr[k]); move[k] = tgt[k] - cur[k]; });
+    const tgtTotal = CL.reduce((t, k) => t + tgt[k], 0), net = CL.reduce((t, k) => t + move[k], 0);
     const sip = { Debt: 0, Hybrid: 0, Equity: 0 }; S.future.forEach(g => sip[g.bk === 'Retirement mix' ? 'Hybrid' : g.bk] += g.alloc);
     const other = nw.rows.filter(r => r.use === 'Investable' && !['Equity', 'Debt', 'Cash', 'Gold', 'Hybrid'].includes(r.cls)).reduce((s, r) => s + r.m, 0);
-    return { risk, mix, cur, tgt, move, raw, locked, lockGap, lockedNote, total, short, ret, re, long, sip, sipTotal: S.alloc, other };
+    return { risk, mix, cur, tgt, sug, edited, tgtTotal, net, move, raw, locked, lockGap, lockedNote, total, short, ret, re, long, sip, sipTotal: S.alloc, other };
   };
 
   FP.sec.allocation = {
@@ -2508,10 +2513,11 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
         <div><h3>Today vs target</h3><div class="chartbox" style="height:200px"><canvas id="aaBar" role="img" aria-label="Current and target share of equity, debt and gold"></canvas></div>
           ${FP.legend(CL, null, CL.map(k => COL[k]))}</div>
         <div><h3>What to move</h3><div class="tbl"><table><thead><tr><th data-nosort>Asset class</th><th class="n" data-nosort>Today</th><th class="n" data-nosort>Target</th><th class="n" data-nosort>Move</th></tr></thead><tbody>
-          ${CL.map(k => `<tr data-k="${k}"><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[k]};margin-right:7px"></i>${k}</td><td class="n">${FP.short(C.cur[k])}<span class="note">${FP.pct(pc(C.cur[k]), 0)}</span></td><td class="n">${FP.short(C.tgt[k])}<span class="note">${FP.pct(pc(C.tgt[k]), 0)}</span></td>
-            <td class="n">${Math.abs(C.move[k]) < 1000 ? '<span class="hint">Fine</span>' : `<b class="${C.move[k] > 0 ? 'up' : 'down'}">${C.move[k] > 0 ? 'Add ' : 'Reduce '}${FP.short(Math.abs(C.move[k]))}</b>`}</td></tr>`).join('')}
-          <tr class="tot"><td>Total</td><td class="n">${FP.short(C.total)}</td><td class="n">${FP.short(C.total)}</td><td></td></tr></tbody></table></div>
-          <p class="hint">${C.lockGap > 1000 ? `<b>${C.lockedNote.map(x => `${FP.short(x.v)} of ${x.k.toLowerCase()}`).join(' and ')} is locked (EPF, PPF, insurance plans and similar) and stays as it is.</b> The moves above use only what can be sold; the remaining ${FP.short(C.lockGap)} evens out over time as new SIPs go to the classes below target. ` : ''}Rebalance gradually and mind exit loads and capital-gains tax. Use new SIPs to fill the gap where possible instead of selling.${C.other ? ` Property and other assets (${FP.short(C.other)}) are left out.` : ''}</p></div>
+          ${CL.map(k => `<tr data-k="${k}"><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[k]};margin-right:7px"></i>${k}</td><td class="n">${FP.short(C.cur[k])}<span class="note">${FP.pct(pc(C.cur[k]), 0)}</span></td><td class="n${C.edited.includes(k) ? ' aaEd' : ''}"><span class="aaP">${FP.short(C.tgt[k])}</span><input class="aaIn" data-t="${k}" value="${FP.short(C.tgt[k])}" title="Type a target, e.g. 60L, 1.2Cr or 6000000"><span class="note">${FP.pct(pc(C.tgt[k]), 0)}${C.edited.includes(k) ? ` · suggested ${FP.short(C.sug[k])}` : ''}</span></td>
+            <td class="n${C.edited.includes(k) ? ' aaEd' : ''}"><span class="aaP">${Math.abs(C.move[k]) < 1000 ? '<span class="hint">Fine</span>' : `<b class="${C.move[k] > 0 ? 'up' : 'down'}">${C.move[k] > 0 ? 'Add ' : 'Reduce '}${FP.short(Math.abs(C.move[k]))}</b>`}</span><input class="aaIn ${C.move[k] >= 1000 ? 'up' : C.move[k] <= -1000 ? 'down' : ''}" data-m="${k}" value="${Math.abs(C.move[k]) < 1000 ? '' : (C.move[k] > 0 ? '+' : '−') + FP.short(Math.abs(C.move[k])).replace('₹', '')}" placeholder="+ / −" title="Type a move, e.g. +5L to add or -3L to reduce"></td></tr>`).join('')}
+          <tr class="tot"><td>Total</td><td class="n">${FP.short(C.total)}</td><td class="n">${FP.short(C.tgtTotal)}</td><td class="n">${Math.abs(C.net) >= 1000 ? `<b class="${C.net > 0 ? 'up' : 'down'}">Net ${C.net > 0 ? '+' : '−'}${FP.short(Math.abs(C.net))}</b>` : ''}</td></tr></tbody></table></div>
+          ${C.edited.length ? `<p class="hint noprint" style="margin-top:6px"><b>Your own target${C.edited.length > 1 ? 's' : ''}: ${C.edited.join(', ')}.</b>${Math.abs(C.net) >= 1000 ? ` The moves don't balance: they need ${FP.short(Math.abs(C.net))} ${C.net > 0 ? 'of new money' : 'taken out'}. Adjust another class if that isn't intended.` : ''} <a href="#" id="aaReset">Back to suggested</a></p>` : ''}
+          <p class="hint">${C.lockGap > 1000 && !C.edited.length ? `<b>${C.lockedNote.map(x => `${FP.short(x.v)} of ${x.k.toLowerCase()}`).join(' and ')} is locked (EPF, PPF, insurance plans and similar) and stays as it is.</b> The moves above use only what can be sold; the remaining ${FP.short(C.lockGap)} evens out over time as new SIPs go to the classes below target. ` : ''}Rebalance gradually and mind exit loads and capital-gains tax. Use new SIPs to fill the gap where possible instead of selling.${C.other ? ` Property and other assets (${FP.short(C.other)}) are left out.` : ''}</p></div>
       </div>
       <div><h3>Where the new SIPs go</h3><div class="tbl"><table><thead><tr><th data-nosort>Fund type</th><th class="n" data-nosort>SIP / month</th><th class="n" data-nosort>Share</th><th data-nosort>Used for</th></tr></thead><tbody>
         ${['Equity', 'Hybrid', 'Debt'].filter(k => C.sip[k] > 0).map(k => `<tr data-k="${k}"><td>${k} MFs</td><td class="n">${FP.inr(C.sip[k])}</td><td class="n">${FP.pct(C.sipTotal ? C.sip[k] / C.sipTotal : 0, 0)}</td><td>${{ Equity: 'Goals 3+ years away', Hybrid: 'Goals 2–3 years away, and retirement once it is near', Debt: 'Goals under 2 years away' }[k]}</td></tr>`).join('') || '<tr><td colspan="4">No new SIP needed.</td></tr>'}
@@ -2523,6 +2529,13 @@ Long-term money   = investments considered − near-goal money
 Target equity     = long-term × equity %      Target gold = long-term × gold %
 Target debt       = near-goal money + long-term × debt %   (cash counts as debt)
 Move              = target − today; every change is shown (under ₹1,000 counts as none)</div></details>`;
+      /* "60L", "1.2Cr", "-3L", "6000000" → rupees */
+      const amt = v => { const t = String(v).replace(/[₹,\s]/g, '').replace(/−/g, '-').toLowerCase(), m = /^([+-]?)(\d*\.?\d+)(cr|crore|crores|l|lakh|lakhs|k)?$/.exec(t); if (!m) return null; const x = +m[2] * ({ cr: 1e7, crore: 1e7, crores: 1e7, l: 1e5, lakh: 1e5, lakhs: 1e5, k: 1e3 }[m[3]] || 1); return m[1] === '-' ? -x : x; };
+      const setT = (k, v) => FP.set(s => { const o = { ...(s.aa?.ovr || {}) }; if (v == null) delete o[k]; else o[k] = Math.round(v); s.aa = { ...(s.aa || {}), ovr: o }; });
+      el.querySelectorAll('.aaIn').forEach(x => { x.onkeydown = e => { if (e.key === 'Enter') x.blur(); }; x.onchange = () => { const k = x.dataset.t || x.dataset.m, raw = x.value.trim();
+        if (!raw) return setT(k, x.dataset.m ? C.cur[k] : null); const v = amt(raw); if (v == null) { x.value = ''; x.placeholder = 'Try 5L or 1.2Cr'; return; }
+        setT(k, x.dataset.t ? v : C.cur[k] + v); }; });
+      el.querySelector('#aaReset')?.addEventListener('click', e => { e.preventDefault(); FP.set(s => { s.aa = { ...(s.aa || {}), ovr: {} }; }); });
       el.querySelector('#aaRisk').onchange = e => FP.set(s => { s.aa = { ...(s.aa || {}), risk: e.target.value }; });
       el.querySelectorAll('[data-mx]').forEach(x => x.onchange = () => FP.set(s => { const m = C.mix.slice(); m[+x.dataset.mx] = Math.max(0, +x.value || 0); s.aa = { ...(s.aa || {}), mix: { ...(s.aa?.mix || {}), [C.risk]: m } }; }));
       FP.chart('aaBar', { type: 'bar', data: { labels: ['Today', 'Target'], datasets: CL.map(k => ({ label: k, data: [pc(C.cur[k]) * 100, pc(C.tgt[k]) * 100], backgroundColor: COL[k], barThickness: 30 })) },
@@ -3921,7 +3934,7 @@ th.cr{position:relative}
       <h3 class="st" style="margin-top:20px">What to move</h3>
       <table class="ct gt"><thead><tr><th>Asset</th><th>Today</th><th>Target</th><th>Move</th></tr></thead><tbody>
         ${CL.map(k => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${COL[k]};margin-right:8px"></span>${NM[k]}</td><td class="n">${S(C.cur[k])} · ${Math.round(pc(C.cur[k]) * 100)}%</td><td class="n">${S(C.tgt[k])} · ${Math.round(pc(C.tgt[k]) * 100)}%</td><td class="n">${mv(k)}</td></tr>`).join('')}
-        <tr class="tot"><td>Total</td><td class="n">${S(C.total)}</td><td class="n">${S(C.total)}</td><td></td></tr></tbody></table>
+        <tr class="tot"><td>Total</td><td class="n">${S(C.total)}</td><td class="n">${S(C.tgtTotal)}</td><td></td></tr></tbody></table>
 
       <h3 class="st" style="margin-top:20px">Today vs target</h3>
       <div class="mixr"><span>Today</span>${bar(C.cur)}</div><div class="mixr"><span>Target</span>${bar(C.tgt)}</div>
@@ -4326,6 +4339,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 
