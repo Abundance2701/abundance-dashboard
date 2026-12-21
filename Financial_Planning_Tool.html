@@ -1311,17 +1311,62 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     /* st.sipDelay (job-loss scenario): SIPs start that many months later; a goal due before they restart can't get a SIP */
     const D = +st.sipDelay || 0, late = D ? base.filter(g => g.n - D <= 0) : [];
     const future = (o5.length ? base.slice().sort((x, y) => at(x) - at(y)) : base).filter(g => !late.includes(g)).map(g => { const nd = FP.need(g.gapFV, g.n - D, g.r, undefined, Math.max((g.k ?? g.n) - D, 1)), raw = step ? nd.step : nd.sip; return { ...g, reqRaw: raw, req: FP.rSip(raw) }; });
-    let left = avail; future.forEach(g => { g.alloc = Math.min(g.req, Math.max(left, 0)); left -= g.alloc; g.short = g.req - g.alloc; g.ach = g.req ? g.alloc / g.req : 1; });
+    /* Current SIPs (uploaded BSE XSIP reports, st.curSips) tagged to a goal are fixed: that goal gets exactly that SIP, in that fund type,
+       and it comes out of the monthly amount first. Tagged to a goal with nothing left to build (e.g. yearly recurring expenses) it is
+       kept aside as a fixed SIP of its own. */
+    const CS = (st.curSips || []).filter(x => x.amt > 0), fx = {};
+    CS.filter(x => x.use).forEach(x => { const o = fx[x.use] = fx[x.use] || { amt: 0, by: {} }; o.amt += x.amt; o.by[x.cls] = (o.by[x.cls] || 0) + x.amt; });
+    const clsOf = o => Object.entries(o.by).sort((a, b) => b[1] - a[1])[0][0];
+    const reserved = Object.entries(fx).filter(([k]) => !future.some(g => g.name === k)).map(([k, o]) => ({ name: k, amt: o.amt, by: o.by, cls: clsOf(o) }));
+    let left = avail - reserved.reduce((t, x) => t + x.amt, 0);
+    future.forEach(g => { if (fx[g.name]) { g.fixed = fx[g.name].amt; g.fixBy = fx[g.name].by; g.fixCls = clsOf(fx[g.name]); left -= g.fixed; } });
+    future.forEach(g => { g.alloc = g.fixed != null ? g.fixed : Math.min(g.req, Math.max(left, 0)); if (g.fixed == null) left -= g.alloc; g.short = Math.max(g.req - g.alloc, 0); g.ach = g.req ? Math.min(g.alloc / g.req, 1) : 1; });
     const nowGap = goals.filter(g => (g.due || late.includes(g)) && g.gap > 1);
     /* Share of each goal reached: investments (Section 4) + later money + the SIP that fits */
     goals.forEach(g => { const f = future.find(x => x.name === g.name), share = g.due ? 0 : f ? f.ach : 0;   /* the SIP's share of what is still to build */
       g.sipAlloc = f ? f.alloc : 0; g.funded = g.fullPV ? Math.min((g.got + g.later + g.cont + g.gap0 * share) / g.fullPV, 1) : 1; });
     const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
-    return { goals, inflows, future, nowGap, avail, availCalc, epfIn, step, req: sum(future, 'req'), alloc: sum(future, 'alloc'), short: sum(future, 'short'), nowShort: sum(nowGap, 'gap'), left: Math.max(left, 0), cf };
+    const resTot = sum(reserved, 'amt'), curBy = { Equity: 0, Hybrid: 0, Debt: 0, Gold: 0 }; CS.forEach(x => curBy[x.cls] = (curBy[x.cls] || 0) + x.amt);
+    return { goals, inflows, future, nowGap, avail, availCalc, epfIn, step, reserved, resTot, cur: CS, curTot: sum(CS, 'amt'), curBy, req: sum(future, 'req') + resTot, alloc: sum(future, 'alloc') + resTot, short: sum(future, 'short'), nowShort: sum(nowGap, 'gap'), left: Math.max(left, 0), cf };
   };
 
   /* ---------- "How is this worked out?" Click a number with a dotted underline: a plain statement of the inputs, rates and formula.
      FP.WHY[key] holds the text; cells carry data-why="key". ---------- */
+  /* ---------- Current SIPs: one or more BSE StAR MF XSIP registration reports (XISIPREGRPT*.xlsx) ---------- */
+  const sipCls = n => /gold|silver/i.test(n) ? 'Gold' : /hybrid|balanced|multi\s*asset|equity savings|asset allocat|dynamic asset/i.test(n) ? 'Hybrid'
+    : /liquid|overnight|ultra short|short term|short duration|low duration|money market|debt|bond|gilt|corporate|credit|banking\s*(and|&)\s*psu|duration|floater|arbitrage|savings fund|fixed (maturity|term)|income fund|treasury/i.test(n) ? 'Debt' : 'Equity';
+  const PER = { MONTHLY: 1, QUARTERLY: 1 / 3, WEEKLY: 52 / 12, FORTNIGHTLY: 26 / 12, DAILY: 22, ANNUALLY: 1 / 12, YEARLY: 1 / 12, 'HALF YEARLY': 1 / 6 };
+  const tc = s => String(s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).trim();
+  FP.sipUse = n => n === '@rec' ? 'Recurring expenses' : FP.gname(n);
+  FP.readXsip = async files => { const out = [];
+    for (const f of files) { const wb = XLSX.read(await f.arrayBuffer()), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      rows.forEach(r => { const k = Object.fromEntries(Object.entries(r).map(([a, b]) => [a.trim().toLowerCase(), b]));
+        if (!/active/i.test(k.status || '') || !k['scheme name']) return;
+        const amt = Math.round(FP.num(k['installments amt']) * (PER[String(k['frequency type'] || 'MONTHLY').toUpperCase().trim()] ?? 1));
+        out.push({ id: String(k['xsip regn no'] || k['scheme name'] + amt), who: tc(String(k['client name']).split(' ')[0]), scheme: tc(k['scheme name']).replace(/\s*-\s*(regular|growth|plan|option)\b.*$/i, ''), amt, freq: tc(k['frequency type']), cls: sipCls(k['scheme name']), use: '' }); }); }
+    return out; };
+  FP.curSipPanel = (S, d, st) => { const C = S.cur, G = FP.calc.goals(d, st).filter(g => g.on), MON2 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const opt = x => `<option value="">Free: plan decides</option><option value="@rec"${x.use === '@rec' ? ' selected' : ''}>Recurring expenses</option>${G.map(g => `<option value="${FP.esc(g.name)}"${x.use === g.name ? ' selected' : ''}>${FP.esc(FP.gname(g.name))}${g.n > 0 ? ` (${MON2[g.mon - 1]} ${g.year})` : ''}</option>`).join('')}`;
+    const by = Object.entries(S.curBy).filter(([, v]) => v > 0);
+    return `<details class="noprint" id="curSip"${C.length ? ' open' : ''} style="margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px">
+      <summary style="cursor:pointer"><b>Current SIPs</b> <span class="hint">${C.length ? `${C.length} SIPs · ${FP.inrx(S.curTot)} a month · ${by.map(([k, v]) => `${k} ${FP.inrx(v)}`).join(' · ')}` : 'Upload the family\u2019s BSE XSIP reports to fix some SIPs to goals and compare with the plan'}</span></summary>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0">
+        <label class="addgoal" style="cursor:pointer;display:inline-flex;align-items:center">Upload XSIP reports<input type="file" id="xsipIn" accept=".xlsx,.xls" multiple hidden></label>
+        ${C.length ? `<button class="link" id="xsipClear">Remove all</button>` : ''}
+        <span class="hint">Only active SIPs are read. Uploading again adds new ones and keeps your choices. A SIP set to a goal is fixed: that goal gets exactly this SIP and the rest of the monthly amount goes to the other goals.${C.length && Math.abs(S.curTot - S.cf.sav) > 100 ? ` <b>The client data says current SIPs are ${FP.inrx(S.cf.sav)}; these reports add up to ${FP.inrx(S.curTot)}.</b>` : ''}</span></div>
+      ${C.length ? `<div class="tbl"><table><thead><tr><th data-nosort>Investor</th><th data-nosort>Scheme</th><th class="n" data-nosort>SIP / month</th><th data-nosort>Type</th><th data-nosort>Use for</th><th data-nosort></th></tr></thead><tbody>
+        ${C.map((x, i) => `<tr><td>${FP.esc(x.who)}</td><td>${FP.esc(x.scheme)}${x.freq && x.freq !== 'Monthly' ? `<span class="note">${FP.esc(x.freq)}, shown a month</span>` : ''}</td><td class="n">${FP.inrx(x.amt)}</td>
+          <td><select data-cs="${i}" data-f="cls">${['Equity', 'Hybrid', 'Debt', 'Gold'].map(k => `<option${k === x.cls ? ' selected' : ''}>${k}</option>`).join('')}</select></td>
+          <td><select data-cs="${i}" data-f="use" style="max-width:230px">${opt(x)}</select></td><td><button class="x" data-csx="${i}" title="Remove">✕</button></td></tr>`).join('')}
+        <tr class="tot"><td colspan="2">Total</td><td class="n">${FP.inrx(S.curTot)}</td><td colspan="3"></td></tr></tbody></table></div>` : ''}</details>`; };
+  FP.curSipWire = (el, S) => {
+    el.querySelector('#xsipIn')?.addEventListener('change', async e => { const L = await FP.readXsip([...e.target.files]); if (!L.length) { alert('No active SIPs found in that file. Is it the BSE XSIP registration report?'); return; }
+      FP.set(s => { const old = s.curSips || [], ids = new Set(old.map(x => x.id)); s.curSips = old.concat(L.filter(x => !ids.has(x.id))); }); });
+    el.querySelector('#xsipClear')?.addEventListener('click', () => { if (confirm('Remove all current SIPs from this plan?')) FP.set(s => { delete s.curSips; }); });
+    el.querySelectorAll('[data-cs]').forEach(x => x.onchange = () => FP.set(s => { const L = (s.curSips || []).slice(), i = +x.dataset.cs; L[i] = { ...L[i], [x.dataset.f]: x.value }; s.curSips = L; }));
+    el.querySelectorAll('[data-csx]').forEach(x => x.onclick = () => FP.set(s => { s.curSips = (s.curSips || []).filter((_, i) => i !== +x.dataset.csx); }));
+  };
+
   FP.WHY = {};
   const MONX = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const I = v => FP.inrx(v), P = r => (+(r * 100).toFixed(2)) + '%', Pm = r => (+(r * 100).toFixed(4)) + '%', when = g => `${MONX[g.mon - 1]} ${g.year}`;
@@ -1421,11 +1466,13 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
         ${FP.kpi('Goals fully on track', `${F.filter(g => g.short < 1).length} of ${F.length}`)}</div>
       ${S.nowGap.length ? `<div class="callout"><b>${FP.short(S.nowShort)} is needed now and isn't covered by existing investments.</b> A SIP can't build this in time; use the bonus or surplus, or move the goal:<ul style="margin:6px 0 0;padding-left:18px">${S.nowGap.map(g => `<li>${FP.esc(g.name)}: ${FP.short(g.gap)}</li>`).join('')}</ul></div>` : ''}
       
+      ${FP.curSipPanel(S, d, st)}
       <div><div class="secbar"><h3>How your monthly investment is shared <span class="chip${S.step ? '' : ' muted'}">${S.step ? `Step-up SIP @ ${sp} p.a.` : 'Flat SIP'}</span></h3><button class="addgoal noprint" data-addgoal>+ Add goal</button></div>
       <div class="tbl"><table id="sipTbl"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Goal</th><th title="Priority: High, Medium, Low">Pri.</th><th>Due</th><th class="n" data-h="Still to build by due date" title="Part Section 4 could not cover, grown to the due date">Yet to build by due date</th><th>Invest in</th><th class="n" data-h="SIP needed">${S.step ? 'Step-up SIP needed' : 'SIP needed'}</th><th class="n" data-h="SIP allocated">SIP allocated</th><th class="n">Shortfall</th><th class="n">On track</th></tr></thead><tbody>
         ${F.map(g => `<tr data-g="${FP.esc(g.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder. Shift+click to pick several.">⠿</td><td>${FP.goalBtn(g)}</td><td data-sort="${PR[g.pri]}"><span class="chip ${g.pri === 'High' ? '' : g.pri === 'Medium' ? 'warn' : 'muted'}" title="${g.pri} priority">${g.pri[0]}</span></td><td>${MON[g.mon - 1]} ${g.year}<span class="note">${g.n} months${g.k < g.n ? `; SIP for the first ${g.k} (till retirement), then it grows untouched` : ''}</span></td>
-          <td class="n"${FP.ex.gap(g)}>${FP.inr(g.gapFV)}</td><td>${g.bk}${g.bk === 'Retirement mix' ? '' : ' MFs'} · ${FP.pct(g.r, 0)}</td><td class="n"${FP.ex.sip(g, S)}>${FP.inr(g.req)}</td><td class="n"${FP.ex.alloc(g, S)}><b>${FP.inr(g.alloc)}</b></td>
+          <td class="n"${FP.ex.gap(g)}>${FP.inr(g.gapFV)}</td><td>${g.fixed != null ? `${g.fixCls} MFs<span class="note">Fixed: current SIPs</span>` : `${g.bk}${g.bk === 'Retirement mix' ? '' : ' MFs'} · ${FP.pct(g.r, 0)}`}</td><td class="n"${FP.ex.sip(g, S)}>${FP.inr(g.req)}</td><td class="n"${FP.ex.alloc(g, S)}><b>${FP.inr(g.alloc)}</b></td>
           <td class="n" style="${g.short > 1 ? 'color:var(--brown);font-weight:700' : ''}">${g.short > 1 ? FP.inr(g.short) : '—'}</td><td class="n">${FP.pct(g.ach, 0)}</td></tr>`).join('') || '<tr><td colspan="10">Every future goal is already covered by existing investments.</td></tr>'}
+        ${S.reserved.map(x => `<tr><td class="noprint"></td><td>${FP.esc(FP.sipUse(x.name))}<span class="note">Fixed SIP from current SIPs</span></td><td></td><td>Every month</td><td class="n">—</td><td>${x.cls} MFs</td><td class="n">${FP.inrx(x.amt)}</td><td class="n"><b>${FP.inrx(x.amt)}</b></td><td class="n">—</td><td class="n">100%</td></tr>`).join('')}
         ${FP.calc.goals(d, st).filter(g => !g.on && !g.due).map(g => `<tr class="off noprint"><td class="noprint"></td><td>${FP.goalBtn(g)}<span class="note">Not in the plan. Click the name to include it.</span></td><td>${g.pri}</td><td>${MON[g.mon - 1]} ${g.year}</td><td colspan="6" class="hint">Left out of the plan: no SIP</td></tr>`).join('')}
         <tr class="tot"><td class="noprint"></td><td colspan="5">Total</td><td class="n">${FP.inr(S.req)}</td><td class="n">${FP.inr(S.alloc)}</td><td class="n">${FP.inr(S.short)}</td><td class="n">${FP.pct(S.req ? S.alloc / S.req : 1, 0)}</td></tr></tbody></table></div>
         </div>`;
@@ -1437,6 +1484,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       FP.dragRows(sT, 'tr[data-g]', r => r.dataset.g, names => FP.set(s => s.g5order = names));
       el.querySelector('#g5reset')?.addEventListener('click', () => FP.set(s => { delete s.g5order; }));
       el.querySelector('#sipHow').onclick = () => FP.openSurplus();
+      FP.curSipWire(el, S);
       el.querySelector('#sipReset')?.addEventListener('click', () => FP.set(s => delete s.sipAvail));
       
     }
@@ -2485,9 +2533,10 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
     const ovr = st.aa?.ovr || {}, sug = { ...tgt }, edited = CL.filter(k => ovr[k] != null && isFinite(ovr[k]));
     edited.forEach(k => { tgt[k] = Math.max(0, ovr[k]); move[k] = tgt[k] - cur[k]; });
     const tgtTotal = CL.reduce((t, k) => t + tgt[k], 0), net = CL.reduce((t, k) => t + move[k], 0);
-    const sip = { Debt: 0, Hybrid: 0, Equity: 0 }; S.future.forEach(g => sip[g.bk === 'Retirement mix' ? 'Hybrid' : g.bk] += g.alloc);
+    const sip = { Debt: 0, Hybrid: 0, Equity: 0, Gold: 0 }; S.future.forEach(g => { if (g.fixBy) Object.entries(g.fixBy).forEach(([k, v]) => sip[k] += v); else sip[g.bk === 'Retirement mix' ? 'Hybrid' : g.bk] += g.alloc; });
+    S.reserved.forEach(x => Object.entries(x.by).forEach(([k, v]) => sip[k] += v));
     const other = nw.rows.filter(r => r.use === 'Investable' && !['Equity', 'Debt', 'Cash', 'Gold', 'Hybrid'].includes(r.cls)).reduce((s, r) => s + r.m, 0);
-    return { risk, mix, cur, tgt, sug, edited, tgtTotal, net, move, raw, locked, lockGap, lockedNote, total, short, ret, re, long, sip, sipTotal: S.alloc, other };
+    return { risk, mix, cur, tgt, sug, edited, tgtTotal, net, move, raw, locked, lockGap, lockedNote, total, short, ret, re, long, sip, sipTotal: S.alloc, sipCur: S.cur.length ? S.curBy : null, sipCurTot: S.curTot, sipFixed: S.future.filter(g => g.fixed != null).map(g => g.name).concat(S.reserved.map(x => x.name)), other };
   };
 
   FP.sec.allocation = {
@@ -2519,9 +2568,11 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
           ${C.edited.length ? `<p class="hint noprint" style="margin-top:6px"><b>Your own target${C.edited.length > 1 ? 's' : ''}: ${C.edited.join(', ')}.</b>${Math.abs(C.net) >= 1000 ? ` The moves don't balance: they need ${FP.short(Math.abs(C.net))} ${C.net > 0 ? 'of new money' : 'taken out'}. Adjust another class if that isn't intended.` : ''} <a href="#" id="aaReset">Back to suggested</a></p>` : ''}
           <p class="hint">${C.lockGap > 1000 && !C.edited.length ? `<b>${C.lockedNote.map(x => `${FP.short(x.v)} of ${x.k.toLowerCase()}`).join(' and ')} is locked (EPF, PPF, insurance plans and similar) and stays as it is.</b> The moves above use only what can be sold; the remaining ${FP.short(C.lockGap)} evens out over time as new SIPs go to the classes below target. ` : ''}Rebalance gradually and mind exit loads and capital-gains tax. Use new SIPs to fill the gap where possible instead of selling.${C.other ? ` Property and other assets (${FP.short(C.other)}) are left out.` : ''}</p></div>
       </div>
-      <div><h3>Where the new SIPs go</h3><div class="tbl"><table><thead><tr><th data-nosort>Fund type</th><th class="n" data-nosort>SIP / month</th><th class="n" data-nosort>Share</th><th data-nosort>Used for</th></tr></thead><tbody>
-        ${['Equity', 'Hybrid', 'Debt'].filter(k => C.sip[k] > 0).map(k => `<tr data-k="${k}"><td>${k} MFs</td><td class="n">${FP.inr(C.sip[k])}</td><td class="n">${FP.pct(C.sipTotal ? C.sip[k] / C.sipTotal : 0, 0)}</td><td>${{ Equity: 'Goals 3+ years away', Hybrid: 'Goals 2–3 years away, and retirement once it is near', Debt: 'Goals under 2 years away' }[k]}</td></tr>`).join('') || '<tr><td colspan="4">No new SIP needed.</td></tr>'}
-        <tr class="tot"><td>Total</td><td class="n">${FP.inr(C.sipTotal)}</td><td class="n">100%</td><td></td></tr></tbody></table></div>
+      <div><h3>Where the SIPs go</h3><div class="tbl"><table><thead><tr><th data-nosort>Fund type</th>${C.sipCur ? '<th class="n" data-nosort>Current SIPs</th>' : ''}<th class="n" data-nosort>Plan SIP / month</th><th class="n" data-nosort>Share</th>${C.sipCur ? '<th class="n" data-nosort>Change</th>' : ''}<th data-nosort>Used for</th></tr></thead><tbody>
+        ${['Equity', 'Hybrid', 'Debt', 'Gold'].filter(k => C.sip[k] > 0 || C.sipCur?.[k] > 0).map(k => { const ch = C.sipCur ? C.sip[k] - (C.sipCur[k] || 0) : 0;
+          return `<tr data-k="${k}"><td>${k} MFs</td>${C.sipCur ? `<td class="n">${FP.inrx(C.sipCur[k] || 0)}</td>` : ''}<td class="n">${FP.inr(C.sip[k])}</td><td class="n">${FP.pct(C.sipTotal ? C.sip[k] / C.sipTotal : 0, 0)}</td>${C.sipCur ? `<td class="n">${Math.abs(ch) < 500 ? '<span class="hint">Same</span>' : `<b class="${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '+' : '−'}${FP.inr(Math.abs(ch))}</b>`}</td>` : ''}<td>${{ Equity: 'Goals 3+ years away', Hybrid: 'Goals 2–3 years away, and retirement once it is near', Debt: 'Goals under 2 years away', Gold: 'Fixed current SIPs' }[k]}</td></tr>`; }).join('') || '<tr><td colspan="6">No new SIP needed.</td></tr>'}
+        <tr class="tot"><td>Total</td>${C.sipCur ? `<td class="n">${FP.inrx(C.sipCurTot)}</td>` : ''}<td class="n">${FP.inr(C.sipTotal)}</td><td class="n">100%</td>${C.sipCur ? `<td class="n">${Math.abs(C.sipTotal - C.sipCurTot) < 500 ? '' : `<b class="${C.sipTotal > C.sipCurTot ? 'up' : 'down'}">${C.sipTotal > C.sipCurTot ? '+' : '−'}${FP.inr(Math.abs(C.sipTotal - C.sipCurTot))}</b>`}</td>` : ''}<td></td></tr></tbody></table></div>
+        ${C.sipFixed.length ? `<p class="hint">Fixed from current SIPs: ${C.sipFixed.map(n => FP.esc(FP.sipUse(n))).join(', ')}. The rest is shared by how far away each goal is.</p>` : ''}
         </div>
       <details class="noprint"><summary><b>How it's calculated</b></summary><div class="xl">Near-goal money   = investments funding goals due within 36 months (Section 4), kept in debt
 Retirement money  = if retiring within 36 months: retirement equity % in equity, rest in debt
@@ -3764,7 +3815,9 @@ th.cr{position:relative}
       <td class="dt">${MON[g.mon - 1]} ${g.year}</td><td class="n">${S(g.gapFV)}</td><td><small style="color:#4d4552">${FT[g.bk] || g.bk}</small></td>
       <td class="n">${FP.inr(g.req)}</td><td class="n">${FP.inr(g.alloc)}</td><td class="n">${g.short > 1 ? `<span class="gap">${FP.inr(g.short)}</span>` : '<span class="ok">On track</span>'}</td></tr>`;
     const rows = [];
-    L.forEach((g, i) => { if (!i || L[i - 1].pri !== g.pri) rows.push({ h: 28, grp: 1, html: `<tr class="grp"><td colspan="7"><i style="background:${PC[g.pri][0]}"></i>${g.pri} priority</td></tr>` }); rows.push({ h: g.k < g.n && R ? 46 : 30, html: row(g) }); });
+    L.forEach((g, i) => { if (!i || L[i - 1].pri !== g.pri) rows.push({ h: 31, grp: 1, html: `<tr class="grp"><td colspan="7"><i style="background:${PC[g.pri][0]}"></i>${g.pri} priority</td></tr>` }); rows.push({ h: g.k < g.n && R ? 64 : 34, html: row(g) }); });
+    if (Sx.reserved.length) { rows.push({ h: 31, grp: 1, html: `<tr class="grp"><td colspan="7"><i style="background:#934E32"></i>Fixed SIPs</td></tr>` });
+      Sx.reserved.forEach(x => rows.push({ h: 34, html: `<tr><td><div class="gn">${il(x.name === '@rec' ? 'goal' : FP.art.goalKey({ name: x.name }), 22, 0)}${E(FP.sipUse(x.name))}</div></td><td class="dt">Monthly</td><td class="n">—</td><td><small style="color:#4d4552">${FT[x.cls] || x.cls}</small></td><td class="n">${FP.inrx(x.amt)}</td><td class="n">${FP.inrx(x.amt)}</td><td class="n"><span class="ok">Fixed</span></td></tr>` })); }
     const gap = Sx.short > 1, title = 'SIP Allocation', lead = `The monthly SIP each goal needs to build what your investments don't cover.${Sx.step ? ` SIPs are for the first year and rise ${sp} every year.` : ''}`;
     const top = `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Current SIPs</span><b>${FP.inr(Sx.cf.sav)}</b><small>Already investing a month</small></div>
         ${Math.abs(Sx.avail - Sx.availCalc) > 1 ? `<div><span>Plan to invest</span><b>${FP.inr(Sx.avail)}</b><small>A month in total, as agreed with you</small></div>` : `<div><span>Investable surplus</span><b>${FP.inr(Math.max(Sx.cf.surplus, 0))}</b><small>Left over a month after expenses</small></div>`}
@@ -3776,7 +3829,7 @@ th.cr{position:relative}
         <div class="hero"><span>You can invest</span><b>${FP.inr(Sx.avail)}</b><small>A month, today</small></div>
         <div><span>${gap ? 'Gap' : 'Spare'}</span><b style="${gap ? 'color:var(--brown)' : ''}">${FP.inr(gap ? Sx.short : Sx.left)}</b><small>${gap ? 'A month, to fund every goal' : 'A month, after all goal SIPs'}</small></div></div>`;
     if (!L.length) return [FP.cp.page(c, 'route', title, lead, top + '<p class="note">Every goal is already covered by your investments. No new SIP is needed.</p>' + tail, 'stepup')];
-    rows.push({ h: 32, html: `<tr class="tot"><td colspan="4">Total a month</td><td class="n">${FP.inr(Sx.req)}</td><td class="n">${FP.inr(Sx.alloc)}</td><td class="n">${gap ? FP.inr(Sx.short) : '—'}</td></tr>` });
+    rows.push({ h: 38, html: `<tr class="tot"><td colspan="4">Total a month</td><td class="n">${FP.inr(Sx.req)}</td><td class="n">${FP.inr(Sx.alloc)}</td><td class="n">${gap ? FP.inr(Sx.short) : '—'}</td></tr>` });
     return FP.cp.tablePages(c, 'route', title, lead, top, 115,
       `<thead><tr><th>Goal</th><th>Due</th><th class="n">To build by due date</th><th>Invested in</th><th class="n">SIP needed</th><th class="n">SIP allocated</th><th class="n">Shortfall</th></tr></thead>`, rows,
       tail, 175 + (covered.length ? 45 : 0) + (Sx.nowGap.length ? 20 : 0), 'stepup');
@@ -4357,6 +4410,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 
