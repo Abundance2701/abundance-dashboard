@@ -1784,7 +1784,7 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
       ${t === 'emergency' ? '' : `<label>Repeats every year until<input id="gm_repeat" type="number" value="${dr.repeat ?? ''}" placeholder="One-time"></label>`}
       <label class="full">Comment<textarea id="gm_note" rows="2">${FP.esc(dr.note)}</textarea></label>
       <label class="chk full"><input type="checkbox" id="gm_include" ${dr.include ? 'checked' : ''}> Include in the plan</label>`;
-    $('#mbox').innerHTML = `<header><h2 id="mTitle">${isNew ? 'Add a goal' : dr.mode === 'ret' ? 'Retirement' : FP.esc(dr.name)}</h2><button class="x" id="gmX" aria-label="Close">✕</button></header>
+    $('#mbox').innerHTML = `<header>${dr.back ? `<button class="link" id="gmBack" style="margin-right:12px;font-size:13.5px;white-space:nowrap">← ${FP.esc(FP.gname(dr.back))}</button>` : ''}<h2 id="mTitle" style="flex:1">${isNew ? 'Add a goal' : dr.mode === 'ret' ? 'Retirement' : FP.esc(dr.mode === 'grad' ? FP.gname(dr.name) : dr.name)}</h2><button class="x" id="gmX" aria-label="Close">✕</button></header>
       <div class="mgrid"><div class="mform">${form}</div><div class="mprev" id="gmPrev"></div></div>
       <div class="mfoot"><span>${dr.mode === 'goal' ? '<button class="bt del" id="gmDel">Delete goal</button>' : ''}</span><span style="display:flex;gap:10px"><button class="bt" id="gmCancel">Cancel</button><button class="bt pri" id="gmSave">${isNew ? 'Add goal' : 'Save'}</button></span></div>`;
     $('#modal').hidden = false; renderPrev();
@@ -1798,7 +1798,9 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
     $('#mbox').querySelectorAll('[data-share]').forEach(x => { const f = () => { const v = x.value.trim(), k = x.dataset.share, me = x.dataset.who, o = x.closest('tr').querySelector(`[data-who="${me === 'a' ? 'b' : 'a'}"]`);
       if (v === '') { delete dr.share[k]; o.value = ''; } else { const p = Math.min(Math.max(+v || 0, 0), 100); dr.share[k] = me === 'a' ? p : 100 - p; o.value = 100 - p; }
       renderPrev(); }; x.oninput = f; x.onchange = f; });
-    $('#gmX').onclick = $('#gmCancel').onclick = FP.closeModal;
+    /* A graduation year opened from the combined Graduation goal goes back to it on Back, Cancel, ✕ or Save */
+    const back = dr.back, toBack = () => back ? FP.openGoal(back) : FP.closeModal();
+    $('#gmX').onclick = $('#gmCancel').onclick = toBack; $('#gmBack')?.addEventListener('click', () => FP.openGoal(back));
     $('#gmSave').onclick = save;
     $('#gmDel')?.addEventListener('click', e => { if (!sure) { sure = true; e.target.textContent = 'Click again to delete'; return; } FP.set(s => { ensure(s); s.ed.goals.splice(dr.idx, 1); }); FP.closeModal(); });
   };
@@ -1822,10 +1824,10 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
         s.goals[name] = { ...(s.goals[name] || {}), month: dr.month, infl: dr.infl, repeat: dr.repeat, by: dr.by || null, include: dr.include, ...(row.type === 'emergency' ? { efAuto: dr.efAuto !== false, efMonths: dr.efMonths ?? 6 } : {}) };
       }
     });
-    FP.closeModal();
+    const back = dr.back; FP.closeModal(); if (back) FP.openGoal(back);
   };
   document.addEventListener('click', e => {
-    const g = e.target.closest('[data-goal]'); if (g) { e.preventDefault(); FP.openGoal(g.dataset.goal); return; }
+    const g = e.target.closest('[data-goal]'); if (g) { e.preventDefault(); const back = g.closest('#mbox') && dr?.mode === 'grad' ? dr.name : null; FP.openGoal(g.dataset.goal); if (back && dr && dr.name !== back) { dr.back = back; show(); } return; }
     if (e.target.closest('[data-addgoal]')) { e.preventDefault(); FP.newGoal(); return; }
     if (e.target.id === 'modal') FP.closeModal();
   });
@@ -2861,22 +2863,33 @@ Move              = target − today; every change is shown (under ₹1,000 coun
 (() => {
   document.head.insertAdjacentHTML('beforeend', `<style>
 table.cr-on{table-layout:fixed}
+table.cr-on th,table.cr-on td{overflow:hidden;box-sizing:border-box}
+table.cr-on td .note,table.cr-on td small,table.cr-on td span{white-space:normal;max-width:100%}
+table.cr-on td input,table.cr-on td select,table.cr-on td button.dd{max-width:100%;min-width:0;box-sizing:border-box}
 th .crh{position:absolute;top:0;right:-4px;width:9px;height:100%;cursor:col-resize;z-index:2}
 th .crh:hover,th .crh.on{background:linear-gradient(90deg,transparent 3px,#005826 3px,#005826 5px,transparent 5px)}
 th.cr{position:relative}
 </style>`);
   const KEY = k => 'fp_cw_' + k, load = k => { try { return JSON.parse(localStorage.getItem(KEY(k)) || 'null'); } catch (e) { return null; } };
   const save = (k, w) => { try { w ? localStorage.setItem(KEY(k), JSON.stringify(w)) : localStorage.removeItem(KEY(k)); } catch (e) {} };
-  const apply = (t, w) => { const th = [...t.tHead.rows[0].cells]; if (!w || w.length !== th.length) { t.classList.remove('cr-on'); t.style.width = ''; th.forEach(c => c.style.width = ''); return; }
-    t.classList.add('cr-on'); th.forEach((c, i) => c.style.width = w[i] + 'px'); t.style.width = w.reduce((a, b) => a + b, 0) + 'px'; };
+  /* Narrowest each column can go without cutting its content: measured on a hidden copy of the table laid out as narrow as it allows */
+  const minW = t => { const c = t.cloneNode(true); c.classList.remove('cr-on'); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    c.style.cssText = 'table-layout:auto;width:1px;min-width:0;position:absolute;visibility:hidden;left:-9999px;top:0'; [...c.tHead.rows[0].cells].forEach(x => x.style.width = '');
+    (t.parentElement || document.body).appendChild(c); const m = [...c.tHead.rows[0].cells].map(x => Math.ceil(x.getBoundingClientRect().width)); c.remove(); return m; };
+  /* Column widths never go below their content; the table always fills its box */
+  const apply = (t, w) => { const th = [...t.tHead.rows[0].cells]; if (!w || w.length !== th.length) { t.classList.remove('cr-on'); t.style.width = t.style.minWidth = ''; th.forEach(c => c.style.width = c.style.minWidth = ''); return; }
+    const mn = t._mins || (t._mins = minW(t)); w = w.map((x, i) => Math.max(x, mn[i] || 0));
+    const last = th.length - 1; w[last] = Math.max(w[last] || 0, mn[last] || 0, 70);
+    t.classList.add('cr-on'); th.forEach((c, i) => c.style.width = w[i] + 'px');
+    t.style.width = w.reduce((a, b) => a + b, 0) + 'px'; t.style.minWidth = '100%'; };   /* if the box is wider, every column grows a little to fill it */
   FP.colResize = (t, key) => {
     if (!t?.tHead) return; const th = [...t.tHead.rows[0].cells]; apply(t, load(key));
     th.forEach((c, i) => { if (i === th.length - 1) return; c.classList.add('cr'); const h = document.createElement('span'); h.className = 'crh'; h.title = 'Drag to resize · double-click to reset'; c.appendChild(h);
       h.addEventListener('click', e => e.stopPropagation());
       h.addEventListener('dblclick', e => { e.stopPropagation(); save(key, null); apply(t, null); });
       h.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId); h.classList.add('on');
-        const w = th.map(x => x.getBoundingClientRect().width), x0 = e.clientX, w0 = w[i]; apply(t, w);
-        const mv = ev => { w[i] = Math.max(36, w0 + ev.clientX - x0); apply(t, w); };
+        t._mins = minW(t); const w = th.map(x => x.getBoundingClientRect().width), x0 = e.clientX, w0 = w[i]; apply(t, w);
+        const mv = ev => { w[i] = Math.max(t._mins[i] || 36, w0 + ev.clientX - x0); apply(t, w); };
         const up = () => { h.classList.remove('on'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); save(key, w.map(Math.round)); };
         h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); }); });
   };
@@ -4311,6 +4324,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 /* Fresh Plan / Annual Review start screen, and "Create Alerts in CRM" (annual reviews only).
    Annual Review = last year's plan file (.json) + this year's updated Excel. Last year's file is only read: its figures are kept
