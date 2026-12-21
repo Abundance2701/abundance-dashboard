@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-19T08:39:03Z",
+ "updated": "2026-12-21T09:43:41Z",
  "items": [
+  {
+   "src": "NSE",
+   "title": "Early Pay-in of Securities for Bosch Limited (BOSCHLTD)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78070.pdf",
+   "date": "2026-12-21",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "171<sup>st</sup> Special SLBC Meeting for the State of Rajasthan",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64225",
+   "date": "2026-12-19",
+   "important": false
+  },
   {
    "src": "SEBI",
    "title": "Common Advertisement Code for Specified SEBI Regulated Entities",
@@ -21,195 +35,6 @@
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64220",
    "date": "2026-12-18",
    "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "626<sup>th</sup> Meeting of Central Board of the Reserve Bank of India",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64217",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78079.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "SPLIT and BONUS: Adjustment of Futures and Options contracts in the security BOSCHLTD",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78078.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of units issued by Aditya Birla Sun Life AMC Limited [Aditya Birla Sun Life Fixed Maturity Plan - Series VE (90 Days)]",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78076.pdf",
-   "date": "2026-12-18",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of units issued by Mahindra Manulife Investment Management Private Limited (MSIF Hybrid Long-Short Fund)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78075.pdf",
-   "date": "2026-12-18",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78074.pdf",
-   "date": "2026-12-18",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "UCC details for Mobile Number Revocation List (MNRL) & Fraud Risk Indicator (FRI)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/ISC78073.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Introduction of Interoperability under Mechanism for acquisition of shares through Stock Exchange pursuant to Tender-Offers under Takeover, Buy Back and Delisting",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMTR78072.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Implementation of Section 51A of UAPA, 1967: Security Council ISIL (Da'esh) and Al-Qaida Sanctions Committee Amends Thirteen Entries on Its Sanctions List",
-   "url": "https://nsearchives.nseindia.com/content/circulars/ISC78071.zip",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure under IBC",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78069.zip",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78067.zip",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78066.zip",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of Trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78065.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Securities of compulsory delisted companies made available on Dissemination Board of NSE",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78064.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78063.zip",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Revised MWPL, Institutional and Non-Institutional Client Limits for CHOICEIN",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78062.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non -Convertible Debentures - Sammaan Capital Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78061.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78060.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Removal of Exclusively Listed Companies of De-Recognized/Non-operational/Exited Stock Exchanges placed on the Dissemination Board (DB)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78059.pdf",
-   "date": "2026-12-18",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Change in name of Auro Impex & Chemicals Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78058.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Adjustment of Futures and Options contracts in the security GAIL (INIDA) LIMITED (GAIL)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78057.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of MSIF Hybrid Long Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78056.pdf",
-   "date": "2026-12-18",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Mirae Asset Contra Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78055.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Face Value Split - Bosch Limited (BOSCHLTD)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78054.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Mock trading on Saturday, December 15, 2026 - No new version release",
-   "url": "https://nsearchives.nseindia.com/content/circulars/EGR78053.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Mock session on Saturday, December 19, 2026 - No new version release",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COM78052.pdf",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Mock trading on Saturday, December 19, 2026 - No new version release",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SLBS78051.pdf",
-   "date": "2026-12-18",
-   "important": false
   },
   {
    "src": "SEBI",
@@ -331,8 +156,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   30,
-   30
+   1,
+   1
   ]
  },
  "errors": []
