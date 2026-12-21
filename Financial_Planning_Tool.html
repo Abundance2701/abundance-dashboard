@@ -958,12 +958,12 @@ FP.boot = () => {
   };
   /* A goal's note under its name: one short line; click it to see the full note, click again to fold it */
   document.head.insertAdjacentHTML('beforeend', `<style>
-.gn{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);cursor:pointer;margin-top:2px;max-width:240px}
-.gn .f{display:none}.gn.open .s{display:none}.gn.open .f{display:inline}
-.gn::after{content:' ▸';color:#005826}.gn.open::after{content:' ▾'}.gn:hover .s,.gn:hover .f{color:var(--ink)}
+.gnt{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);cursor:pointer;margin-top:2px;max-width:240px}
+.gnt .f{display:none}.gnt.open .s{display:none}.gnt.open .f{display:inline}
+.gnt::after{content:' ▸';color:#005826}.gnt.open::after{content:' ▾'}.gnt:hover .s,.gnt:hover .f{color:var(--ink)}
 </style>`);
   const gnote = x => {
-    const g = (sh, full) => `<span class="gn noprint" role="button" tabindex="0" title="Click to see more"><span class="s">${sh}</span><span class="f">${full}</span></span>`;
+    const g = (sh, full) => `<span class="gnt noprint" role="button" tabindex="0" title="Click to see more"><span class="s">${sh}</span><span class="f">${full}</span></span>`;
     if (x.type === 'emergency' && x.efAuto) return g(`${x.efMonths} months of spending`, `${x.efMonths} months of spending (${FP.inr(FP.calc.cf(FP.d, FP.st).t.spend)} a month; savings left out)`);
     if (x.rep) return g(`Yearly till ${x.rep}`, `Yearly until ${x.rep}. The plan covers the next one; later years go into the yearly budget.`);
     if (x.type === 'retirement' && x.ret.contIncome) return g(`Less ${FP.short(x.ret.contIncome)}/mo income`, `${FP.inr(x.ret.today)}/month today less ${FP.inr(x.ret.contIncome)} income that continues`);
@@ -971,8 +971,8 @@ FP.boot = () => {
       `${M.map(m => `${FP.esc(m.name.split(' - ')[0])} ${m.year}: ${FP.short(m.fv)}`).join(' · ')}. Corpus needed when college starts = each year's fee brought back to then at the debt return (${FP.pct(FP.rate('rDebt'), 0)}), kept in a debt fund while fees are paid.`); }
     return '';
   };
-  document.addEventListener('click', e => { const n = e.target.closest('.gn'); if (n) { e.preventDefault(); e.stopPropagation(); n.classList.toggle('open'); } }, true);
-  document.addEventListener('keydown', e => { const n = e.target.closest?.('.gn'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); n.classList.toggle('open'); } });
+  document.addEventListener('click', e => { const n = e.target.closest('.gnt'); if (n) { e.preventDefault(); e.stopPropagation(); n.classList.toggle('open'); } }, true);
+  document.addEventListener('keydown', e => { const n = e.target.closest?.('.gnt'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); n.classList.toggle('open'); } });
 
   FP.sec.goals = {
     checks(d, st) {
@@ -2863,7 +2863,7 @@ Move              = target − today; every change is shown (under ₹1,000 coun
 (() => {
   document.head.insertAdjacentHTML('beforeend', `<style>
 table.cr-on{table-layout:fixed}
-table.cr-on th,table.cr-on td{overflow:hidden;box-sizing:border-box}
+table.cr-on th,table.cr-on td{overflow:hidden;box-sizing:border-box}table.cr-on th{overflow-wrap:anywhere}
 table.cr-on td .note,table.cr-on td small,table.cr-on td span{white-space:normal;max-width:100%}
 table.cr-on td input,table.cr-on td select,table.cr-on td button.dd{max-width:100%;min-width:0;box-sizing:border-box}
 th .crh{position:absolute;top:0;right:-4px;width:9px;height:100%;cursor:col-resize;z-index:2}
@@ -2874,22 +2874,24 @@ th.cr{position:relative}
   const save = (k, w) => { try { w ? localStorage.setItem(KEY(k), JSON.stringify(w)) : localStorage.removeItem(KEY(k)); } catch (e) {} };
   /* Narrowest each column can go without cutting its content: measured on a hidden copy of the table laid out as narrow as it allows */
   const minW = t => { const c = t.cloneNode(true); c.classList.remove('cr-on'); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
-    c.style.cssText = 'table-layout:auto;width:1px;min-width:0;position:absolute;visibility:hidden;left:-9999px;top:0'; [...c.tHead.rows[0].cells].forEach(x => x.style.width = '');
-    (t.parentElement || document.body).appendChild(c); const m = [...c.tHead.rows[0].cells].map(x => Math.ceil(x.getBoundingClientRect().width)); c.remove(); return m; };
+    c.style.cssText = 'table-layout:auto;width:1px;min-width:0;position:absolute;visibility:hidden;left:-9999px;top:0'; [...c.tHead.rows[0].cells].forEach(x => { x.style.width = ''; x.innerHTML = '&nbsp;'; });   /* headings may wrap, so only the cells' content sets the limit */
+    (t.parentElement || document.body).appendChild(c); const m = [...c.tHead.rows[0].cells].map(x => Math.ceil(x.getBoundingClientRect().width) + 4); c.remove(); return m; };
   /* Column widths never go below their content; the table always fills its box */
   const apply = (t, w) => { const th = [...t.tHead.rows[0].cells]; if (!w || w.length !== th.length) { t.classList.remove('cr-on'); t.style.width = t.style.minWidth = ''; th.forEach(c => c.style.width = c.style.minWidth = ''); return; }
     const mn = t._mins || (t._mins = minW(t)); w = w.map((x, i) => Math.max(x, mn[i] || 0));
     const last = th.length - 1; w[last] = Math.max(w[last] || 0, mn[last] || 0, 70);
+    /* room left in the box goes to the last column, so narrowing one column really narrows it (the others don't stretch to fill) */
+    const cw = (t.closest('.tbl') || t.parentElement)?.clientWidth || 0, sum = w.reduce((a, b) => a + b, 0); if (cw > sum) w[last] += cw - sum - 1;
     t.classList.add('cr-on'); th.forEach((c, i) => c.style.width = w[i] + 'px');
-    t.style.width = w.reduce((a, b) => a + b, 0) + 'px'; t.style.minWidth = '100%'; };   /* if the box is wider, every column grows a little to fill it */
+    t.style.width = w.reduce((a, b) => a + b, 0) + 'px'; t.style.minWidth = ''; };
   FP.colResize = (t, key) => {
     if (!t?.tHead) return; const th = [...t.tHead.rows[0].cells]; apply(t, load(key));
     th.forEach((c, i) => { if (i === th.length - 1) return; c.classList.add('cr'); const h = document.createElement('span'); h.className = 'crh'; h.title = 'Drag to resize · double-click to reset'; c.appendChild(h);
       h.addEventListener('click', e => e.stopPropagation());
       h.addEventListener('dblclick', e => { e.stopPropagation(); save(key, null); apply(t, null); });
       h.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId); h.classList.add('on');
-        t._mins = minW(t); const w = th.map(x => x.getBoundingClientRect().width), x0 = e.clientX, w0 = w[i]; apply(t, w);
-        const mv = ev => { w[i] = Math.max(t._mins[i] || 36, w0 + ev.clientX - x0); apply(t, w); };
+        t._mins = minW(t); const b0 = th.map(x => x.getBoundingClientRect().width), x0 = e.clientX; let w = b0.slice();
+        const mv = ev => { w = b0.slice(); w[i] = Math.max(t._mins[i] || 36, b0[i] + ev.clientX - x0); if (i < th.length - 1) w[th.length - 1] = Math.max((t._mins[th.length - 1] || 60), b0[th.length - 1] - (w[i] - b0[i])); apply(t, w); };
         const up = () => { h.classList.remove('on'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); save(key, w.map(Math.round)); };
         h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); }); });
   };
@@ -3561,7 +3563,7 @@ th.cr{position:relative}
 .ct td small{display:block;font-size:13.5px;color:#8b7f8e;line-height:1.3}.ct .gn{display:flex;align-items:center;gap:8px;white-space:nowrap}.ct td.dt{white-space:nowrap}
 .ct tr.grp td{background:#eaf3fa;font:700 11px var(--fh);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px}.ct tr.grp i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 .ct tr.tot td{background:#e4eef7;font:700 13px var(--fh);border-top:1.5px solid #cfdde9}.ct .ok{color:var(--green);font-weight:400}.ct .gap{color:var(--brown)}
-.ct.gt{table-layout:auto;font-size:13.5px}.ct td{white-space:normal}.ct .gn{white-space:nowrap}.ct .gn svg{flex:none}.ct.gt td{padding:5px 8px}.ct.gt .gn svg{width:22px;height:22px}.ct.gt td small{font-size:13.5px}.ct .gn+small{font-size:11.5px!important}
+.ct.gt{table-layout:auto;font-size:13.5px}.ct td{white-space:normal}.ct .gn{white-space:nowrap}.ct .gn svg{flex:none}.ct.gt td{padding:5px 6px}.ct.gt .gn svg{width:22px;height:22px}.ct.gt td small{font-size:13.5px}.ct .gn+small{font-size:11.5px!important}
 .ct tr.now td{background:#fbf1ec}.ct tr.nowh td{background:#f3e9e3;color:var(--brown)}
 .uh{font-size:13.5px}.uh .sep{color:#aebfcd;margin:0 6px}.uv>div{display:flex;align-items:baseline;font-size:13.5px;padding:1px 0}.uv .ld{flex:1;border-bottom:1.5px dotted #aebfcd;margin:0 6px;min-width:12px}
 </style>`);
@@ -3633,7 +3635,7 @@ th.cr{position:relative}
     const L = FP.cp.goalList(c).map(g => ({ g, a: by[g.name] })).filter(x => x.a), isNow = x => x.a.due && x.a.gap > 1, cols = 7;
     const row = ({ g, a }) => { const names = [...new Set(a.src.map(([l]) => src(l)))].concat(a.laterRaw > 1 ? ['money coming later'] : []).concat(a.cont > 1 ? ['monthly EPF'] : []), sh = a.gapFV;
       return `<tr><td><div class="gn">${il(FP.art.goalKey(g), 26, 0)}${FP.cp.goalName(g)}</div></td><td class="dt">${g.n <= 0 ? 'Now' : `${MON[g.mon - 1]} ${g.year}`}</td><td class="n">${S(a.needFV)}</td>
-        <td>${names.length ? `<small style="color:#4d4552">${E(names.join(', '))}</small>` : '<small>—</small>'}</td><td class="n">${a.gotRs > 1 ? S(a.gotRs) : '—'}${a.laterRaw > 1 ? `<small style="font-size:11px;color:#6d6470;white-space:nowrap">+ ${S(a.laterRaw)} later</small>` : ''}</td>
+        <td><div style="min-width:118px">${names.length ? `<span style="color:#4d4552">${E(names.join(', '))}</span>` : '—'}</div></td><td class="n">${a.gotRs > 1 ? S(a.gotRs) : '—'}${a.laterRaw > 1 ? `<small style="font-size:11px;color:#6d6470;white-space:nowrap">+ ${S(a.laterRaw)} later</small>` : ''}</td>
         <td class="n">${a.fvTot > 1 ? S(a.fvTot) : '—'}</td><td class="n">${sh > 1 ? `<b class="gap">${S(sh)}</b>` : '<span class="ok">100% funded</span>'}</td></tr>`; };
     const main = L.filter(x => !isNow(x)), now = L.filter(isNow);
     const rh = x => 30 + (x.a.src.length > 2 ? 16 : 0) + (x.a.laterRaw > 1 ? 15 : 0), rows = [];
@@ -4324,6 +4326,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 /* Fresh Plan / Annual Review start screen, and "Create Alerts in CRM" (annual reviews only).
