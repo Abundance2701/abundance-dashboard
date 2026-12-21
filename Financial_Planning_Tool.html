@@ -420,11 +420,14 @@ FP.parse = wb => {
   const pol = (rs, kind) => rs.filter(r => t(IN, 'C' + r)).map(r => ({ row: r, kind, company: t(IN, 'C' + r), type: t(IN, 'E' + r), prem: n(IN, 'L' + r) || n(IN, 'I' + r), cover: n(IN, 'N' + r), note: t(IN, 'K' + r) }));
   const loans = rows(10, 35).filter(r => n(LD, 'H' + r) || n(LD, 'I' + r)).map(r => { const rate = n(LD, 'J' + r); return { row: r, desc: t(LD, 'B' + r), inst: t(LD, 'C' + r), startYear: n(LD, 'F' + r) || null, initial: n(LD, 'G' + r), out: n(LD, 'H' + r), emi: n(LD, 'I' + r), rate: rate > 1 ? rate / 100 : rate, closeYear: n(LD, 'M' + r) || null }; });
   const self = person('C', 'C', 'D', 'E');
+  /* "Target Retirement Year" row: found by its label (self's year under the self column, spouse's under the spouse column); C39 as before if the label isn't found */
+  const retRow = (() => { const ws = sh(AY); for (let r = 1; r <= 150; r++) for (const c of 'ABCDEF') { const v = ws[c + r]?.v; if (typeof v === 'string' && /target\s*retire/i.test(v)) return r; } return null; })();
+  const yrIn = (r, cols) => { for (const c of cols) { const v = n(AY, c + r); if (v >= 1950 && v <= 2150) return v; } return null; };
   const yn = a => /^y/i.test(t(OD, a)) ? 'Yes' : /^n/i.test(t(OD, a)) ? 'No' : (t(OD, a) || '—');
   return {
     self, spouse: person('G', 'G', 'H', 'I'),
     salaryInc: (() => { const m = (t(CF, 'F9') + ' ' + t(CF, 'J9')).match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : null; })(),
-    city: t(AY, 'C25'), address: ['C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'].map(a => t(AY, a)).filter(Boolean).join(', '), retireYear: n(AY, 'C39') || null,
+    city: t(AY, 'C25'), address: ['C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'].map(a => t(AY, a)).filter(Boolean).join(', '), retireYear: (retRow && yrIn(retRow, 'CDEF')) || n(AY, 'C39') || null, spRetireYear: (retRow && yrIn(retRow, 'GHIJ')) || null, retRow: retRow || 39,
     children: fam([43, 46]), others: fam([49, 53]),
     goals,
     assets: items(NW, 9, 37, 'C', 'D', null, ['E', 'F']).filter(x => x.label !== 'Other' || x.m),
@@ -794,7 +797,7 @@ FP.boot = () => {
       return { ry, endYear, endAges, agesTxt, age: by ? ry - by : null, today: monthly, contIncome, contLabels: cs.map(x => x.label), need: Math.max(monthly - contIncome, 0), who, person: FP.pFirst(p) };
     };
     const sy = d.self?.dob?.getFullYear(), py = d.spouse?.dob?.getFullYear();
-    const a = one('Self', d.self, d.retireYear || (sy ? sy + 60 : null), S.selfM ?? hh), b = one('Spouse', d.spouse, S.spYear || (py ? py + 60 : null), S.spM ?? hh);
+    const a = one('Self', d.self, d.retireYear || (sy ? sy + 60 : null), S.selfM ?? hh), b = one('Spouse', d.spouse, S.spYear || d.spRetireYear || (py ? py + 60 : null), S.spM ?? hh);
     FP.glabel.Retirement = 'Retirement - ' + (FP.pFirst(d.self) || 'Self'); FP.glabel[FP.SPR] = 'Retirement - ' + (FP.pFirst(d.spouse) || 'Spouse');
     return [a && { ...a, gname: 'Retirement' }, b && { ...b, gname: FP.SPR }].filter(Boolean);
   };
@@ -869,6 +872,68 @@ FP.boot = () => {
   const dueTxt = x => x.type === 'emergency' ? 'Now' : x.due ? 'Due now' : `${MON[x.mon - 1]} ${x.year}`;
   const yrs = n => n <= 0 ? '—' : n < 12 ? n + ' mo' : (n / 12).toFixed(1) + ' yrs';
 
+  /* Bulk changes: tick goals in Section 3's table, then set them in or out of the plan, their priority, inflation or due month at once.
+     Same places as the goal pop-up saves to: priority in the goal's data row (retirement: st.goals), the rest in st.goals[name]. */
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.g3c{width:28px;text-align:center}.g3c input{width:16px;height:16px;accent-color:#005826;cursor:pointer}
+.g3bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#39293E;color:#fff;border-radius:10px;padding:8px 14px;margin:0 0 8px;font-size:13.5px}
+.g3bar b{font-family:var(--fh)}.g3bar .grp{display:flex;align-items:center;gap:5px}.g3bar .lb{color:#cbb8d0}
+.g3bar button{border:1px solid #6d5a73;background:#4a384f;color:#fff;border-radius:7px;padding:4px 10px;font-size:13px;cursor:pointer}.g3bar button:hover{background:#005826;border-color:#005826}
+.g3bar input,.g3bar select{height:28px;border-radius:6px;border:1px solid #6d5a73;padding:0 6px;font-size:13px;min-height:0}.g3bar input{width:64px}.g3bar select{width:86px}
+.g3bar .x{margin-left:auto;background:none;border:0;color:#cbb8d0;text-decoration:underline}
+</style>`);
+  FP._g3sel = FP._g3sel || new Set();
+  FP.g3bulk = (el, all) => {
+    const bar = el.querySelector('#g3bar'), boxes = [...el.querySelectorAll('.g3s')], allBox = el.querySelector('#g3all'), names = all.map(x => x.name);
+    [...FP._g3sel].forEach(n => { if (!names.includes(n)) FP._g3sel.delete(n); });
+    const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const draw = () => {
+      const n = FP._g3sel.size; allBox.checked = n && n === boxes.length; allBox.indeterminate = n > 0 && n < boxes.length; bar.hidden = !n; if (!n) return;
+      bar.innerHTML = `<b>${n} selected</b>
+        <span class="grp"><span class="lb">Plan:</span><button data-b="in">Include</button><button data-b="out">Leave out</button></span>
+        <span class="grp"><span class="lb">Priority:</span><button data-b="pri:High" title="High">H</button><button data-b="pri:Medium" title="Medium">M</button><button data-b="pri:Low" title="Low">L</button></span>
+        <span class="grp"><span class="lb">Inflation %:</span><input type="number" step="0.5" id="g3inf" placeholder="${+(FP.rate('infl') * 100).toFixed(1)}"><button data-b="infl">Set</button><button data-b="infl0" title="Back to the default for each goal">Default</button></span>
+        <span class="grp"><span class="lb">Due month:</span><select id="g3mon"><option value="">—</option>${MONS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('')}</select></span>
+        <button class="x" data-b="clear">Clear selection</button>`;
+      bar.querySelectorAll('[data-b]').forEach(b => b.onclick = () => act(b.dataset.b));
+      bar.querySelector('#g3mon').onchange = e => e.target.value && act('mon:' + e.target.value);
+    };
+    const act = k => {
+      if (k === 'clear') { FP._g3sel.clear(); boxes.forEach(b => b.checked = false); draw(); return; }
+      const sel = all.filter(x => FP._g3sel.has(x.name)), v = k.split(':')[1];
+      const inf = k === 'infl' ? +el.querySelector('#g3inf').value : null; if (k === 'infl' && !(el.querySelector('#g3inf').value !== '' && isFinite(inf))) return;
+      FP.set(s => {
+        s.ed = s.ed || {}; if (!s.ed.goals) s.ed.goals = FP.base.goals.map((r, i) => ({ ...JSON.parse(JSON.stringify(r)), _o: i })); s.goals = s.goals || {};
+        const G = (nm, o) => { s.goals[nm] = { ...(s.goals[nm] || {}), ...o }; };
+        sel.forEach(x => { const mem = x.members ? x.members.map(m => m.name) : [];
+          if (k === 'in' || k === 'out') G(x.name, { include: k === 'in' });
+          else if (k.startsWith('pri')) { if (x.type === 'retirement') G(x.name, { pri: v }); else (x.members ? x.members.map(m => m.idx) : [x.idx]).forEach(i => { if (i != null && s.ed.goals[i]) s.ed.goals[i].pri = v; }); }
+          else if (k === 'infl' || k === 'infl0') [x.name, ...mem].forEach(nm => G(nm, { infl: k === 'infl' ? inf : null }));
+          else if (k.startsWith('mon')) [x.name, ...mem].forEach(nm => G(nm, { month: +v })); });
+      });
+    };
+    boxes.forEach(b => b.onchange = () => { b.checked ? FP._g3sel.add(b.dataset.n) : FP._g3sel.delete(b.dataset.n); draw(); });
+    allBox.onchange = () => { boxes.forEach(b => { b.checked = allBox.checked; allBox.checked ? FP._g3sel.add(b.dataset.n) : FP._g3sel.delete(b.dataset.n); }); draw(); };
+    draw();
+  };
+  /* A goal's note under its name: one short line; click it to see the full note, click again to fold it */
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.gn{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);cursor:pointer;margin-top:2px;max-width:240px}
+.gn .f{display:none}.gn.open .s{display:none}.gn.open .f{display:inline}
+.gn::after{content:' ▸';color:#005826}.gn.open::after{content:' ▾'}.gn:hover .s,.gn:hover .f{color:var(--ink)}
+</style>`);
+  const gnote = x => {
+    const g = (sh, full) => `<span class="gn noprint" role="button" tabindex="0" title="Click to see more"><span class="s">${sh}</span><span class="f">${full}</span></span>`;
+    if (x.type === 'emergency' && x.efAuto) return g(`${x.efMonths} months of spending`, `${x.efMonths} months of spending (${FP.inr(FP.calc.cf(FP.d, FP.st).t.spend)} a month; savings left out)`);
+    if (x.rep) return g(`Yearly till ${x.rep}`, `Yearly until ${x.rep}. The plan covers the next one; later years go into the yearly budget.`);
+    if (x.type === 'retirement' && x.ret.contIncome) return g(`Less ${FP.short(x.ret.contIncome)}/mo income`, `${FP.inr(x.ret.today)}/month today less ${FP.inr(x.ret.contIncome)} income that continues`);
+    if (x.members) { const M = x.members; return g(`${M.length} yrs, ${M[0].year}–${String(M[M.length - 1].year).slice(-2)} · ${FP.short(M[0].fv)}–${FP.short(M[M.length - 1].fv)}`,
+      `${M.map(m => `${FP.esc(m.name.split(' - ')[0])} ${m.year}: ${FP.short(m.fv)}`).join(' · ')}. Corpus needed when college starts = each year's fee brought back to then at the debt return (${FP.pct(FP.rate('rDebt'), 0)}), kept in a debt fund while fees are paid.`); }
+    return '';
+  };
+  document.addEventListener('click', e => { const n = e.target.closest('.gn'); if (n) { e.preventDefault(); e.stopPropagation(); n.classList.toggle('open'); } }, true);
+  document.addEventListener('keydown', e => { const n = e.target.closest?.('.gn'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); n.classList.toggle('open'); } });
+
   FP.sec.goals = {
     checks(d, st) {
       const out = [];
@@ -907,11 +972,12 @@ FP.boot = () => {
         <p class="hint">Returns are assumed for illustration and are not guaranteed. Goals are due on the 1st of the month shown; SIPs start this month.</p></div>
       <div><div class="secbar"><h3>What each goal needs</h3><span class="noprint" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><label class="switch" for="combGrad"><input type="checkbox" id="combGrad" ${st.combineGrad !== false ? 'checked' : ''}> Graduation years as one goal</label><button class="addgoal" data-addgoal>+ Add goal</button></span></div>
         ${st.g3order ? '<p class="hint noprint"><button class="link" id="g3reset">Follow Section 4 order again</button></p>' : ''}
-        <div class="tbl"><table><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Goal</th><th>Priority</th><th>Due</th><th class="n" data-h="Today's cost (PV)">Cost today</th><th class="n">Inflation</th><th class="n" data-h="Future cost (FV)">Future cost</th><th>Invest in</th><th class="n" data-h="Value needed today" title="Amount to invest today to reach the future cost">Value needed today</th></tr></thead><tbody>
-        ${all.map(x => `<tr class="${x.on ? '' : 'off noprint'}" data-g="${FP.esc(x.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder">⠿</td><td>${FP.goalBtn(x, 1)}${x.on ? '' : '<span class="note">Not in the plan</span>'}${x.type === 'emergency' && x.efAuto ? `<span class="note">${x.efMonths} months of spending (${FP.inr(FP.calc.cf(d, st).t.spend)} a month; savings left out)</span>` : ''}${x.rep ? `<span class="note">Yearly until ${x.rep}. Plan covers the next one; later years go into the yearly budget.</span>` : ''}${x.type === 'retirement' && x.ret.contIncome ? `<span class="note">${FP.inr(x.ret.today)}/month today less ${FP.inr(x.ret.contIncome)} income that continues</span>` : ''}${x.members ? `<span class="note">${x.members.map(m => `${FP.esc(m.name.split(' - ')[0])} ${m.year}: ${FP.short(m.fv)}`).join(' · ')}. Corpus needed when college starts = each year's fee brought back to then at the debt return (${FP.pct(FP.rate('rDebt'), 0)}), kept in a debt fund while fees are paid.</span>` : ''}</td>
+        <div class="g3bar noprint" id="g3bar" hidden></div>
+        <div class="tbl"><table id="g3T"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th class="noprint g3c" data-nosort><input type="checkbox" id="g3all" aria-label="Select all goals" title="Select all"></th><th>Goal</th><th>Priority</th><th>Due</th><th class="n" data-h="Today's cost (PV)">Cost today</th><th class="n">Inflation</th><th class="n" data-h="Future cost (FV)">Future cost</th><th>Invest in</th><th class="n" data-h="Value needed today" title="Amount to invest today to reach the future cost">Value needed today</th></tr></thead><tbody>
+        ${all.map(x => `<tr class="${x.on ? '' : 'off noprint'}" data-g="${FP.esc(x.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder">⠿</td><td class="noprint g3c"><input type="checkbox" class="g3s" data-n="${FP.esc(x.name)}" ${FP._g3sel?.has(x.name) ? 'checked' : ''} aria-label="Select ${FP.esc(FP.gname(x.name))}"></td><td>${FP.goalBtn(x, 1)}${x.on ? '' : '<span class="note">Not in the plan</span>'}${gnote(x)}</td>
           <td data-sort="${PRI[x.pri]}"><span class="chip ${x.pri === 'High' ? '' : x.pri === 'Medium' ? 'warn' : 'muted'}">${x.pri}</span></td><td>${dueTxt(x)}${x.n > 0 ? `<span class="note">${yrs(x.n)}${x.k < x.n ? ` · after retirement: SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}</span>` : ''}</td><td class="n">${x.type === 'retirement' ? FP.inr(x.amt) + '/mo' : FP.inr(x.amt)}</td><td class="n">${FP.pct(x.infl, 1)}</td><td class="n"${FP.ex.fv(x)}>${FP.inr(x.fv)}</td>
           ${x.due ? `<td class="due">Needed now</td>` : `<td>${x.bk} · ${FP.pct(x.r, 0)}</td>`}<td class="n">${FP.inr(x.lump)}</td></tr>`).join('')}
-        <tr class="tot"><td class="noprint"></td><td colspan="5">Total (goals in the plan)</td><td class="n">${FP.inr(sum(G, 'fv'))}</td><td></td><td class="n">${FP.inr(pv)}</td></tr></tbody></table></div>
+        <tr class="tot"><td class="noprint"></td><td class="noprint"></td><td colspan="5">Total (goals in the plan)</td><td class="n">${FP.inr(sum(G, 'fv'))}</td><td></td><td class="n">${FP.inr(pv)}</td></tr></tbody></table></div>
         </div>
       ${RR.map(R => `<div><h3>${RR.length > 1 ? FP.esc(FP.gname(R.name)) : 'Retirement'} <button class="glink noprint" data-goal="${FP.esc(R.name)}" style="font-size:13px">Edit</button></h3><div class="kpis">${FP.kpi('Retire in', `${MON[R.mon - 1]} ${R.year}`, R.ret.age ? `Age ${R.ret.age} · in ${yrs(R.n)}` : `In ${yrs(R.n)}`)}
         ${FP.kpi('Monthly need at retirement', FP.inr(R.ret.mAt), R.ret.contIncome ? `${FP.inr(R.ret.today)} today, less ${FP.inr(R.ret.contIncome)} income · +${a('infl')} a yr` : `${FP.inr(R.ret.today)} today · +${a('infl')} a yr`)}
@@ -935,6 +1001,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       /* Drag ⠿ to reorder the list (Shift/Ctrl+click handles to move several). Display only; the funding order is set in Section 4 */
       const tb = el.querySelector('.tbl table'); FP.dragRows(tb, 'tr[data-g]', r => r.dataset.g, names => FP.set(s => s.g3order = names));
       el.querySelector('#g3reset')?.addEventListener('click', () => FP.set(s => { delete s.g3order; }));
+      FP.g3bulk(el, all);
     }
   };
 })();
@@ -1396,10 +1463,12 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     return `<h3>Client</h3><div class="tbl"><table class="ed pf"><thead><tr><th data-nosort>Field</th>${W.map(([, l]) => `<th data-nosort>${l}</th>`).join('')}</tr></thead><tbody>
       ${PF.map(([f, l, ro]) => `<tr><td style="padding:6px 10px">${l}</td>${W.map(([w]) => { const now = val(FP.d[w], f), was = val(FP.base[w], f), ch = !ro && String(now) !== String(was);
         return `<td class="${ch ? 'chg' : ''}">${ro ? `<span style="display:block;padding:6px 8px">${FP.esc(now) || '—'}</span>` : `<input type="text" id="pf_${w}_${f}" data-pf="${w}:${f}" value="${FP.esc(now)}">`}${ch ? `<span class="was">Excel: ${FP.esc(was || '(blank)')}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}
-      <tr><td style="padding:6px 10px">Age today</td>${W.map(([w]) => `<td style="padding:6px 8px">${FP.age(FP.d[w]?.dob) ?? '—'}</td>`).join('')}</tr></tbody></table></div>
+      <tr><td style="padding:6px 10px">Age today</td>${W.map(([w]) => `<td style="padding:6px 8px">${FP.age(FP.d[w]?.dob) ?? '—'}</td>`).join('')}</tr>
+      <tr><td style="padding:6px 10px">Target retirement year</td>${W.map(([w]) => { const k = w === 'self' ? 'retireYear' : 'spRetireYear', now = FP.d[k], was = FP.base[k], ch = String(now ?? '') !== String(was ?? ''), by = FP.d[w]?.dob?.getFullYear();
+        return `<td class="${ch ? 'chg' : ''}"><input type="number" data-ry="${k}" value="${now ?? ''}" placeholder="${by ? by + 60 + ' (age 60)' : 'e.g. 2040'}">${now && by ? `<span class="was" style="color:var(--muted)">Age ${now - by} then</span>` : ''}${ch ? `<span class="was">Excel: ${was ?? '(blank)'}</span>` : ''}</td>`; }).join('')}</tr></tbody></table></div>
       ${FP.base.address ? `<p style="margin:10px 0 0"><b>Address:</b> ${FP.esc(FP.base.address)}</p>` : ''}
       ${kid('children', 'Children')}${kid('others', 'Other family members')}
-      <p class="hint">Retirement year or age is in Other details. Changes here are saved for this client and go into the pre-filled Excel.</p>`;
+      <p class="hint">Changes here are saved for this client and go into the pre-filled Excel.</p>`;
   };
 
   FP.renderEditor = () => {
@@ -1455,6 +1524,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const k = b.dataset.add; edit(k, a => a.push(Object.fromEntries(LISTS[k].f.map(f => [f[0], f[2] === TXT ? (f[0] === 'note' ? '' : 'New item') : f[2] === YR ? null : f[2].startsWith('s:') ? f[2].slice(2).split('|')[0] : 0])))); });
     box.querySelectorAll('[data-o]').forEach(x => x.onchange = () => { const k = x.dataset.o, v = x.classList.contains('money') ? FP.num(x.value) : x.type === 'number' ? (x.value === '' ? null : +x.value) : x.value;
       FP.set(s => { s.ed = s.ed || {}; if (x.dataset.top) s.ed[k] = v; else s.ed.other = { ...FP.d.other, [k]: v }; }); });
+    box.querySelectorAll('[data-ry]').forEach(x => x.onchange = () => { const v = x.value === '' ? null : Math.round(+x.value); FP.set(s => { s.ed = s.ed || {}; s.ed[x.dataset.ry] = v; }); });
     box.querySelectorAll('[data-age]').forEach(x => x.onchange = () => { const a = FP.num(x.value); if (!sy || !a) return; FP.set(s => { s.ed = s.ed || {}; s.ed.retireYear = sy + Math.round(a); }); });
     box.querySelectorAll('[data-kf]').forEach(x => x.onchange = () => { const [k, i, f] = x.dataset.kf.split(':'), v = x.value.trim(); edit(k, a => { a[+i][f] = v; if (f === 'dobTxt') { const m = /^(\d{1,2})\D(\d{1,2})\D(\d{4})$/.exec(v); a[+i].dob = m ? new Date(+m[3], m[2] - 1, +m[1]).toISOString() : null; } }); });
     box.querySelectorAll('[data-kdel]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.kdel.split(':'); edit(k, a => a.splice(+i, 1)); });
@@ -1620,7 +1690,7 @@ Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${r
       ${h4(a)}<label>Retirement year<input id="gm_retireYear" type="number" value="${dr.retireYear ?? ''}" placeholder="${sy ? sy + 60 : 'e.g. 2040'}"></label>
       <label>Or retirement age<input id="gm_retAge" type="number" value="${dr.retireYear && sy ? dr.retireYear - sy : ''}" placeholder="${sy ? 'e.g. 60' : 'needs date of birth'}"></label>
       <label class="full">${a}'s monthly expense wanted, in today's ₹${money('gm_selfM', dr.selfM ?? half)}</label>
-      ${h4(b)}<label>Retirement year<input id="gm_spYear" type="number" value="${dr.spYear ?? ''}" placeholder="${py ? py + 60 : 'e.g. 2042'}"></label>
+      ${h4(b)}<label>Retirement year<input id="gm_spYear" type="number" value="${dr.spYear ?? ''}" placeholder="${FP.d.spRetireYear || (py ? py + 60 : 'e.g. 2042')}"></label>
       <label>Or retirement age<input id="gm_spAge" type="number" value="${dr.spYear && py ? dr.spYear - py : ''}" placeholder="${py ? 'e.g. 60' : 'needs date of birth'}"></label>
       <label class="full">${b}'s monthly expense wanted, in today's ₹${money('gm_spM', dr.spM ?? half)}</label>
       <p class="hint" style="margin:0;grid-column:1/-1">Household figure in the client data: ${FP.inr(FP.d.other.retireMonthly || 0)} a month (pre-filled as half each). Together now: <b id="gmRsTot"></b>.</p>
@@ -2231,7 +2301,7 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
     const loans = FP.calc.nw(d, st).liabs, kids = d.children.length;
     const earnedOf = w => d.inflows.filter(x => new RegExp(`\\(${w}\\)`, 'i').test(x.label) && /salary|business|professional|other income/i.test(x.label)).reduce((s, x) => s + pm(x), 0) * 12;
     const totalEarned = earnedOf('Self') + earnedOf('Spouse');
-    const people = [['Self', d.self, R?.ry], ['Spouse', d.spouse, o.spRetire || R?.split?.find(r => r.who === 'Spouse')?.ry || (d.spouse?.dob ? d.spouse.dob.getFullYear() + 60 : R?.ry)]].filter(p => p[1]).map(([w, p, ry]) => {
+    const people = [['Self', d.self, R?.ry], ['Spouse', d.spouse, o.spRetire || R?.split?.find(r => r.who === 'Spouse')?.ry || d.spRetireYear || (d.spouse?.dob ? d.spouse.dob.getFullYear() + 60 : R?.ry)]].filter(p => p[1]).map(([w, p, ry]) => {
       const E = earnedOf(w), N = Math.max((o['ry' + w] || ry || y0) - y0, 0), share = totalEarned ? E / totalEarned : 0;
       const live = x => !x.maturity || x.maturity >= y0, paid = x => /stop/i.test(x.mode);   /* premiums stopped = paid-up: reduced cover, not counted unless ticked */
       const pols = d.life.filter(x => new RegExp(w, 'i').test(x.insured) && live(x) && (o.paidUp || !paid(x))), paidUp = d.life.filter(x => new RegExp(w, 'i').test(x.insured) && live(x) && paid(x) && !o.paidUp);
@@ -3850,7 +3920,8 @@ th.cr{position:relative}
     Object.entries(ed.profile || {}).forEach(([w, o]) => { const c = w === 'self' ? 'C' : 'G', b = FP.base[w] || {};
       Object.entries(o).forEach(([f, v]) => { if (f === 'dobTxt') { const m = /^(\d{1,2})\D(\d{1,2})\D(\d{4})$/.exec(String(v).trim()); if (!m || (b.dob && FP.dmy(b.dob) === FP.dmy(new Date(+m[3], m[2] - 1, +m[1])))) return; const cs = w === 'self' ? ['C', 'D', 'E'] : ['G', 'H', 'I']; [+m[1], +m[2], +m[3]].forEach((x, i) => w2('About You', cs[i] + 19, x, `Profile: ${w} date of birth`)); return; }
         if (PROW[f] && !same(v, b[f])) w2('About You', c + PROW[f], /^\d{10}$/.test(v) && f === 'mobile' ? +v : v, `Profile: ${w} ${f}`); }); });
-    if (ed.retireYear !== undefined && !same(ed.retireYear, FP.base.retireYear)) w('About You', 'C39', ed.retireYear, 'Retirement year');
+    if (ed.retireYear !== undefined && !same(ed.retireYear, FP.base.retireYear)) w('About You', 'C' + (FP.base.retRow || 39), ed.retireYear, 'Retirement year');
+    if (ed.spRetireYear !== undefined && !same(ed.spRetireYear, FP.base.spRetireYear)) w('About You', 'G' + (FP.base.retRow || 39), ed.spRetireYear, 'Spouse retirement year');
     /* Net Worth totals keep their SUM formulas; refresh the saved values so the file reads right even before Excel recalculates */
     [['D38', 9, 37], ['D62', 40, 61]].forEach(([t, a, b]) => { if (!cell(NW, t)?.f || !out.some(c => c.sh === NW && /^D\d+$/.test(c.ref) && +c.ref.slice(1) >= a && +c.ref.slice(1) <= b)) return;
       let sum = 0; for (let r = a; r <= b; r++) { const c = [...out].reverse().find(x => x.sh === NW && x.ref === 'D' + r); sum += c ? (+c.v || 0) : (+cell(NW, 'D' + r)?.v || 0); } w(NW, t, sum, null, 1); });
