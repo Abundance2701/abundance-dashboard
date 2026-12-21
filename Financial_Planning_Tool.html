@@ -3521,8 +3521,8 @@ th.cr{position:relative}
     const pages = [[]]; let room = 640;
     rows.forEach(r => { if (rowH(r) > room && pages[pages.length - 1].length) { pages.push([]); room = 800; } pages[pages.length - 1].push(r); room -= rowH(r); });
     const item = (x, small) => `<div style="display:flex;align-items:center;gap:12px;min-width:0">${il(x.key || FP.art.goalKey(x.g), small ? 36 : 46, 0)}
-      <div style="line-height:1.15;min-width:0"><div style="font:700 ${small ? 15 : 19}px var(--fh);color:#005826">${S(x.c)}</div>
-      <div style="display:flex;gap:6px;align-items:center;margin:3px 0 1px;flex-wrap:wrap"><span style="padding:2px 9px;border-radius:7px;background:rgba(0,88,38,.075);color:#2f5e40;font-size:${small ? 11.5 : 12.5}px;font-weight:600;white-space:nowrap">${E(x.t)}</span><span style="font:700 8.5px var(--fh);letter-spacing:.07em;text-transform:uppercase;color:${PRI[x.g.pri] || PRI.Medium}">${E(x.g.pri || '')}</span></div>
+      <div style="line-height:1.15;min-width:0"><div style="font:700 ${small ? 14 : 16.5}px/1.2 var(--fh);color:#39293E">${E(x.t)}</div>
+      <div style="display:flex;gap:7px;align-items:center;margin:3px 0 1px;flex-wrap:wrap"><span style="padding:1px 8px;border-radius:7px;background:rgba(0,88,38,.075);color:#005826;font:700 ${small ? 11.5 : 12.5}px var(--fh);white-space:nowrap">${S(x.c)}</span><span style="font:700 8.5px var(--fh);letter-spacing:.07em;text-transform:uppercase;color:${PRI[x.g.pri] || PRI.Medium}">${E(x.g.pri || '')}</span></div>
       ${x.note ? `<div style="font-size:11px;color:#8A8F98">${E(x.note)}</div>` : ''}</div></div>`;
     const LX = 108;   /* centre of the line */
     const draw = (P, first, last) => { const R = P.slice().reverse(), z = R.length - 1;
@@ -4357,6 +4357,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 
