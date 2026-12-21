@@ -875,7 +875,7 @@ FP.boot = () => {
   /* Bulk changes: tick goals in Section 3's table, then set them in or out of the plan, their priority, inflation or due month at once.
      Same places as the goal pop-up saves to: priority in the goal's data row (retirement: st.goals), the rest in st.goals[name]. */
   document.head.insertAdjacentHTML('beforeend', `<style>
-.g3c{width:28px;text-align:center}.g3c input{width:16px;height:16px;accent-color:#005826;cursor:pointer}
+#g3T th.g3c,#g3T td.g3c{width:24px;padding:6px 2px!important;text-align:center}.g3c input{width:15px;height:15px;margin:0;accent-color:#005826;cursor:pointer}#g3T td.drag,#g3T thead th:first-child{width:18px;padding:6px 2px!important}
 .g3bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#39293E;color:#fff;border-radius:10px;padding:8px 14px;margin:0 0 8px;font-size:13.5px}
 .g3bar b{font-family:var(--fh)}.g3bar .grp{display:flex;align-items:center;gap:5px}.g3bar .lb{color:#cbb8d0}
 .g3bar button{border:1px solid #6d5a73;background:#4a384f;color:#fff;border-radius:7px;padding:4px 10px;font-size:13px;cursor:pointer}.g3bar button:hover{background:#005826;border-color:#005826}
@@ -973,9 +973,9 @@ FP.boot = () => {
       <div><div class="secbar"><h3>What each goal needs</h3><span class="noprint" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><label class="switch" for="combGrad"><input type="checkbox" id="combGrad" ${st.combineGrad !== false ? 'checked' : ''}> Graduation years as one goal</label><button class="addgoal" data-addgoal>+ Add goal</button></span></div>
         ${st.g3order ? '<p class="hint noprint"><button class="link" id="g3reset">Follow Section 4 order again</button></p>' : ''}
         <div class="g3bar noprint" id="g3bar" hidden></div>
-        <div class="tbl"><table id="g3T"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th class="noprint g3c" data-nosort><input type="checkbox" id="g3all" aria-label="Select all goals" title="Select all"></th><th>Goal</th><th>Priority</th><th>Due</th><th class="n" data-h="Today's cost (PV)">Cost today</th><th class="n">Inflation</th><th class="n" data-h="Future cost (FV)">Future cost</th><th>Invest in</th><th class="n" data-h="Value needed today" title="Amount to invest today to reach the future cost">Value needed today</th></tr></thead><tbody>
+        <div class="tbl"><table id="g3T"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th class="noprint g3c" data-nosort><input type="checkbox" id="g3all" aria-label="Select all goals" title="Select all"></th><th>Goal</th><th title="Priority: High, Medium, Low">Pri.</th><th>Due</th><th class="n" data-h="Today's cost (PV)">Cost today</th><th class="n">Inflation</th><th class="n" data-h="Future cost (FV)">Future cost</th><th>Invest in</th><th class="n" data-h="Value needed today" title="Amount to invest today to reach the future cost">Value needed today</th></tr></thead><tbody>
         ${all.map(x => `<tr class="${x.on ? '' : 'off noprint'}" data-g="${FP.esc(x.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder">⠿</td><td class="noprint g3c"><input type="checkbox" class="g3s" data-n="${FP.esc(x.name)}" ${FP._g3sel?.has(x.name) ? 'checked' : ''} aria-label="Select ${FP.esc(FP.gname(x.name))}"></td><td>${FP.goalBtn(x, 1)}${x.on ? '' : '<span class="note">Not in the plan</span>'}${gnote(x)}</td>
-          <td data-sort="${PRI[x.pri]}"><span class="chip ${x.pri === 'High' ? '' : x.pri === 'Medium' ? 'warn' : 'muted'}">${x.pri}</span></td><td>${dueTxt(x)}${x.n > 0 ? `<span class="note">${yrs(x.n)}${x.k < x.n ? ` · after retirement: SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}</span>` : ''}</td><td class="n">${x.type === 'retirement' ? FP.inr(x.amt) + '/mo' : FP.inr(x.amt)}</td><td class="n">${FP.pct(x.infl, 1)}</td><td class="n"${FP.ex.fv(x)}>${FP.inr(x.fv)}</td>
+          <td data-sort="${PRI[x.pri]}"><span class="chip ${x.pri === 'High' ? '' : x.pri === 'Medium' ? 'warn' : 'muted'}" title="${x.pri} priority">${x.pri[0]}</span></td><td>${dueTxt(x)}${x.n > 0 ? `<span class="note">${yrs(x.n)}${x.k < x.n ? ` · after retirement: SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}</span>` : ''}</td><td class="n">${x.type === 'retirement' ? FP.inr(x.amt) + '/mo' : FP.inr(x.amt)}</td><td class="n">${FP.pct(x.infl, 1)}</td><td class="n"${FP.ex.fv(x)}>${FP.inr(x.fv)}</td>
           ${x.due ? `<td class="due">Needed now</td>` : `<td>${x.bk} · ${FP.pct(x.r, 0)}</td>`}<td class="n">${FP.inr(x.lump)}</td></tr>`).join('')}
         <tr class="tot"><td class="noprint"></td><td class="noprint"></td><td colspan="5">Total (goals in the plan)</td><td class="n">${FP.inr(sum(G, 'fv'))}</td><td></td><td class="n">${FP.inr(pv)}</td></tr></tbody></table></div>
         </div>
@@ -1380,8 +1380,8 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       ${S.nowGap.length ? `<div class="callout"><b>${FP.short(S.nowShort)} is needed now and isn't covered by existing investments.</b> A SIP can't build this in time; use the bonus or surplus, or move the goal:<ul style="margin:6px 0 0;padding-left:18px">${S.nowGap.map(g => `<li>${FP.esc(g.name)}: ${FP.short(g.gap)}</li>`).join('')}</ul></div>` : ''}
       
       <div><div class="secbar"><h3>How your monthly investment is shared <span class="chip${S.step ? '' : ' muted'}">${S.step ? `Step-up SIP @ ${sp} p.a.` : 'Flat SIP'}</span></h3><button class="addgoal noprint" data-addgoal>+ Add goal</button></div>
-      <div class="tbl"><table id="sipTbl"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Goal</th><th>Priority</th><th>Due</th><th class="n" data-h="Still to build by due date" title="Part Section 4 could not cover, grown to the due date">Yet to build by due date</th><th>Invest in</th><th class="n" data-h="SIP needed">${S.step ? 'Step-up SIP needed' : 'SIP needed'}</th><th class="n" data-h="SIP allocated">SIP allocated</th><th class="n">Shortfall</th><th class="n">On track</th></tr></thead><tbody>
-        ${F.map(g => `<tr data-g="${FP.esc(g.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder. Shift+click to pick several.">⠿</td><td>${FP.goalBtn(g)}</td><td data-sort="${PR[g.pri]}"><span class="chip ${g.pri === 'High' ? '' : g.pri === 'Medium' ? 'warn' : 'muted'}">${g.pri}</span></td><td>${MON[g.mon - 1]} ${g.year}<span class="note">${g.n} months${g.k < g.n ? `; SIP for the first ${g.k} (till retirement), then it grows untouched` : ''}</span></td>
+      <div class="tbl"><table id="sipTbl"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Goal</th><th title="Priority: High, Medium, Low">Pri.</th><th>Due</th><th class="n" data-h="Still to build by due date" title="Part Section 4 could not cover, grown to the due date">Yet to build by due date</th><th>Invest in</th><th class="n" data-h="SIP needed">${S.step ? 'Step-up SIP needed' : 'SIP needed'}</th><th class="n" data-h="SIP allocated">SIP allocated</th><th class="n">Shortfall</th><th class="n">On track</th></tr></thead><tbody>
+        ${F.map(g => `<tr data-g="${FP.esc(g.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder. Shift+click to pick several.">⠿</td><td>${FP.goalBtn(g)}</td><td data-sort="${PR[g.pri]}"><span class="chip ${g.pri === 'High' ? '' : g.pri === 'Medium' ? 'warn' : 'muted'}" title="${g.pri} priority">${g.pri[0]}</span></td><td>${MON[g.mon - 1]} ${g.year}<span class="note">${g.n} months${g.k < g.n ? `; SIP for the first ${g.k} (till retirement), then it grows untouched` : ''}</span></td>
           <td class="n"${FP.ex.gap(g)}>${FP.inr(g.gapFV)}</td><td>${g.bk}${g.bk === 'Retirement mix' ? '' : ' MFs'} · ${FP.pct(g.r, 0)}</td><td class="n"${FP.ex.sip(g, S)}>${FP.inr(g.req)}</td><td class="n"${FP.ex.alloc(g, S)}><b>${FP.inr(g.alloc)}</b></td>
           <td class="n" style="${g.short > 1 ? 'color:var(--brown);font-weight:700' : ''}">${g.short > 1 ? FP.inr(g.short) : '—'}</td><td class="n">${FP.pct(g.ach, 0)}</td></tr>`).join('') || '<tr><td colspan="10">Every future goal is already covered by existing investments.</td></tr>'}
         ${FP.calc.goals(d, st).filter(g => !g.on && !g.due).map(g => `<tr class="off noprint"><td class="noprint"></td><td>${FP.goalBtn(g)}<span class="note">Not in the plan. Click the name to include it.</span></td><td>${g.pri}</td><td>${MON[g.mon - 1]} ${g.year}</td><td colspan="6" class="hint">Left out of the plan: no SIP</td></tr>`).join('')}
@@ -2728,10 +2728,26 @@ Move              = target − today; every change is shown (under ₹1,000 coun
     }
     body._sorting = true;
     blocks.forEach(b => { if (b.head) body.appendChild(b.head); b.rows.forEach(r => body.appendChild(r)); }); tail.forEach(r => body.appendChild(r));
+    offGroup(tb);
     if (s && tb._onSort) { const rows = [...body.rows]; setTimeout(() => tb._onSort(rows), 0); }   /* a table whose order means something (Section 5) keeps the sorted order */
     [...(tb.tHead?.rows[0]?.cells || [])].forEach((th, i) => { const on = s && s.c === i; if (on) th.setAttribute('aria-sort', s.d > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); const si = th.querySelector('.si'); if (si) si.textContent = on ? (s.d > 0 ? '▲' : '▼') : '⇅'; });
   };
 
+  /* Goals not in the plan (rows marked .off) always sit below the ones in the plan, whatever the sort, behind a row that folds them away.
+     Folded or open is one choice for all tables, remembered in this browser (folded by default). */
+  let offHide = true; try { offHide = localStorage.getItem('fp:offHide') !== '0'; } catch (e) { }
+  const offLabel = (tb, n) => `${offHide ? '▸ Show' : '▾ Hide'} ${n} goal${n > 1 ? 's' : ''} not in the plan`;
+  const offGroup = tb => {
+    const body = tb.tBodies[0]; if (!body) return; body.querySelector(':scope > tr.offtog')?.remove();
+    const off = [...body.rows].filter(r => r.classList.contains('off')); if (!off.length) { tb.classList.remove('offhid'); return; }
+    const tail = [...body.rows].filter(r => r.classList.contains('tot')), cols = [...(tb.tHead?.rows[0]?.cells || [])].reduce((a, c) => a + (c.colSpan || 1), 0) || 1;
+    const tg = document.createElement('tr'); tg.className = 'offtog noprint'; tg.innerHTML = `<td colspan="${cols}"><button type="button" class="link">${offLabel(tb, off.length)}</button></td>`;
+    body._sorting = true; body.appendChild(tg); off.forEach(r => body.appendChild(r)); tail.forEach(r => body.appendChild(r));
+    tb.classList.toggle('offhid', offHide);
+    tg.querySelector('button').onclick = () => { offHide = !offHide; try { localStorage.setItem('fp:offHide', offHide ? '1' : '0'); } catch (e) { }
+      document.querySelectorAll('tr.offtog').forEach(t => { const T = t.closest('table'), n = T.tBodies[0].querySelectorAll(':scope > tr.off').length; T.classList.toggle('offhid', offHide); t.querySelector('button').textContent = offLabel(T, n); }); };
+  };
+  document.head.insertAdjacentHTML('beforeend', '<style>table.offhid tr.off{display:none}tr.offtog td{padding:7px 12px!important;background:#f6f8fa;font-size:13px}tr.offtog button{font-size:13px}table:not(.cr-on) th[title^="Priority"]{width:58px}</style>');
   /* Forget a table's column sort (used when its rows are reordered by dragging) */
   FP.clearSort = tb => { if (!tb) return; const k = tb._key || keyOf(tb); if (mem[k]) { delete mem[k]; keep(); } };
   FP.enhance = (root = document) => {
@@ -2746,7 +2762,8 @@ Move              = target − today; every change is shown (under ₹1,000 coun
         th.onclick = e => { if (!e.target.closest('input,select,button')) go(); };
         th.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
       });
-      if (mem[tb._key]) apply(tb);
+      if (mem[tb._key]) apply(tb); else offGroup(tb);
+      if ((tb.tHead?.rows[0]?.cells.length || 0) >= 5 && !tb.querySelector('.crh')) FP.colResize?.(tb, tb._key);
     });
     FP.markRefs?.(root);
     /* Number boxes accept Excel-style sums: type 2027+5 or =45000*12 and the result is entered */
