@@ -3494,38 +3494,56 @@ th.cr{position:relative}
   const pri = p => { const [t, b] = PC[p] || PC.Medium; return `<span class="pri" style="color:${t};background:${b}">${E(p)}</span>`; };
   const note = (g, c) => g.members ? `${g.members.length} years of fees: ${g.members.map(m => m.year).join(', ')}` : g.type === 'retirement' ? `Money to last till ${g.ret.endYear}` : g.type === 'emergency' ? `${g.efMonths || 6} months of household spending` : g.rep ? `Every year till ${g.rep}` : '';
 
-  /* Page 1: when each goal falls due. Up to 6 dates sit on one line (boxes alternate above and below);
-     more dates wrap onto further lines, and lines that don't fit move to a continued page. A date with many goals gets tighter rows. */
+  /* Page 1: when each goal falls due, read from the bottom (today) up a line to the last goal. Goals look like the Money Tree's:
+     icon, cost when due, name in a soft pill, priority. Yearly school fees in a row become one entry; goals in the same year share a row.
+     Rows that don't fit move to a continued page (which carries on upwards). */
+  const tlName = (g, c, G) => { const s = String(FP.gname(g.name)), m = s.match(/^retirement\s*[:\-]\s*(.+)$/i);
+    if (g.type === 'retirement') { const fn = p => p?.first || String(p?.name || '').split(' ')[0], who = g.ret?.who ? (g.ret.who === 'Spouse' ? fn(c.d.spouse) : fn(c.d.self)) || g.ret.who : (G.some(x => x !== g && (x.type === 'retirement' || /^retirement\s*[:\-]/i.test(x.name))) ? fn(c.d.self) : ''); return who ? `${who} retires` : 'Retirement'; }
+    if (m) return `${m[1].trim()} retires`;
+    return s.replace(/post\s*-?\s*graduation/i, 'Post Graduation').replace(/\s*\bY1-Y\d+\b/i, ''); };
+  const PRI = { High: '#005826', Medium: '#9a6a00', Low: '#7d8b96' };
   const glance = c => {
-    const G = goals(c), y0 = FP.planDate().getFullYear(), yr = g => g.n <= 0 ? y0 : g.year;
-    const groups = []; G.slice().sort((a, b) => a.n - b.n).forEach(g => { const y = yr(g), k = g.n <= 0 ? 'now' : y; let x = groups.find(z => z.k === k); if (!x) groups.push(x = { k, y, label: g.n <= 0 ? 'Now' : String(y), g: [] }); x.g.push(g); });
-    const y1 = Math.max(y0 + 1, ...groups.map(x => x.y)), W = 682, BW = 164, PER = 6;
-    const nL = Math.max(1, Math.ceil(groups.length / PER)), per = Math.ceil(groups.length / nL);   /* balanced lines, e.g. 8 dates → 4 + 4 */
-    const lines = []; for (let i = 0; i < groups.length; i += per) lines.push(groups.slice(i, i + per));
-    const rh = x => x.g.length > 6 ? 24 : 30, ic = x => x.g.length > 6 ? 20 : 26;
-    const strip = (L, more) => {
-      const pos = i => L.length < 2 ? W / 2 : BW / 2 + i * (W - BW) / (L.length - 1);   /* evenly spaced: order matters, not distance */
-      const bh = x => 40 + x.g.length * rh(x), upH = Math.max(0, ...L.filter((x, i) => i % 2 === 0).map(bh)), dnH = Math.max(0, ...L.filter((x, i) => i % 2).map(bh)), A = upH + 26, H = A + 26 + dnH;   /* only as tall as its boxes */
-      const tl = L.map((x, i) => { const up = i % 2 === 0, cx = pos(i), left = Math.min(Math.max(cx - BW / 2, 0), W - BW);
-        return `<div class="st2" style="left:${cx}px;top:${up ? A - 22 : A + 4}px;height:22px"></div><div class="tk" style="left:${cx}px;top:${A - 8}px"></div>
-          <div class="bx" style="left:${left}px;${up ? `bottom:${H - A + 22}px` : `top:${A + 26}px`}"><h4>${x.label}</h4>${x.g.map((g, j) => `<div class="g"${rh(x) < 30 ? ' style="padding:0;font-size:12px"' : ''}>${il(FP.art.goalKey(g), ic(x), j)}<span>${nm(g)}</span></div>`).join('')}</div>`; }).join('');
-      return { H, html: `<div class="tline" style="height:${H}px"><div class="ax" style="top:${A}px${more ? ';right:-8px' : ''}"></div>${more ? `<div class="more" style="top:${A - 7}px">▶</div>` : ''}${tl}</div>` };
-    };
-    const S2 = lines.map((L, i) => strip(L, i < lines.length - 1)), GAP = 22;
-    /* fit lines onto pages: about 680px of room on the first page, 850px on a continued one */
-    const pages = [[]]; let room = 680;
-    S2.forEach(x => { const need = x.H + (pages[pages.length - 1].length ? GAP : 0); if (need > room && pages[pages.length - 1].length) { pages.push([]); room = 850; } pages[pages.length - 1].push(x); room -= x.H + GAP; });
+    const G = goals(c), y0 = FP.planDate().getFullYear(), now = G.filter(g => g.n <= 0), fut = G.filter(g => g.n > 0).sort((a, b) => a.n - b.n);
+    const isYr = g => /\bstd\b|\bpu\b|\bkg\b/i.test(g.name), who = g => (String(g.name).split(' - ')[1] || '').trim();
+    const rows = [];
+    if (now.length) rows.push({ y: 'Now', sub: 'Already due', n: -1, items: now.map(g => ({ g, t: tlName(g, c, G), c: g.fv })) });
+    /* one row per child's run of yearly school fees */
+    const runs = {}; fut.filter(isYr).forEach(g => (runs[who(g)] = runs[who(g)] || []).push(g));
+    const merged = new Set(); Object.entries(runs).forEach(([p, L]) => { if (L.length < 3) return; L.forEach(g => merged.add(g)); const a = L[0], b = L[L.length - 1], st = x => String(x.name).split(' - ')[0].replace(/\/.*/, '').trim();
+      const top = ['High', 'Medium', 'Low'].find(q => L.some(g => g.pri === q)) || 'Medium';
+      rows.push({ y: `${a.year}–${String(b.year).slice(2)}`, sub: `every ${MON[a.mon - 1]}`, n: a.n, items: [{ g: { ...b, pri: top }, key: 'study', t: `${p ? p + "'s s" : 'S'}chool fees, ${st(a)} to ${st(b)}`, c: L.reduce((s, g) => s + g.fv, 0), note: `${L.length} years · about ${S(a.fv)} a year, rising to ${S(b.fv)}` }] }); });
+    fut.filter(g => !merged.has(g)).forEach(g => { const it = { g, t: tlName(g, c, G), c: g.fv, note: g.members ? `${g.members.length} years of fees` : g.type === 'retirement' && g.ret?.endYear ? `Money to last till ${g.ret.endYear}` : '' };
+      if (g.members) { const ys = g.members.map(m => m.year); return rows.push({ y: `${ys[0]}–${String(ys[ys.length - 1]).slice(2)}`, sub: away(g.n), n: g.n, items: [it] }); }
+      const same = rows.find(r => r.y === String(g.year)); if (same) same.items.push(it); else rows.push({ y: String(g.year), sub: away(g.n), n: g.n, items: [it] }); });
+    rows.sort((a, b) => a.n - b.n);
+    const rowH = r => r.items.length > 1 ? 16 + Math.ceil(r.items.length / 2) * 56 : 72;
+    /* fill pages from today upwards */
+    const pages = [[]]; let room = 640;
+    rows.forEach(r => { if (rowH(r) > room && pages[pages.length - 1].length) { pages.push([]); room = 800; } pages[pages.length - 1].push(r); room -= rowH(r); });
+    const item = (x, small) => `<div style="display:flex;align-items:center;gap:12px;min-width:0">${il(x.key || FP.art.goalKey(x.g), small ? 36 : 46, 0)}
+      <div style="line-height:1.15;min-width:0"><div style="font:700 ${small ? 15 : 19}px var(--fh);color:#005826">${S(x.c)}</div>
+      <div style="display:flex;gap:6px;align-items:center;margin:3px 0 1px;flex-wrap:wrap"><span style="padding:2px 9px;border-radius:7px;background:rgba(0,88,38,.075);color:#2f5e40;font-size:${small ? 11.5 : 12.5}px;font-weight:600;white-space:nowrap">${E(x.t)}</span><span style="font:700 8.5px var(--fh);letter-spacing:.07em;text-transform:uppercase;color:${PRI[x.g.pri] || PRI.Medium}">${E(x.g.pri || '')}</span></div>
+      ${x.note ? `<div style="font-size:11px;color:#8A8F98">${E(x.note)}</div>` : ''}</div></div>`;
+    const LX = 108;   /* centre of the line */
+    const draw = (P, first, last) => { const R = P.slice().reverse(), z = R.length - 1;
+      return `<div style="position:relative;margin-top:16px">
+      <div style="position:absolute;left:${LX - 1}px;top:${last ? 10 : 0}px;bottom:${first ? 34 : 0}px;border-left:2px ${last ? 'solid' : 'dashed'} rgba(134,104,79,.5)"></div>
+      ${last ? `<div style="position:absolute;left:${LX - 6}px;top:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid rgba(134,104,79,.75)"></div>` : ''}
+      ${R.map((r, i) => `<div style="position:relative;display:grid;grid-template-columns:${LX - 18}px 36px 1fr;align-items:center;min-height:${rowH(r) - 2}px">${i < z ? `<span style="position:absolute;left:${LX + 26}px;right:0;bottom:0;border-top:1px solid #E6DED6"></span>` : ''}
+        <div style="text-align:right"><div style="font:700 ${r.y.length > 5 ? 13.5 : 15}px var(--fh);color:${r.n < 0 ? '#934E32' : '#39293E'}">${r.y}</div><div style="font:500 9.5px var(--fh);color:#86684F;letter-spacing:.03em">${E(r.sub)}</div></div>
+        <div style="position:relative;height:100%"><i style="position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:${r.n < 0 ? '#934E32' : '#86684F'};box-shadow:0 0 0 3px #F0F8FF"></i></div>
+        <div style="padding:8px 0 8px 8px;${r.items.length > 1 ? 'display:grid;grid-template-columns:1fr 1fr;gap:12px 20px' : ''}">${r.items.map(x => item(x, r.items.length > 1)).join('')}</div></div>`).join('')}
+      ${first ? `<div style="padding:8px 0 0 ${LX - 30}px;font:600 10px var(--fh);letter-spacing:.12em;color:#934E32">START HERE · TODAY, ${y0}</div>` : ''}</div>`; };
+    const y1 = Math.max(y0 + 1, ...G.map(g => g.members ? Math.max(...g.members.map(m => m.year)) : g.n <= 0 ? y0 : g.year));
     const nHigh = G.filter(g => g.pri === 'High').length, fv = G.reduce((s, g) => s + g.fv, 0);
     const ex = G.filter(g => g.type !== 'retirement' && g.type !== 'emergency' && g.n >= 24 && !g.members).sort((a, b) => b.fv / b.amt - a.fv / a.amt)[0];
-    const legend = `<div class="gl">${['High', 'Medium', 'Low'].filter(p => G.some(g => g.pri === p)).map(p => `<span><i style="background:${PC[p][0]}"></i>${p} priority: ${G.filter(g => g.pri === p).length}</span>`).join('')}</div>`;
-    const lastH = pages[pages.length - 1].reduce((s, x) => s + x.H + GAP, -GAP), lastRoom = (pages.length > 1 ? 850 : 680) - lastH;
+    const lastRoom = room;
     const exNote = ex && lastRoom >= 110 ? `<div class="note ex" style="margin-top:${pages.length > 1 ? 28 : Math.max(16, Math.round((lastRoom - 100) / 2))}px">${il('infl', 72, 2)}<div><b>Why goals cost more later.</b> ${E(ex.name)} costs <b>${S(ex.amt)}</b> today. With prices rising ${FP.pct(ex.infl, 0)} a year, it will cost about <b>${S(ex.fv)}</b> by ${ex.year}. Every goal in this plan is priced for the year it falls due.</div></div>` : '';
-    const body = pg => pg.map(x => x.html).join(`<div style="height:${GAP}px"></div>`);
     return pages.map((pg, k) => FP.cp.page(c, 'goals', 'Your Goals: At a Glance', k ? '' : 'What you are planning for, and when.',
       (k ? '' : `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Your goals</span><b>${G.length}</b><small>${nHigh} high priority</small></div>
-        <div><span>Time span</span><b>${groups[0]?.label === 'Now' ? 'Now' : groups[0]?.label} – ${y1}</b><small>${y1 - y0} years ahead</small></div>
+        <div><span>Time span</span><b>${now.length ? 'Now' : fut[0]?.year ?? y0} – ${y1}</b><small>${y1 - y0} years ahead</small></div>
         <div class="hero"><span>Total cost when due</span><b>${S(fv)}</b><small>After inflation</small></div></div>`)
-      + body(pg) + (k === pages.length - 1 ? legend + exNote : ''), k ? '' : 'goal'));
+      + draw(pg, k === 0, k === pages.length - 1) + (k === pages.length - 1 ? exNote : ''), k ? '' : 'goal'));
   };
 
   /* Page 2+: cards grouped by priority. Retirement gets a wide card. Each card has an optional note you type in the preview
@@ -4339,6 +4357,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 
