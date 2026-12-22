@@ -3184,7 +3184,7 @@ th.cr{position:relative}
     if (el.matches('input,select')) setTimeout(() => el.focus({ preventScroll: true }), 400);
   };
   const unhit = () => document.querySelectorAll('.trhit,.trflash').forEach(x => x.classList.remove('trhit', 'trflash'));
-  const rowKey = tr => tr.classList.contains('tot') ? 'TOTAL' : tr.dataset.k || tr.querySelector('[data-goal]')?.dataset.goal || (tr.cells[0]?.firstChild?.textContent || '').trim();
+  const rowKey = tr => tr.classList.contains('tot') ? 'TOTAL' : tr.dataset.k || tr.dataset.al || tr.querySelector('[data-goal]')?.dataset.goal || (tr.cells[0]?.firstChild?.textContent || '').trim();
   const tables = s => [...(document.getElementById(s)?.querySelectorAll('.tbl table') || [])];
   const head = (tb, ci) => { const th = FP.cellAt(tb.tHead?.rows[0] || { cells: [] }, ci); return th?.dataset.h || th?.textContent.trim() || ''; };
 
@@ -3235,7 +3235,7 @@ th.cr{position:relative}
       case 'lumpsum:0:Future Value': return T.row('goals', 0, r, 'Future cost (FV)');
       case 'lumpsum:0:Funded from': case 'lumpsum:0:Allocated today': { const row = c === 'Allocated today' ? [...w.tr.cells].find(x => FP.colOf(x) === FP.colOf(w.td) + 1) : w.td;
         const ls = [...(row?.querySelectorAll('.note') || [])].map(n => n.textContent).filter(t => !/^Later/.test(t) && t.includes(':')).map(t => t.slice(0, t.lastIndexOf(':')));
-        return T.all(...ls.map(l => T.row('lumpsum', 1, l, 'Use for goals ₹'))); }
+        return T.all(...ls.map(l => T.any(T.row('lumpsum', 1, l, 'Use for goals ₹'), T.row('networth', 0, l, 'Value')))); }
       case 'lumpsum:0:Lumpsum needed': return T.row('goals', 0, r, 'Value needed today');
       case 'lumpsum:0:Shortfall': return T.row('lumpsum', 0, r, 'Lumpsum needed');
       case 'lumpsum:1:Use for goals ₹': return T.row('networth', 0, r, 'Value');
