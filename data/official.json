@@ -1,17 +1,325 @@
 {
- "updated": "2026-12-22T09:35:29Z",
+ "updated": "2026-12-22T17:35:58Z",
  "items": [
   {
+   "src": "SEBI",
+   "title": "Key decisions taken in the SEBI Board Meeting dated 22nd December, 2026",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/key-decisions-taken-in-the-sebi-board-meeting-dated-22nd-december-2026_106422.html",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "RBI Issues Amendment Directions harmonising and consolidating Control Functions",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64236",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Asset Reconstruction Companies) Second Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13805&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Credit Information Companies) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13804&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Non-Banking Financial Companies - Governance) Second Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13803&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Rural Co-operative Banks - Governance) Second Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13802&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Urban Co-operative Banks - Governance) Second Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13801&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (All India Financial Institutions - Miscellaneous) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13800&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Regional Rural Banks - Governance) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13799&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Local Area Banks - Governance) Second Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13798&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Payments Banks - Governance) Second Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13797&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Small Finance Banks - Governance) Second Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13796&Mode=0",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
    "src": "NSE",
-   "title": "Trading holidays for the calendar year 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78112.pdf",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78141.pdf",
    "date": "2026-12-22",
    "important": true
   },
   {
    "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78140.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Commodity Derivatives Segment Settlement Holidays for the Calendar Year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COM78139.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Revised MWPL, TM, FII/FPI & MF limits for BOSCH LIMITED",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78138.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Currency Derivatives Segment - Settlement Holidays for the Calendar Year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CD78137.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "F&O Settlement Holidays for the calendar Year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78136.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Sillverton Industries Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78135.zip",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Debt Segment - Settlement Holidays for the Calendar Year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/DS78134.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "SPLIT and BONUS: Adjustment of Futures and Options contracts in the security BOSCHLTD",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78133.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "SLBS - Settlement Holidays for the Calendar Year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78132.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Svatantra Microfin Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78131.zip",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "CM - Settlement Holidays for the Calendar Year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78129.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Introduction of Income Distribution cum capital withdrawal (IDCW) Reinvestment option in Bandhan Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78128.zip",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "International Holidays for confirmation of Institutional trades",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78127.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Exclusion of Futures and Options contracts on NBCC",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78126.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78125.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Transaction Holidays for Calendar Year 2026 - SLBS",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78124.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78123.zip",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Revision of allotment date for Bandhan Fixed Maturity Plan (FMP) - Series 222 (77 Days) NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78122.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Margin Waiver on Subsequent Buy/Sell Transactions Post Early Pay-In (EPI) in Cash Segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78121.zip",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Trading holidays for calendar year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/DS78120.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78118.zip",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Tata Fixed Maturity Plan Series 62 Scheme B (171 Days) NFO called off on NSE Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78117.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "List of Securities Moving to Stage II of Graded Surveillance Measure (GSM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78115.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Trading holidays for the calendar year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CD78114.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing & Trading of Equity Shares pursuant to Bonus Issue of Shivalik Bimetal Controls Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78110.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Non-Business Day for certain schemes of ICICI Prudential Mutual Fund on NSE MF Invest Platform for December 2026",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78109.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Alps Digital Devices Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78108.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Dasra Healthcare Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78107.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
    "title": "Corrigendum to Circular on Listing & Trading of Equity Shares pursuant to Bonus Issue of Bosch Limited",
    "url": "https://nsearchives.nseindia.com/content/circulars/CML78106.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Whiteoak Capital Contra Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78104.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78103.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Trustmf Balanced Advantage Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78102.pdf",
+   "date": "2026-12-22",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Axis Nifty Large Midcap 250 Index Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78098.pdf",
    "date": "2026-12-22",
    "important": true
   },
@@ -35,13 +343,6 @@
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64230",
    "date": "2026-12-21",
    "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Secondary Market Transactions in Government Securities) Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13794&Mode=0",
-   "date": "2026-12-21",
-   "important": false
   },
   {
    "src": "SEBI",
@@ -77,101 +378,24 @@
    "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/order-in-respect-of-gharda-chemicals-ltd-issued-under-rc-3747-of-2021-drawn-against-chromatic-india-ltd_106356.html",
    "date": "2026-12-17",
    "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "General Remittance Order dated December 17, 2026 against Sunitadevi Niranjan Agarwal (PAN: ADRPS3295H) in the matter of Kalahridhaan Trendz Limited under RC No. 9311 of 2026",
-   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-17-2026-against-sunitadevi-niranjan-agarwal-pan-adrps3295h-in-the-matter-of-kalahridhaan-trendz-limited-under-rc-no-9311-of-2026_106320.html",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "General Remittance Order dated December 17, 2026 against Aditya N Agarwal (PAN: AKTPA4024B) in the matter of Kalahridhaan Trendz Limited under RC No. 9310 of 2026",
-   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-17-2026-against-aditya-n-agarwal-pan-aktpa4024b-in-the-matter-of-kalahridhaan-trendz-limited-under-rc-no-9310-of-2026_106318.html",
-   "date": "2026-12-17",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Rural Co-operative Banks - Branch Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13793&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Urban Co-operative Banks - Branch Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13792&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Regional Rural Banks - Branch Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13791&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Local Area Banks - Branch Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13790&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Payments Banks - Branch Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13789&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Small Finance Banks - Branch Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13788&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Commercial Banks - Branch Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13787&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Swap Facility for FCNR (B) Deposits",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13786&Mode=0",
-   "date": "2026-12-15",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Rural Co-operative Banks – Concentration Risk Management) Repeal Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13785&Mode=0",
-   "date": "2026-12-10",
-   "important": false
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   8
+   7
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   2
+   3
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   3,
-   3
+   38,
+   38
   ]
  },
  "errors": []
