@@ -3688,23 +3688,33 @@ th.cr{position:relative}
     const G = goals(c), MONf = m => MON[m - 1], notes = c.st.cpdf?.notes || {};
     const auto = g => g.type === 'emergency' ? 'Kept in a liquid fund, ready to use any time' : g.rep ? `Every year till ${g.rep}` : g.members ? `Fees paid each year from a safe fund` : g.type === 'retirement' && g.ret.contIncome ? `After ${FP.inr(g.ret.contIncome)} a month of income that continues` : '';
     const nt = g => { const v = notes[g.name] ?? auto(g); return `<div class="nt2" contenteditable="true" data-gn="${E(g.name)}" spellcheck="false">${E(v)}</div>`; };
-    const fig = (l, v, cls = '') => `<div class="${cls}"><small>${l}</small><b>${v}</b></div>`;
-    const card = (g, j) => {
-      if (g.type === 'retirement') { const r = g.ret;
-        return `<div class="gk"><div class="h">${il('retire', 38, j)}<div><h3>${r.who ? E(FP.gname(g.name)) : 'Retirement'}</h3><div class="m">${MONf(g.mon)} ${g.year}${r.age ? ` · age ${r.age}` : ''} · till ${r.endYear ?? ''}${r.who ? '' : r.agesTxt ? ` (${r.agesTxt})` : ''}</div></div></div>
-          <div class="f2">${fig('Expense today', S(r.today) + '<span class="u">/mo</span>')}${fig(`Expense in ${g.year}`, S(r.today * r.f) + '<span class="u">/mo</span>')}</div><div class="cr">Needed on retiring <b>${S(g.fv)}</b></div>${nt(g)}</div>`; }
-      const sub = g.n <= 0 ? (g.type === 'emergency' ? `Now · ${g.efMonths || 6} months of spending` : 'Due now') : `${MONf(g.mon)} ${g.members ? g.members[0].year + '–' + String(g.members[g.members.length - 1].year).slice(2) : g.year}${g.infl ? ` · ${FP.pct(g.infl, 0)} inflation` : ''}`;
-      const today = g.members ? fig('Fees today', `${S(g.members[0].amt)}<span class="u">/yr</span>`) : fig('Cost today', S(g.amt));
-      return `<div class="gk"><div class="h">${il(FP.art.goalKey(g), 38, j)}<div><h3>${nm(g)}</h3><div class="m">${sub}</div></div></div>
-        <div class="f2">${today}${fig(g.n <= 0 ? 'Needed now' : g.members ? 'Needed by ' + g.year : 'Cost when due', S(g.fv), 'g')}</div>${nt(g)}</div>`;
-    };
-    const groups = ['High', 'Medium', 'Low'].map(p => [p, G.filter(g => g.pri === p)]).filter(x => x[1].length);
-    /* page breaks between rows of three */
-    const pages = [[]]; let used = 0;
-    groups.forEach(([p, L]) => { for (let i = 0; i < L.length; i += 3) { const r = L.slice(i, i + 3), h = (r.some(g => g.type === 'retirement') ? 160 : 138) + (i ? 0 : 36);
-      if (used + h > (pages.length > 1 ? 880 : 830)) { pages.push([]); used = 0; } const pg = pages[pages.length - 1]; if (!pg.length || pg[pg.length - 1][0] !== p) pg.push([p, []]); pg[pg.length - 1][1].push(...r); used += h; } });
-    return pages.map((pg, k) => FP.cp.page(c, 'goals', 'Your Goals: Cost Today vs When Due', k ? '' : 'What each goal costs today, and what it will cost when it falls due after inflation.',
-      pg.map(([p, L]) => `<div class="gp2"><i style="background:${PC[p][0]}"></i>${p} priority</div><div class="gk3">${L.map(card).join('')}</div>`).join('')));
+    /* one picture of every goal: a tile each, with the goal's icon, name, when, and two bars, cost today against cost when due,
+       so the effect of inflation shows at a glance. Tiles are in priority order, with a coloured strip for the priority.
+       A child's run of yearly school fees is one tile, like the timeline. */
+    const isYr = g => g.n > 0 && FP.SCH.test(g.name) && !g.members, runs = {};
+    G.filter(isYr).forEach(g => { const k = FP.feeChild(g); (runs[k] = runs[k] || []).push(g); });
+    let L0 = G.slice(); Object.entries(runs).forEach(([ch, R]) => { if (R.length < 3) return; R.sort((a, b) => a.n - b.n); const a = R[0], b = R[R.length - 1];
+      L0 = L0.filter(g => !R.includes(g)); L0.push({ ...a, name: `${ch}'s school fees`, run: R, pri: ['High', 'Medium', 'Low'].find(q => R.some(g => g.pri === q)), amt: R.reduce((t, g) => t + g.amt, 0), fv: R.reduce((t, g) => t + g.fv, 0), runTxt: `${FP.feeCls(a)} to ${FP.feeCls(b)}` }); });
+    const PO = { High: 0, Medium: 1, Low: 2 }, T = L0.sort((a, b) => PO[a.pri] - PO[b.pri] || a.n - b.n), cols = T.length > 16 ? 5 : T.length > 12 ? 4 : 3, big = cols === 3;
+    const tile = (g, j) => { const R = g.type === 'retirement' ? g.ret : null, M = g.run || g.members, p = PC[g.pri] || PC.Medium;
+      const when = g.n <= 0 ? 'Now' : `${MONf(g.mon)} ${M ? M[0].year + '–' + String(M[M.length - 1].year).slice(2) : g.year}`;
+      const a = R ? R.today : g.amt, b = R ? R.today * R.f : g.fv, x = a > 0 ? b / a : 1, w = Math.max(6, Math.round(100 * a / Math.max(b, 1)));
+      const bars = g.n <= 0 ? `<div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)} needed now</span></div>`
+        : `<div class="tb"><i style="width:${w}%"></i><span>${S(a)}${R ? '/mo' : ''} today</span></div><div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)}${R ? '/mo' : ''} ${M ? `over ${M.length} years` : 'in ' + g.year}</span></div>`;
+      const v = notes[g.name] ?? (R ? '' : g.run ? `${g.runTxt} · ${S(g.run[0].amt)}/yr today` : auto(g));
+      const name = R && !R.who ? 'Retirement' : g.run ? E(g.name) : nm(g), nl = String(name).replace(/<[^>]+>|&\w+;/g, ' ').length, fs = (big ? 14 : 12.5) - (nl > 26 ? 2 : nl > 20 ? 1 : 0);
+      return `<div class="gt" style="--p:${p[0]}"><div class="gth">${il(R ? 'retire' : g.run ? 'study' : FP.art.goalKey(g), big ? 38 : 32, j)}
+        <div style="min-width:0"><b style="font-size:${fs}px">${name}</b><small>${when}${g.infl > 0 ? ` · ${FP.pct(g.infl, 0)} inflation` : ''}</small></div></div>${bars}
+        ${R ? `<div class="gtc"><span style="white-space:nowrap">Retirement Corpus</span><b>${S(g.fv)}</b></div>` : ''}
+        ${g.run ? `<div class="nt2 gtn">${E(v)}</div>` : `<div class="nt2 gtn" contenteditable="true" data-gn="${E(g.name)}" spellcheck="false">${E(v)}</div>`}</div>`; };
+    const css = `<style>.gtg{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${big ? 14 : 10}px;margin-top:6px}.gt{position:relative;background:#fff;border-radius:12px;padding:${big ? '12px 14px 11px' : '10px 11px 9px'};box-shadow:0 1px 0 #E6DED6;border-top:3px solid var(--p);display:flex;flex-direction:column;gap:2px}
+      .gt .gth{display:flex;gap:10px;align-items:center;margin-bottom:6px}.gt .gth b{display:block;font-weight:600;font-family:var(--fh);line-height:1.2;color:#39293E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt .gth small{display:block;font-size:${big ? 11 : 10}px;color:#86684F;margin-top:2px}.gt em{font:700 10px var(--fh);font-style:normal;color:#934E32;background:#fbefe6;border-radius:8px;padding:2px 6px}
+      .gt>b{font:600 ${big ? 14 : 12.5}px/1.2 var(--fh);color:#39293E}.gt>small{font-size:${big ? 11 : 10}px;color:#86684F;margin-bottom:4px}
+      .gt .tb{position:relative;height:${big ? 19 : 16}px;margin-top:4px;background:#eef3f6;border-radius:4px}.gt .tb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#c9d8e3}.gt .tb span{position:relative;font:600 ${big ? 11 : 10}px/${big ? 19 : 16}px var(--fh);padding-left:5px;color:#39293E;white-space:nowrap}.gt .tb.g span{color:var(--p)}
+      .gt .gtc{margin-top:8px;font:600 ${big ? 11 : 10}px var(--fh);color:#39293E;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#F9B73826;border-radius:8px;padding:5px 8px}.gt .gtc b{font:700 ${big ? 11 : 10}px var(--fh);color:#005826;white-space:nowrap}.gt .gtn{font-size:${big ? 10.5 : 9.5}px;color:#8A8F98;margin-top:5px;line-height:1.25;min-height:0;border:0;padding:0}.gt .gtn:empty{display:none}
+      .gtl{display:flex;gap:16px;justify-content:flex-end;font-size:10.5px;color:#6d6470;margin:10px 0 0}.gtl i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}</style>`;
+    const legend = `<div class="gtl">${['High', 'Medium', 'Low'].filter(p => T.some(g => g.pri === p)).map(p => `<span><i style="background:${PC[p][0]}"></i>${p} priority</span>`).join('')}</div>`;
+    return [FP.cp.page(c, 'goals', 'Your Goals: Cost Today vs When Due', 'Every goal in one place: what it costs today, and after inflation when it falls due.', css + `<div class="gtg">${T.map(tile).join('')}</div>` + legend)];
   };
   /* Notes typed in the preview are kept per client */
   FP.cp.noteOut = e => { const dt = e.target.closest?.('[data-cpdate]');
@@ -4495,6 +4505,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 
