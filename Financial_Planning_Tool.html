@@ -1064,7 +1064,7 @@ FP.boot = () => {
         <div class="tbl"><table id="g3T"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th class="noprint g3c" data-nosort><input type="checkbox" id="g3all" aria-label="Select all goals" title="Select all"></th><th>Goal</th><th title="Priority: High, Medium, Low">Pri.</th><th>Due</th><th class="n" data-h="Today's cost (PV)">Cost today</th><th class="n">Inflation</th><th class="n" data-h="Future cost (FV)">Future cost</th><th>Invest in</th><th class="n" data-h="Value needed today" title="Amount to invest today to reach the future cost">Value needed today</th></tr></thead><tbody>
         ${all.map(x => `<tr class="${x.on ? '' : 'off noprint'}" data-g="${FP.esc(x.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder">⠿</td><td class="noprint g3c"><input type="checkbox" class="g3s" data-n="${FP.esc(x.name)}" ${FP._g3sel?.has(x.name) ? 'checked' : ''} aria-label="Select ${FP.esc(FP.gname(x.name))}"></td><td>${FP.goalBtn(x, 1)}${x.on ? '' : '<span class="note">Not in the plan</span>'}${gnote(x)}</td>
           <td data-sort="${PRI[x.pri]}"><span class="chip ${x.pri === 'High' ? '' : x.pri === 'Medium' ? 'warn' : 'muted'}" title="${x.pri} priority">${x.pri[0]}</span></td><td>${dueTxt(x)}${x.n > 0 ? `<span class="note">${yrs(x.n)}${x.k < x.n ? ` · after retirement: SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}</span>` : ''}</td><td class="n">${x.type === 'retirement' ? FP.inr(x.amt) + '/mo' : FP.inr(x.amt)}${x.by ? `<span class="note" title="Cost given in an earlier year's money, grown to today at the goal's inflation">${x.by === 'mixed' ? 'some years from earlier costs' : `${x.type === 'retirement' ? FP.inr(x.amt0) + '/mo' : FP.short(x.amt0)} in ${x.by}`}</span>` : ''}</td><td class="n">${FP.pct(x.infl, 1)}</td><td class="n"${FP.ex.fv(x)}>${FP.inr(x.fv)}</td>
-          ${x.due ? `<td class="due">Needed now</td>` : `<td>${x.fund ? 'Equity, then debt<span class="note">2 yrs before each fee</span>' : `${x.bk} · ${FP.pct(x.r, 0)}`}</td>`}<td class="n">${FP.inr(x.lump)}</td></tr>`).join('')}
+          ${x.due ? `<td class="due">Needed now</td>` : `<td>${x.fund ? 'Debt + equity<span class="note">Debt for fees due in 2 yrs, equity for later</span>' : `${x.bk} · ${FP.pct(x.r, 0)}`}</td>`}<td class="n">${FP.inr(x.lump)}</td></tr>`).join('')}
         <tr class="tot"><td class="noprint"></td><td class="noprint"></td><td colspan="5">Total (goals in the plan)</td><td class="n">${FP.inr(sum(G, 'fv'))}</td><td></td><td class="n">${FP.inr(pv)}</td></tr></tbody></table></div>
         </div>
       ${RR.map(R => `<div><h3>${RR.length > 1 ? FP.esc(FP.gname(R.name)) : 'Retirement'} <button class="glink noprint" data-goal="${FP.esc(R.name)}" style="font-size:13px">Edit</button></h3><div class="kpis">${FP.kpi('Retire in', `${MON[R.mon - 1]} ${R.year}`, R.ret.age ? `Age ${R.ret.age} · in ${yrs(R.n)}` : `In ${yrs(R.n)}`)}
@@ -1411,11 +1411,12 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
         <label class="addgoal" style="cursor:pointer;display:inline-flex;align-items:center">Upload XSIP reports<input type="file" id="xsipIn" accept=".xlsx,.xls" multiple hidden></label>
         ${C.length ? `<button class="link" id="xsipClear">Remove all</button>` : ''}</div>
       ${open ? `<p class="hint" style="margin:8px 0">Only active SIPs are read. Uploading again adds new ones and keeps your choices. A SIP set to a goal is fixed: that goal gets exactly this SIP and the rest of the monthly amount goes to the other goals.${Math.abs(S.curTot - S.cf.sav) > 100 ? ` <b>The client data says current SIPs are ${FP.inrx(S.cf.sav)}; these reports add up to ${FP.inrx(S.curTot)}.</b>` : ''}</p>
-      <div class="tbl"><table id="csTbl"><thead><tr><th>Investor</th><th>Scheme</th><th class="n">SIP / month</th><th>Type</th><th>Use for</th><th data-nosort></th></tr></thead><tbody>
+      <div class="tbl"><table id="csTbl" class="cs-tight"><thead><tr><th>Investor</th><th>Scheme</th><th class="n">SIP / month</th><th>Type</th><th>Use for</th><th data-nosort></th></tr></thead><tbody>
         ${C.map((x, i) => `<tr><td>${FP.esc(x.who)}</td><td>${FP.esc(x.scheme)}${x.freq && x.freq !== 'Monthly' ? `<span class="note">${FP.esc(x.freq)}, shown a month</span>` : ''}</td><td class="n" data-sort="${x.amt}">${FP.inrx(x.amt)}</td>
           <td data-sort="${CO[x.cls]}"><select data-cs="${i}" data-f="cls">${['Equity', 'Hybrid', 'Debt', 'Gold'].map(k => `<option${k === x.cls ? ' selected' : ''}>${k}</option>`).join('')}</select></td>
           <td data-sort="${FP.esc(x.use ? (x.use === '@rec' ? ' Recurring' : FP.gname(x.use)) : '~')}"><select data-cs="${i}" data-f="use" style="max-width:230px">${opt(x)}</select></td><td><button class="x" data-csx="${i}" title="Remove">✕</button></td></tr>`).join('')}
-        </tbody><tfoot><tr class="tot"><td colspan="2">Total</td><td class="n">${FP.inrx(S.curTot)}</td><td colspan="3"></td></tr></tfoot></table></div>` : ''}</div>`; };
+        </tbody><tfoot>${by.length > 1 ? by.map(([k, v]) => `<tr class="cs-sub"><td colspan="2">${k}</td><td class="n">${FP.inrx(v)}</td><td colspan="3" class="hint">${C.filter(x => x.cls === k).length} SIPs</td></tr>`).join('') : ''}<tr class="tot"><td colspan="2">Total</td><td class="n">${FP.inrx(S.curTot)}</td><td colspan="3"></td></tr></tfoot></table></div>` : ''}</div>`; };
+  document.head.insertAdjacentHTML('beforeend', `<style>#curSip table.cs-tight td,#curSip table.cs-tight th{padding:3px 8px!important;line-height:1.25;vertical-align:middle;font-size:13px}#curSip table.cs-tight select{padding:1px 6px!important;height:26px!important;min-height:0!important;margin:0!important;font-size:12.5px}#curSip table.cs-tight .x{padding:0 6px;height:22px;min-height:0}#curSip table.cs-tight tr.cs-sub td{background:#f6faf7;font-size:12.5px}</style>`);
   FP.curSipWire = (el, S) => {
     el.querySelector('#xsipIn')?.addEventListener('change', async e => { const L = await FP.readXsip([...e.target.files]); if (!L.length) { alert('No active SIPs found in that file. Is it the BSE XSIP registration report?'); return; }
       FP.set(s => { const old = s.curSips || [], ids = new Set(old.map(x => x.id)); s.curSips = old.concat(L.filter(x => !ids.has(x.id))); }); });
@@ -1530,7 +1531,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       <div><div class="secbar"><h3>How your monthly investment is shared <span class="chip${S.step ? '' : ' muted'}">${S.step ? `Step-up SIP @ ${sp} p.a.` : 'Flat SIP'}</span></h3><button class="addgoal noprint" data-addgoal>+ Add goal</button></div>
       <div class="tbl"><table id="sipTbl"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Goal</th><th title="Priority: High, Medium, Low">Pri.</th><th>Due</th><th class="n" data-h="Still to build by due date" title="Part Section 4 could not cover, grown to the due date">Yet to build by due date</th><th>Invest in</th><th class="n" data-h="SIP needed">${S.step ? 'Step-up SIP needed' : 'SIP needed'}</th><th class="n" data-h="SIP allocated">SIP allocated</th><th class="n">Shortfall</th><th class="n">On track</th></tr></thead><tbody>
         ${F.map(g => `<tr data-g="${FP.esc(g.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder. Shift+click to pick several.">⠿</td><td>${FP.goalBtn(g)}</td><td data-sort="${PR[g.pri]}"><span class="chip ${g.pri === 'High' ? '' : g.pri === 'Medium' ? 'warn' : 'muted'}" title="${g.pri} priority">${g.pri[0]}</span></td><td>${MON[g.mon - 1]} ${g.year}<span class="note">${g.n} months${g.k < g.n ? `; SIP for the first ${g.k} (till retirement), then it grows untouched` : ''}</span></td>
-          <td class="n"${FP.ex.gap(g)}>${FP.inr(g.gapFV)}</td><td>${g.fixed != null ? `${g.fixCls} MFs<span class="note">Fixed: current SIPs</span>` : g.fund ? `Equity, then debt<span class="note">each fee moves to debt 2 years before it's due</span>` : `${g.bk}${g.bk === 'Retirement mix' ? '' : ' MFs'} · ${FP.pct(g.r, 0)}`}</td><td class="n"${FP.ex.sip(g, S)}>${FP.inr(g.req)}</td><td class="n"${FP.ex.alloc(g, S)}><b>${FP.inr(g.alloc)}</b></td>
+          <td class="n"${FP.ex.gap(g)}>${FP.inr(g.gapFV)}</td><td>${g.fixed != null ? `${g.fixCls} MFs<span class="note">Fixed: current SIPs</span>` : g.fund ? `Debt + equity<span class="note">Debt for fees due in 2 yrs, equity for later</span>` : `${g.bk}${g.bk === 'Retirement mix' ? '' : ' MFs'} · ${FP.pct(g.r, 0)}`}</td><td class="n"${FP.ex.sip(g, S)}>${FP.inr(g.req)}</td><td class="n"${FP.ex.alloc(g, S)}><b>${FP.inr(g.alloc)}</b></td>
           <td class="n" style="${g.short > 1 ? 'color:var(--brown);font-weight:700' : ''}">${g.short > 1 ? FP.inr(g.short) : '—'}</td><td class="n">${FP.pct(g.ach, 0)}</td></tr>`).join('') || '<tr><td colspan="10">Every future goal is already covered by existing investments.</td></tr>'}
         ${S.reserved.map(x => `<tr><td class="noprint"></td><td>${FP.esc(FP.sipUse(x.name))}<span class="note">Fixed SIP from current SIPs</span></td><td></td><td>Every month</td><td class="n">—</td><td>${x.cls} MFs</td><td class="n">${FP.inrx(x.amt)}</td><td class="n"><b>${FP.inrx(x.amt)}</b></td><td class="n">—</td><td class="n">100%</td></tr>`).join('')}
         ${FP.calc.goals(d, st).filter(g => !g.on && !g.due).map(g => `<tr class="off noprint"><td class="noprint"></td><td>${FP.goalBtn(g)}<span class="note">Not in the plan. Click the name to include it.</span></td><td>${g.pri}</td><td>${MON[g.mon - 1]} ${g.year}</td><td colspan="6" class="hint">Left out of the plan: no SIP</td></tr>`).join('')}
@@ -2650,9 +2651,12 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
           <p class="hint">${C.lockGap > 1000 && !C.edited.length ? `<b>${C.lockedNote.map(x => `${FP.short(x.v)} of ${x.k.toLowerCase()}`).join(' and ')} is locked (EPF, PPF, insurance plans and similar) and stays as it is.</b> The moves above use only what can be sold; the remaining ${FP.short(C.lockGap)} evens out over time as new SIPs go to the classes below target. ` : ''}Rebalance gradually and mind exit loads and capital-gains tax. Use new SIPs to fill the gap where possible instead of selling.${C.other ? ` Property and other assets (${FP.short(C.other)}) are left out.` : ''}</p></div>
       </div>
       <div><h3>Where the SIPs go</h3><div class="tbl"><table><thead><tr><th data-nosort>Fund type</th>${C.sipCur ? '<th class="n" data-nosort>Current SIPs</th>' : ''}<th class="n" data-nosort>Plan SIP / month</th><th class="n" data-nosort>Share</th>${C.sipCur ? '<th class="n" data-nosort>Change</th>' : ''}<th data-nosort>Used for</th></tr></thead><tbody>
-        ${['Equity', 'Hybrid', 'Debt', 'Gold'].filter(k => C.sip[k] > 0 || C.sipCur?.[k] > 0).map(k => { const ch = C.sipCur ? C.sip[k] - (C.sipCur[k] || 0) : 0;
-          return `<tr data-k="${k}"><td>${k} MFs</td>${C.sipCur ? `<td class="n">${FP.inrx(C.sipCur[k] || 0)}</td>` : ''}<td class="n">${FP.inr(C.sip[k])}</td><td class="n">${FP.pct(C.sipTotal ? C.sip[k] / C.sipTotal : 0, 0)}</td>${C.sipCur ? `<td class="n">${Math.abs(ch) < 500 ? '<span class="hint">Same</span>' : `<b class="${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '+' : '−'}${FP.inr(Math.abs(ch))}</b>`}</td>` : ''}<td>${{ Equity: 'Goals 3+ years away', Hybrid: 'Goals 2–3 years away, and retirement once it is near', Debt: 'Goals under 2 years away', Gold: 'Fixed current SIPs' }[k]}</td></tr>`; }).join('') || '<tr><td colspan="6">No new SIP needed.</td></tr>'}
-        <tr class="tot"><td>Total</td>${C.sipCur ? `<td class="n">${FP.inrx(C.sipCurTot)}</td>` : ''}<td class="n">${FP.inr(C.sipTotal)}</td><td class="n">100%</td>${C.sipCur ? `<td class="n">${Math.abs(C.sipTotal - C.sipCurTot) < 500 ? '' : `<b class="${C.sipTotal > C.sipCurTot ? 'up' : 'down'}">${C.sipTotal > C.sipCurTot ? '+' : '−'}${FP.inr(Math.abs(C.sipTotal - C.sipCurTot))}</b>`}</td>` : ''}<td></td></tr></tbody></table></div>
+        ${(() => { /* plan rounded to ₹100 per row; totals are the sums of the rows shown, so they always add up */
+          const K = ['Equity', 'Hybrid', 'Debt', 'Gold'].filter(k => C.sip[k] > 0 || C.sipCur?.[k] > 0), pv = Object.fromEntries(K.map(k => [k, Math.round(C.sip[k] / 100) * 100]));
+          C._pv = pv; C._pvT = K.reduce((t, k) => t + pv[k], 0); C._cuT = K.reduce((t, k) => t + (C.sipCur?.[k] || 0), 0); return ''; })()}
+        ${['Equity', 'Hybrid', 'Debt', 'Gold'].filter(k => C.sip[k] > 0 || C.sipCur?.[k] > 0).map(k => { const ch = C.sipCur ? C._pv[k] - (C.sipCur[k] || 0) : 0;
+          return `<tr data-k="${k}"><td>${k} MFs</td>${C.sipCur ? `<td class="n">${FP.inrx(C.sipCur[k] || 0)}</td>` : ''}<td class="n">${FP.inrx(C._pv[k])}</td><td class="n">${FP.pct(C.sipTotal ? C.sip[k] / C.sipTotal : 0, 0)}</td>${C.sipCur ? `<td class="n">${!ch ? '<span class="hint">Same</span>' : `<b class="${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '+' : '−'}${FP.inrx(Math.abs(ch))}</b>`}</td>` : ''}<td>${{ Equity: 'Goals 3+ years away', Hybrid: 'Goals 2–3 years away, and retirement once it is near', Debt: 'Goals under 2 years away', Gold: 'Fixed current SIPs' }[k]}</td></tr>`; }).join('') || '<tr><td colspan="6">No new SIP needed.</td></tr>'}
+        <tr class="tot"><td>Total</td>${C.sipCur ? `<td class="n">${FP.inrx(C._cuT)}</td>` : ''}<td class="n">${FP.inrx(C._pvT)}</td><td class="n">100%</td>${C.sipCur ? (() => { const t = C._pvT - C._cuT; return `<td class="n">${!t ? '' : `<b class="${t > 0 ? 'up' : 'down'}">${t > 0 ? '+' : '−'}${FP.inrx(Math.abs(t))}</b>`}</td>`; })() : ''}<td></td></tr></tbody></table></div>
         ${C.sipFixed.length ? `<p class="hint">Fixed from current SIPs: ${C.sipFixed.map(n => FP.esc(FP.sipUse(n))).join(', ')}. The rest is shared by how far away each goal is.</p>` : ''}
         </div>
       <details class="noprint"><summary><b>How it's calculated</b></summary><div class="xl">Near-goal money   = investments funding goals due within 36 months (Section 4), kept in debt
@@ -3373,7 +3377,7 @@ th.cr{position:relative}
       ${card('infl', 'Prices rise every year', ul([`Living costs: <b>${pc(FP.rate('infl'))}</b> a year`, `Education: <b>${pc(FP.rate('inflEdu'))}</b> a year`, `Weddings: <b>${pc(FP.rate('inflMarriage'))}</b> a year`]))}
       ${card('stepup', 'Your SIP grows every year', ul([`Steps up <b>${pc(FP.rate('stepUp'))}</b> a year`, `In line with your income growth (${pc(FP.rate('salaryInc'))})`]))}
       ${card('grow', 'Expected returns depend on when you need the money', `<div class="tl"><div class="d"><b>${pc(FP.rate('rDebt'))}</b>Under 2 years<br>Safe funds (debt)</div><div class="h"><b>${pc(FP.rate('rHybrid'))}</b>2 to 3 years<br>Balanced funds (hybrid)</div><div class="e"><b>${pc(FP.rate('rEquity'))}</b>3 years or more<br>Growth funds (equity)</div></div>`, 1)}
-      ${R ? card('retire', 'Retirement', ul([...(R.split ? R.split.map(r => { const m = st.goals?.[r.gname]?.month ?? 3; return `${E(r.person)} retires in <b>${MON[m - 1]} ${r.ry}</b>${r.age ? ` (age ${r.age})` : ''}; life expectancy <b>${FP.rate('lifeExp')} years</b>`; }) : [`Retire in <b>${MON[rm - 1]} ${R.ry}</b>${R.age ? ` (age ${R.age})` : ''}`, `Life expectancy <b>${FP.rate('lifeExp')} years</b>`]), `Earns about <b>${pc(FP.rate('rPost'))}</b> a year after retiring (${re}% growth, ${100 - re}% safe)`])) : ''}
+      ${R ? card('retire', 'Retirement', ul([...(R.split ? R.split.map(r => { const m = st.goals?.[r.gname]?.month ?? 3; return `${E(r.person)}: <b>${MON[m - 1]} ${r.ry}</b>${r.age ? ` at ${r.age}` : ''}, plan till ${FP.rate('lifeExp')}`; }) : [`Retire <b>${MON[rm - 1]} ${R.ry}</b>${R.age ? ` at ${R.age}` : ''}, plan till ${FP.rate('lifeExp')}`]), `Money earns <b>${pc(FP.rate('rPost'))}</b> a year after (${re}% growth, ${100 - re}% safe)`])) : ''}
       ${card('risk', 'Your risk profile', ul([`<b>${E(AA.risk)}</b>`, `Growth ${AA.mix[0]}% · Safe ${AA.mix[1]}% · Gold ${AA.mix[2]}%`, 'For money not needed in the next 3 years']))}
       </div>`);
   };
@@ -3644,38 +3648,38 @@ th.cr{position:relative}
     const merged = new Set(); Object.entries(runs).forEach(([p, L]) => { if (L.length < 3) return; L.forEach(g => merged.add(g)); const a = L[0], b = L[L.length - 1], st = x => String(x.name).split(' - ')[0].replace(/\/.*/, '').trim();
       const top = ['High', 'Medium', 'Low'].find(q => L.some(g => g.pri === q)) || 'Medium';
       rows.push({ y: `${a.year}–${String(b.year).slice(2)}`, sub: `every ${MON[a.mon - 1]}`, n: a.n, items: [{ g: { ...b, pri: top }, key: 'study', t: `${p ? p + "'s s" : 'S'}chool fees, ${st(a)} to ${st(b)}`, c: L.reduce((s, g) => s + g.fv, 0), note: `${L.length} years · about ${S(a.fv)} a year, rising to ${S(b.fv)}` }] }); });
-    fut.filter(g => !merged.has(g)).forEach(g => { const it = { g, t: tlName(g, c, G), c: g.fv, note: g.members ? `${g.members.length} years of fees` : g.type === 'retirement' && g.ret?.endYear ? `Money to last till ${g.ret.endYear}` : '' };
+    fut.filter(g => !merged.has(g)).forEach(g => { const it = { g, t: tlName(g, c, G), c: g.fv };
       if (g.members) { const ys = g.members.map(m => m.year); return rows.push({ y: `${ys[0]}–${String(ys[ys.length - 1]).slice(2)}`, sub: away(g.n), n: g.n, items: [it] }); }
       const same = rows.find(r => r.y === String(g.year)); if (same) same.items.push(it); else rows.push({ y: String(g.year), sub: away(g.n), n: g.n, items: [it] }); });
     rows.sort((a, b) => a.n - b.n);
-    const rowH = r => r.items.length > 1 ? 16 + Math.ceil(r.items.length / 2) * 56 : 72;
-    /* fill pages from today upwards */
-    const pages = [[]]; let room = 640;
-    rows.forEach(r => { if (rowH(r) > room && pages[pages.length - 1].length) { pages.push([]); room = 800; } pages[pages.length - 1].push(r); room -= rowH(r); });
-    const item = (x, small) => `<div style="display:flex;align-items:center;gap:12px;min-width:0">${il(x.key || FP.art.goalKey(x.g), small ? 40 : 46, 0)}
-      <div style="line-height:1.15;min-width:0"><div style="font:600 15.5px/1.2 var(--fh);color:#39293E">${E(x.t)}</div>
-      <div style="display:flex;gap:7px;align-items:center;margin:3px 0 1px;flex-wrap:wrap"><span style="padding:1px 8px;border-radius:7px;background:rgba(0,88,38,.075);color:#005826;font:600 12px var(--fh);white-space:nowrap">${S(x.c)}</span><span style="font:700 8.5px var(--fh);letter-spacing:.07em;text-transform:uppercase;color:${PRI[x.g.pri] || PRI.Medium}">${E(x.g.pri || '')}</span></div>
-      ${x.note ? `<div style="font-size:11px;color:#8A8F98">${E(x.note)}</div>` : ''}</div></div>`;
+    /* always one page: pick the roomiest size at which every row fits; same-year goals share a row in 2 or 3 columns */
+    const ROOM = 640, SZ = [{ s: 46, l: 38, ic: 32, f: 13.5, c: 2 }, { s: 40, l: 32, ic: 28, f: 12.5, c: 2 }, { s: 40, l: 32, ic: 28, f: 12.5, c: 3 }, { s: 34, l: 27, ic: 24, f: 11.5, c: 3 }, { s: 30, l: 23, ic: 20, f: 10.5, c: 3 }];
+    const hOf = (z, r) => r.items.length > 1 ? 10 + Math.ceil(r.items.length / z.c) * z.l : z.s, tot = z => rows.reduce((t, r) => t + hOf(z, r), 0) + 30;
+    const Z = SZ.find(z => tot(z) <= ROOM) || SZ[SZ.length - 1], room = ROOM - tot(Z);
+    /* each goal: icon, name in a soft rounded box, cost when due */
+    const item = x => `<div style="display:flex;align-items:center;gap:8px;min-width:0">${il(x.key || FP.art.goalKey(x.g), Z.ic, 0)}
+      <span style="padding:2px 10px;border-radius:8px;background:rgba(0,88,38,.08);color:#2f5e40;font:600 ${Z.f}px/1.35 var(--fb, Calibri, sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${E(x.t)}</span>
+      <b style="font:700 ${Z.f}px var(--fh);color:#005826;white-space:nowrap">${S(x.c)}</b></div>`;
     const LX = 108;   /* centre of the line */
-    const draw = (P, first, last) => { const R = P.slice().reverse(), z = R.length - 1;
-      return `<div style="position:relative;margin-top:16px">
-      <div style="position:absolute;left:${LX - 1}px;top:${last ? 10 : 0}px;bottom:${first ? 34 : 0}px;border-left:2px ${last ? 'solid' : 'dashed'} rgba(134,104,79,.5)"></div>
-      ${last ? `<div style="position:absolute;left:${LX - 6}px;top:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid rgba(134,104,79,.75)"></div>` : ''}
-      ${R.map((r, i) => `<div style="position:relative;display:grid;grid-template-columns:${LX - 18}px 36px 1fr;align-items:center;min-height:${rowH(r) - 2}px">${i < z ? `<span style="position:absolute;left:${LX + 26}px;right:0;bottom:0;border-top:1px solid #E6DED6"></span>` : ''}
-        <div style="text-align:right"><div style="font:700 ${r.y.length > 5 ? 13.5 : 15}px var(--fh);color:${r.n < 0 ? '#934E32' : '#39293E'}">${r.y}</div><div style="font:500 9.5px var(--fh);color:#86684F;letter-spacing:.03em">${E(r.sub)}</div></div>
+    const draw = () => { const R = rows.slice().reverse(), z = R.length - 1;
+      return `<div style="position:relative;margin-top:14px">
+      <div style="position:absolute;left:${LX - 1}px;top:10px;bottom:30px;border-left:2px solid rgba(134,104,79,.5)"></div>
+      <div style="position:absolute;left:${LX - 6}px;top:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid rgba(134,104,79,.75)"></div>
+      ${R.map((r, i) => `<div style="position:relative;display:grid;grid-template-columns:${LX - 18}px 36px 1fr;align-items:center;height:${hOf(Z, r)}px">${i < z ? `<span style="position:absolute;left:${LX + 26}px;right:0;bottom:0;border-top:1px solid #EEE7E0"></span>` : ''}
+        <div style="text-align:right;line-height:1.15"><div style="font:700 ${r.y.length > 5 ? 13 : 14.5}px var(--fh);color:${r.n < 0 ? '#934E32' : '#39293E'}">${r.y}</div><div style="font:500 9.5px var(--fh);color:#86684F">${E(r.sub)}</div></div>
         <div style="position:relative;height:100%"><i style="position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:${r.n < 0 ? '#934E32' : '#86684F'};box-shadow:0 0 0 3px #F0F8FF"></i></div>
-        <div style="padding:8px 0 8px 8px;${r.items.length > 1 ? 'display:grid;grid-template-columns:1fr 1fr;gap:12px 20px' : ''}">${r.items.map(x => item(x, r.items.length > 1)).join('')}</div></div>`).join('')}
-      ${first ? `<div style="padding:8px 0 0 ${LX - 30}px;font:600 10px var(--fh);letter-spacing:.12em;color:#934E32">START HERE · TODAY, ${y0}</div>` : ''}</div>`; };
+        <div style="padding-left:8px;${r.items.length > 1 ? `display:grid;grid-template-columns:repeat(${Z.c},minmax(0,1fr));gap:0 14px;align-items:center;grid-auto-rows:${Z.l}px` : ''}">${r.items.map(item).join('')}</div></div>`).join('')}
+      <div style="padding:8px 0 0 ${LX - 30}px;font:600 10px var(--fh);letter-spacing:.12em;color:#934E32">START HERE · TODAY, ${y0}</div></div>`; };
     const y1 = Math.max(y0 + 1, ...G.map(g => g.members ? Math.max(...g.members.map(m => m.year)) : g.n <= 0 ? y0 : g.year));
     const nHigh = G.filter(g => g.pri === 'High').length, fv = G.reduce((s, g) => s + g.fv, 0);
     const ex = G.filter(g => g.type !== 'retirement' && g.type !== 'emergency' && g.n >= 24 && !g.members).sort((a, b) => b.fv / b.amt - a.fv / a.amt)[0];
     const lastRoom = room;
-    const exNote = ex && lastRoom >= 110 ? `<div class="note ex" style="margin-top:${pages.length > 1 ? 28 : Math.max(16, Math.round((lastRoom - 100) / 2))}px">${il('infl', 72, 2)}<div><b>Why goals cost more later.</b> ${E(ex.name)} costs <b>${S(ex.amt)}</b> today. With prices rising ${FP.pct(ex.infl, 0)} a year, it will cost about <b>${S(ex.fv)}</b> by ${ex.year}. Every goal in this plan is priced for the year it falls due.</div></div>` : '';
-    return pages.map((pg, k) => FP.cp.page(c, 'goals', 'Your Goals: At a Glance', k ? '' : 'What you are planning for, and when.',
-      (k ? '' : `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Your goals</span><b>${G.length}</b><small>${nHigh} high priority</small></div>
+    const exNote = ex && lastRoom >= 110 ? `<div class="note ex" style="margin-top:${Math.max(16, Math.round((lastRoom - 100) / 2))}px">${il('infl', 72, 2)}<div><b>Why goals cost more later.</b> ${E(ex.name)} costs <b>${S(ex.amt)}</b> today. With prices rising ${FP.pct(ex.infl, 0)} a year, it will cost about <b>${S(ex.fv)}</b> by ${ex.year}. Every goal in this plan is priced for the year it falls due.</div></div>` : '';
+    return [FP.cp.page(c, 'goals', 'Your Goals: At a Glance', 'What you are planning for, and when.',
+      (`<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Your goals</span><b>${G.length}</b><small>${nHigh} high priority</small></div>
         <div><span>Time span</span><b>${now.length ? 'Now' : fut[0]?.year ?? y0} – ${y1}</b><small>${y1 - y0} years ahead</small></div>
         <div class="hero"><span>Total cost when due</span><b>${S(fv)}</b><small>After inflation</small></div></div>`)
-      + draw(pg, k === 0, k === pages.length - 1) + (k === pages.length - 1 ? exNote : ''), k ? '' : 'goal'));
+      + draw() + exNote, 'goal')];
   };
 
   /* Page 2+: cards grouped by priority. Retirement gets a wide card. Each card has an optional note you type in the preview
@@ -3893,7 +3897,7 @@ th.cr{position:relative}
     const R = Sx.goals.find(g => g.name === 'Retirement') || Sx.goals.find(g => g.type === 'retirement'), L = Sx.future;   /* SIPs stop at self's retirement */   /* the order SIPs are given out (Section 5), top first */
     const covered = FP.cp.goalList(c).filter(g => { const a = Sx.goals.find(x => x.name === g.name); return a && !F[g.name] && !(a.due && a.gap > 1); });
     const row = g => `<tr><td><div class="gn">${il(FP.art.goalKey(g), 22, 0)}${FP.cp.goalName(g)}</div>${g.k < g.n && R ? `<small>SIP till ${MON[R.mon - 1]} ${R.year}, then it grows untouched</small>` : ''}</td>
-      <td class="dt">${MON[g.mon - 1]} ${g.year}</td><td class="n">${S(g.gapFV)}</td><td><small style="color:#4d4552">${g.fund ? 'Equity, then debt 2 yrs before each fee' : FT[g.bk] || g.bk}</small></td>
+      <td class="dt">${MON[g.mon - 1]} ${g.year}</td><td class="n">${S(g.gapFV)}</td><td><small style="color:#4d4552">${g.fund ? 'Debt for fees due in 2 yrs, equity for later' : FT[g.bk] || g.bk}</small></td>
       <td class="n">${FP.inr(g.req)}</td><td class="n">${FP.inr(g.alloc)}</td><td class="n">${g.short > 1 ? `<span class="gap">${FP.inr(g.short)}</span>` : '<span class="ok">On track</span>'}</td></tr>`;
     const rows = [];
     L.forEach((g, i) => { if (!i || L[i - 1].pri !== g.pri) rows.push({ h: 31, grp: 1, html: `<tr class="grp"><td colspan="7"><i style="background:${PC[g.pri][0]}"></i>${g.pri} priority</td></tr>` }); rows.push({ h: g.k < g.n && R ? 64 : 34, html: row(g) }); });
@@ -4491,6 +4495,7 @@ th.cr{position:relative}
 })();
 </script>
 <script>
+
 
 
 
