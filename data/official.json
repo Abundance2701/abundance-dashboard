@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-21T19:51:15Z",
+ "updated": "2026-12-22T09:35:29Z",
  "items": [
+  {
+   "src": "NSE",
+   "title": "Trading holidays for the calendar year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78112.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Corrigendum to Circular on Listing & Trading of Equity Shares pursuant to Bonus Issue of Bosch Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78106.pdf",
+   "date": "2026-12-22",
+   "important": true
+  },
   {
    "src": "SEBI",
    "title": "Cautionary Notice to Public regarding unregulated platforms offering fractional ownerships in real estate",
@@ -30,163 +44,16 @@
    "important": false
   },
   {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78100.pdf",
-   "date": "2026-12-21",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Common Advertisement Code for Specified SEBI Regulated Entities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COMP78097.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "DIVIDEND: Adjustment of Futures and Options contracts in the security GAIL",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78096.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing & Trading of Equity Shares pursuant to Bonus Issue of Bosch Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78095.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78094.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Dasra Healthcare Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78093.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78092.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78091.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78090.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78089.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Early redemption facility for SGBs held in Physical Mode - January 2027 - March 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78088.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78087.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Alps Digital Devices Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78086.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicable MWPL, TM, FII/FPI & MF Limits",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78085.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in ISIN - Bosch Limited (BOSCHLTD)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78084.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Shifting of trading in Securities to Z Category",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78083.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78082.zip",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78081.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Adjustment of Futures and Options contracts in the security BOSCH LIMITED (BOSCHLTD)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78080.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Early Pay-in of Securities for Bosch Limited (BOSCHLTD)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78070.pdf",
-   "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of Motilal Oswal Nifty Energy Index Fund NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78068.pdf",
-   "date": "2026-12-21",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "171<sup>st</sup> Special SLBC Meeting for the State of Rajasthan",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64225",
-   "date": "2026-12-19",
+   "src": "SEBI",
+   "title": "Judgment dated 18.12.2026 passed by the Hon’ble SEBI Special Court, Mumbai in SEBI Special Case No. 35 of 2015 – SEBI v Prakash Fotran Softech Ltd and Anr.",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/judgment-dated-18-12-2026-passed-by-the-hon-ble-sebi-special-court-mumbai-in-sebi-special-case-no-35-of-2015-sebi-v-prakash-fotran-softech-ltd-and-anr-_106403.html",
+   "date": "2026-12-18",
    "important": false
   },
   {
    "src": "SEBI",
-   "title": "Judgment dated 18.12.2026 passed by the Hon’ble SEBI Special Court, Mumbai in SEBI Special Case No. 35 of 2015 – SEBI v Prakash Fotran Softech Ltd and Anr.",
-   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/judgment-dated-18-12-2026-passed-by-the-hon-ble-sebi-special-court-mumbai-in-sebi-special-case-no-35-of-2015-sebi-v-prakash-fotran-softech-ltd-and-anr-_106403.html",
+   "title": "Judgment dated 18.12.2026 passed by the Hon’ble SEBI Special Court, Mumbai in SEBI Special Case No. 58 of 2016 - SEBI v. Prakash Ceramics Limited & Anr.",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/judgment-dated-18-12-2026-passed-by-the-hon-ble-sebi-special-court-mumbai-in-sebi-special-case-no-58-of-2016-sebi-v-prakash-ceramics-limited-and-anr-_106390.html",
    "date": "2026-12-18",
    "important": false
   },
@@ -292,19 +159,19 @@
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   7
+   8
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   3
+   2
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   23,
-   21
+   3,
+   3
   ]
  },
  "errors": []
