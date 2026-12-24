@@ -10,6 +10,7 @@
    GET  ?nseping=1          → no passcode; can this server reach NSE's MCP? (was /api/nse-ping; merged here because
                               the free Vercel plan allows only 12 server functions)
    GET                      → { items: { key: { v, t } } }  every saved setting
+   GET  ?one=big_…          → { item: { v, t } }  one large data set (not included in the list above)
    POST { set: { key: { v, t } }, del: { key: t } }
                             → saves; a value only replaces the stored one if its time t is newer (last edit wins)
 
@@ -66,7 +67,7 @@ async function zohoScopes() {
 }
 async function backup(reason) {
   const folder = WD_FOLDER(); if (!folder) throw new Error('WORKDRIVE_BACKUP_FOLDER is not set in Vercel.');
-  const r = await sb('kv?select=k,v,t,deleted,updated_at&limit=' + MAX_KEYS);
+  const r = await sb('kv?select=k,v,t,deleted,updated_at&k=not.like.big_*&limit=' + MAX_KEYS);
   if (!r.ok) throw new Error('Supabase said ' + ((r.j && r.j.code) || r.status));
   const day = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const file = JSON.stringify({ app: 'Abundance dashboard settings backup', made: new Date().toISOString(), reason, rows: r.j || [] }, null, 1);
@@ -118,8 +119,18 @@ module.exports = async (req, res) => {
     if (!Z.passcodeOk(req)) return Z.reply(res, 401, { error: 'Passcode missing or wrong.' });
     if (!URL_() || !KEY_()) return Z.reply(res, 500, { error: 'Cloud storage is not set up in Vercel.' });
 
+    // Large data sets (keys starting "big_", e.g. the Stock Shortlist's data) are fetched one at a time and never sent
+    // with everyone's settings or included in the weekly backup: they can be rebuilt by their own job.
+    const one = req.method === 'GET' ? String((req.query && req.query.one) || '') : '';
+    if (one) {
+      if (!/^big_[a-z0-9_]{1,60}$/.test(one)) return Z.reply(res, 400, { error: 'Bad key.' });
+      const r = await sb('kv?select=v,t&deleted=is.false&k=eq.' + one);
+      if (!r.ok) return Z.reply(res, 502, { error: 'Supabase said ' + ((r.j && r.j.code) || r.status) });
+      const row = (r.j || [])[0];
+      return Z.reply(res, 200, { item: row ? { v: row.v, t: Number(row.t) } : null });
+    }
     if (req.method === 'GET') {
-      const r = await sb('kv?select=k,v,t,deleted&limit=' + MAX_KEYS);
+      const r = await sb('kv?select=k,v,t,deleted&k=not.like.big_*&limit=' + MAX_KEYS);
       if (!r.ok) return Z.reply(res, 502, { error: 'Supabase said ' + ((r.j && r.j.code) || r.status) });
       const items = {};
       for (const row of r.j || []) if (!String(row.k).startsWith('__')) items[row.k] = row.deleted ? { del: true, t: Number(row.t) } : { v: row.v, t: Number(row.t) };

@@ -17,7 +17,8 @@
     'ab_schemes', 'ab_cats', 'ab_cover_on_v2', 'pg_greet',
     'abundance-cat-overrides', 'abundance-fund-sort', 'abundance-redemption-sort',
     'pulse_filter', 'pulse_idx', 'pulse_lfilt', 'pulse_rng', 'pulse_view',
-    'mt_step_v4', 'fp:sort', 'fp:offHide'
+    'mt_step_v4', 'fp:sort', 'fp:offHide',
+    'abundance_stock_notes_v1', 'abundance_stock_paper_v1', 'abundance_stock_prefs_v1'
   ];
   var PASS = 'pg_mailkey', META = '__sync_t', API = '/api/store';
   var isSynced = function (k) { return SYNC.indexOf(k) > -1; };
