@@ -1,264 +1,33 @@
 {
- "updated": "2026-12-23T17:25:37Z",
+ "updated": "2026-12-24T09:26:10Z",
  "items": [
+  {
+   "src": "NSE",
+   "title": "Mock trading on Saturday, December 26, 2026 - No new version release",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CD78199.pdf",
+   "date": "2026-12-24",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Mock trading on Saturday, December 26,2026 - No new version release",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMTR78194.pdf",
+   "date": "2026-12-24",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Interest Rate Derivatives contracts of Government of India (GOI) securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CD78187.pdf",
+   "date": "2026-12-24",
+   "important": true
+  },
   {
    "src": "SEBI",
    "title": "Framework for deployment of funds by Clearing Corporations",
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
    "date": "2026-12-23",
    "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78190.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Ujin Pharma Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78188.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trading of Rights Entitlements pursuant to Rights Issue of Camlin Fine Sciences Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78186.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Harit Industries Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78185.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78184.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Streamlining EOD information dissemination related to Bhavcopy - Update",
-   "url": "https://nsearchives.nseindia.com/content/circulars/MSD78183.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of APPL Containers Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78182.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Carlsberg India Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78181.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Hotel Polo Towers Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78180.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Advisory on publication and dissemination of information relating to Grey Market Premium",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COMP78179.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Algo Provider Empanelment for providing Algorithmic Trading Solutions",
-   "url": "https://nsearchives.nseindia.com/content/circulars/INVG78178.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Revised MWPL, Participant, Institutional & Non-Institutional Client Limits for BOSCHLTD",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78177.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure under IBC",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78176.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78175.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78172.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Cancellation of shifting of securities to Z Category",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78170.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "EGR - Settlement Holidays for the Calendar Year 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/EGR78169.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "DIVIDEND: Adjustment of Futures and Options contracts in the security IOC",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78168.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "COMMODITY DERIVATIVES - SETTLEMENT SCHEDULE FOR JANUARY 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COM78166.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Consolidation of Equity Shares - Mittal Life Style Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78165.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of units issued by Nippon Life India Asset Management Limited (Nippon India Nifty India Defence ETF)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78163.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Contingency Drill / Mock Trading schedule for 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/MSD78162.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "SLBS - Settlement Calendar for January 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78161.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in symbol of TCI Express Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78160.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78159.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Settlement calendar for January 2027 - Debt Segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/DS78158.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Settlement calendar for January 2027 - Capital Market Segment of T+1 & T+0 settlement",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78157.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Revised list of Approved Securities and Banks",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78154.zip",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trading holidays for the calendar year 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/EGR78147.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "CDS - MONTHLY SETTLEMENT SCHEDULE FOR JANUARY 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CD78145.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "F&O MONTHLY SETTLEMENT SCHEDULE FOR JANUARY 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78144.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Trading Holidays for the calendar year 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78143.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78142.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Launch of HDFC BSE Capital Markets ETF NFO on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78130.pdf",
-   "date": "2026-12-23",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Nippon India Nifty India Defence Index Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78119.pdf",
-   "date": "2026-12-23",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "EGR - Interactive Connectivity Parameters - CA Certificate Update",
-   "url": "https://nsearchives.nseindia.com/content/circulars/EGR78105.pdf",
-   "date": "2026-12-23",
-   "important": false
   },
   {
    "src": "SEBI",
@@ -373,8 +142,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   48,
-   47
+   8,
+   7
   ]
  },
  "errors": []
