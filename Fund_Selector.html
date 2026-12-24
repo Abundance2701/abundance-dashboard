@@ -91,6 +91,8 @@
   td.fund{text-align:left; font-weight:600; white-space:normal; min-width:230px; max-width:300px;}
   .fname{cursor:pointer; text-decoration:underline dotted #b8b0bd;}
   .fund-meta{display:block; font-size:11px; font-weight:400; color:var(--muted); margin-top:1px;}
+  .brok{cursor:pointer;} .brok:hover{text-decoration:underline;} .brok.empty{opacity:.55;}
+  .brokin{font:inherit; font-size:11px; width:130px; padding:1px 5px; border:1px solid #c9d6cd; border-radius:5px; color:var(--ink,#333);}
   td.cat{white-space:normal; max-width:150px; color:var(--secondary); font-size:12.5px; font-weight:600; text-align:left;}
   .up{color:var(--up); font-weight:600;} .down{color:var(--down); font-weight:600;} .na{color:#b8b2bb;} .warn{color:#a06d00;}
   .rank{display:inline-block; min-width:22px; padding:2px 5px; border-radius:6px; background:var(--dark); color:#fff; font-size:11.5px; font-weight:700; font-family:Montserrat, sans-serif; text-align:center;}
@@ -1445,6 +1447,25 @@ function toggleStar(name, ck) {
 }
 function refreshStarBtn() { const n = Object.keys(getStars()).length; $('starBtn').textContent = `★ Starred funds (${n})`; }
 const starBtnHtml = (o, big = '') => { const on = isStarred(o.name); return `<button type="button" class="starbtn ${big} ${on ? 'on' : ''}" data-star="${o.code}" title="${on ? 'Starred: click to remove' : 'Star this fund to find it quickly'}" aria-label="${on ? 'Remove star' : 'Star this fund'}">${on ? '★' : '☆'}</button>`; };
+// Brokerage note per fund (typed by the user; kept in this browser, like stars). Same note for every plan of a fund.
+const BROK_KEY = 'abundance_brokerage_v1';
+function getBrok() { try { const v = JSON.parse(localStorage.getItem(BROK_KEY)); if (v && typeof v === 'object') return v; } catch (e) {} return {}; }
+function setBrok(name, txt) {
+  const B = getBrok(), k = holdKey(name); if (!k) return;
+  txt = String(txt || '').trim(); if (txt) B[k] = { n: name, v: txt, t: Date.now() }; else delete B[k];
+  try { localStorage.setItem(BROK_KEY, JSON.stringify(B)); } catch (e) { setStatus('Could not save the brokerage note in this browser.', true); }
+}
+const brokOf = name => { const b = getBrok()[holdKey(name)]; return b ? b.v : ''; };
+const brokHtml = o => { const v = brokOf(o.name); return ` | <span class="brok ${v ? '' : 'empty'}" data-brok="${o.code}" title="Click to ${v ? 'edit' : 'add'} the brokerage">Brokerage: ${v ? esc(v) : 'add'}</span>`; };
+function editBrok(el) {
+  const R = RESULTS[activeCat], o = R && R.funds.find(f => String(f.code) === el.dataset.brok); if (!o) return;
+  const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'brokin'; inp.value = brokOf(o.name); inp.placeholder = 'e.g. 0.85%';
+  el.replaceWith(inp); inp.focus(); inp.select();
+  let done = false; const finish = save => { if (done) return; done = true; if (save) setBrok(o.name, inp.value); render(); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } });
+  inp.addEventListener('blur', () => finish(true));
+  inp.addEventListener('click', e => e.stopPropagation());
+}
 const shownFunds = R => starOnly ? R.funds.filter(o => isStarred(o.name)) : R.funds;
 function render() {
   const R = RESULTS[activeCat]; if (!R) return;
@@ -1465,7 +1486,7 @@ function render() {
   const brow = `<tr class="bench"><td class="c sk1">—</td><td class="fund sk2">${esc(R.yardLabel)}<span class="fund-meta">${R.isPeer ? 'Middle fund of the category, month by month (no free index data)' : R.broad ? 'Broad reference only' : 'Category index (Tier 1)'}</span></td>${showCat ? '<td></td>' : ''}<td>—</td>${cols.map(c => `<td class="${cc(c)}">${c.y ? c.y() : na}</td>`).join('')}</tr>`;
   const body = eqOnly ? `<tr><td colspan="${cols.length + 3}" class="l" style="padding:16px">Style, bets and market phases are available for equity categories with an official index.</td></tr>` :
     !funds.length && starOnly ? `<tr><td colspan="${cols.length + 3 + (showCat ? 1 : 0)}" class="l" style="padding:16px">No starred funds in ${esc(R.label)} yet. Untick <b>Starred only</b>, then click ☆ next to a fund's name to star it.</td></tr>` :
-    funds.map((o, i) => `<tr><td class="c sk1">${starBtnHtml(o)}<span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="fund sk2"><span class="fname" data-code="${o.code}">${esc(o.name)}</span>${VALIDATION_FLAGS[o.code] ? ` <span class="warn" title="${esc(VALIDATION_FLAGS[o.code])}">⚠</span>` : ''}<span class="fund-meta">${o.hist < 36 ? '<span class="warn">Under 3 years · </span>' : ''}since ${fmtDate(o.since)}</span></td>${showCat ? `<td class="cat">${esc(o.cat)}</td>` : ''}<td>${crore(o.aum)}<span class="fund-meta">${o.aumQ ? esc(aumPeriodLabel(o.aumQ)) : ''}</span></td>${cols.map(c => `<td class="${cc(c)}"${c.heat ? ` style="${heatBg(c.heat(o))}"` : ''}>${c.cell(o)}</td>`).join('')}</tr>`).join('');
+    funds.map((o, i) => `<tr><td class="c sk1">${starBtnHtml(o)}<span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="fund sk2"><span class="fname" data-code="${o.code}">${esc(o.name)}</span>${VALIDATION_FLAGS[o.code] ? ` <span class="warn" title="${esc(VALIDATION_FLAGS[o.code])}">⚠</span>` : ''}<span class="fund-meta">${o.hist < 36 ? '<span class="warn">Under 3 years · </span>' : ''}since ${fmtDate(o.since)}${R.plan !== 'Direct' ? brokHtml(o) : ''}</span></td>${showCat ? `<td class="cat">${esc(o.cat)}</td>` : ''}<td>${crore(o.aum)}<span class="fund-meta">${o.aumQ ? esc(aumPeriodLabel(o.aumQ)) : ''}</span></td>${cols.map(c => `<td class="${cc(c)}"${c.heat ? ` style="${heatBg(c.heat(o))}"` : ''}>${c.cell(o)}</td>`).join('')}</tr>`).join('');
   $('tbl').innerHTML = `<thead>${head}</thead><tbody>${brow}${body}</tbody>`;
   let when;
   if (view === 'ret') when = `to <b>${fmtDate(R.D0)}</b>`;
@@ -1501,6 +1522,8 @@ $('modal').addEventListener('click', e => { const sb = e.target.closest('[data-s
   const cb = e.target.closest('[data-cmpadd]'); if (cb) CMP.open(cb.dataset.cmpadd); });
 $('tbl').addEventListener('click', e => {
   const sb = e.target.closest('[data-star]'); if (sb) { starFromLab(sb.dataset.star); return; }
+  const bk = e.target.closest('[data-brok]'); if (bk) { editBrok(bk); return; }
+  if (e.target.closest('.brokin')) return;
   const n = e.target.closest('.fname'); if (n) { openDetail(n.dataset.code); return; }
   const th = e.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k;
   const col = columns(view, RESULTS[activeCat]).find(c => c.k === k);
