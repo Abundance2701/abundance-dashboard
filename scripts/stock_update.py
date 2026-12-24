@@ -76,13 +76,20 @@ def dalal():
         for i, r in rows.items(): out.setdefault(i, {}).update(r)
         log[f'rows_{k}'] = len(rows)
     log['dalal_as_of'] = (meta.get('snapshot') or {}).get('computed_at') or meta.get('as_of')
-    for cols in (['op_gnpa_ratio', 'op_nnpa_ratio', 'op_net_interest_margin', 'op_casa_ratio'],):
-        try:
-            rows, _ = screen(cols, {'index': INDEX, 'company_type': 'bank'})
-            for i, r in rows.items(): out.setdefault(i, {}).update({c: r.get(c) for c in cols})
-            log['bank_rows'] = len(rows)
-        except RuntimeError as e: log['notes'].append('bank columns: ' + str(e)[:250])
     return out
+
+def bank_npa(D):
+    """Latest quarter's gross and net NPA per bank (1 credit each), so this runs once a month, not every time."""
+    out = {}
+    for r in D:
+        if r.get('type') != 'bank' or not r.get('s'): continue
+        try:
+            q = req(f"/stocks/{urllib.request.quote(r['s'], safe='')}/financials?period_type=quarterly&limit=1&fields=asset_quality,capital_adequacy")['data']['periods'][0]
+            a = q.get('asset_quality') or {}
+            out[r['isin']] = {'q': q.get('period_end'), 'gnpa': a.get('gross_npa_pct'), 'nnpa': a.get('net_npa_pct')}
+        except (RuntimeError, IndexError, KeyError) as e: log['notes'].append('npa ' + r['s'] + ' ' + str(e)[:80])
+        time.sleep(.8)
+    log['bank_npa'] = len(out); return out
 
 def insiders(days=90):
     rows, cur = [], None
