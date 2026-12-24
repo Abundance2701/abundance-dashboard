@@ -20,8 +20,8 @@ CYCLICAL = {'metals', 'cement', 'oilgas', 'chem', 'realty', 'auto'}
 FIXED = {'BOSCHLTD': ('Auto Components', 'L'), 'EMBASSY': ('Realty', 'M'), 'BAGMANE': ('Realty', 'S'), 'BIRET': ('Realty', 'S')}
 MARKET = {'market', 'open market', 'open market purchases', 'open market sale', 'market purchase', 'market sale'}
 
-OWNS_LENDER = {'GRASIM', 'GODREJIND', 'ASHOKLEY', 'M&M', 'TVSMOTOR', 'LT'}   # group accounts include a loan book
-HOLDCO = {'BAJAJHLDNG', 'TATAINVEST', 'MFSL'}                                # value comes from shares they own
+OWNS_LENDER = {'GRASIM', 'GODREJIND', 'ASHOKLEY', 'M&M', 'TVSMOTOR', 'LT', 'BAJAJ-AUTO', 'KIRLOSENG'}   # group accounts include a loan book
+HOLDCO = {'BAJAJHLDNG', 'TATAINVEST', 'MFSL', 'BAJAJFINSV', 'CHOLAHLDNG'}                                # value comes from shares they own
 
 def scale(x, lo, hi):
     """0 at lo, 100 at hi, straight line between, clipped. lo may be above hi (then lower is better)."""
@@ -41,6 +41,7 @@ def build(raw, npa, flows, holdings):
     fl = {f['isin']: f for f in flows['stocks']}
     trades, untyped, seen = {}, {}, set()
     for t in raw['insiders']:
+        if not t.get('isin'): continue
         key = tuple(t.get(k) for k in ('isin', 'person_name', 'side', 'shares', 'value_inr', 'trade_from', 'trade_to', 'mode'))
         if key in seen: continue
         seen.add(key)
@@ -49,7 +50,13 @@ def build(raw, npa, flows, holdings):
         if str(t.get('mode') or '').strip().lower() in MARKET and not t.get('own_account_transfer') and t.get('value_inr') and t.get('side') in ('buy', 'sell'):
             trades.setdefault(t['isin'], {'buy': 0.0, 'sell': 0.0})[t['side']] += t['value_inr']
     N = raw['px'].get('^CRSLDX') or {}
-    out = [one(r, raw, npa, ind, fl, trades, untyped, N) for r in raw['stocks']]
+    out, failed = [], 0
+    for r in raw['stocks']:
+        if not r.get('s') or not r.get('isin'): failed += 1; continue
+        r['n'] = r.get('n') or r['s']
+        try: out.append(one(r, raw, npa, ind, fl, trades, untyped, N))
+        except (TypeError, ValueError, ZeroDivisionError, KeyError, IndexError) as e: failed += 1; print('one company could not be scored:', type(e).__name__)
+    if failed > 10: raise RuntimeError(f'{failed} companies could not be scored')
     return {'v': 1, 'asof': N.get('d'), 'run': raw['log']['run'], 'filings': raw['log'].get('dalal_as_of'), 'flows': flows.get('cur'),
             'n500': {k: N.get(k) for k in ('px', 'r6m', 'r1y')}, 'stocks': out}
 
@@ -58,8 +65,8 @@ def one(r, raw, npa, ind, fl, trades, untyped, N):
     p, y, f = raw['px'].get(s) or {}, raw['yfin'].get(s) or {}, fl.get(isin)
     industry, cap = ind.get(isin) or FIXED.get(s) or ('Other', 'S')
     g = IND2G.get(industry, 'other')
-    fee = typ == 'nbfc' and g == 'capmkt'     # fund houses, brokers, exchanges: registered as finance companies but not lenders
-    lender, fin = typ in ('bank', 'nbfc') and not fee, r.get('sector') == 'Financial Services' or s in OWNS_LENDER
+    fee = typ == 'nbfc' and g == 'capmkt' or typ == 'general' and (g == 'capmkt' or r.get('sector') == 'Financial Services')     # fund houses, brokers, exchanges: registered as finance companies but not lenders
+    lender, fin = typ in ('bank', 'nbfc') and not fee, r.get('sector') == 'Financial Services' or fee or s in OWNS_LENDER
     flags, out_, ns = [], [], []
     M = {}                                    # measure id -> [value, score]
     def put(k, v, sc): M[k] = [None if v is None else round(v, 4), sc]; return sc
@@ -71,14 +78,21 @@ def one(r, raw, npa, ind, fl, trades, untyped, N):
     usd = bool(yn and dn and 0 < yn / dn < .03)
     # Price series broken by a demerger or an unadjusted bonus
     w = p.get('w') or []
-    drop = min((b / a - 1 for a, b in zip(w, w[1:])), default=0)
+    drop = min((b / a - 1 for a, b in zip(w, w[1:]) if a and b), default=0)
     a1, b1 = p.get('r1y'), r.get('return_1y')
-    clash = a1 is not None and b1 is not None and not 1 / 1.2 < (1 + a1) / (1 + b1) < 1.2
+    clash = a1 is not None and b1 is not None and b1 > -1 and not 1 / 1.2 < (1 + a1) / (1 + b1) < 1.2
+    h1, h2 = p.get('hi52'), r.get('week52_high')
+    clash = clash and (drop < -.25 or bool(h1 and h2 and not 1 / 1.15 < h1 / h2 < 1.15))      # a date offset alone is not a break
+    c3, a3 = r.get('return_cagr_3y'), p.get('r3y')
+    older = a3 is not None and c3 is not None and c3 > -1 and not .5 < (1 + a3) / (1 + c3) ** 3 < 2   # break older than the 2-year weekly series
+    a5, c5 = p.get('r5y'), r.get('return_cagr_5y')
+    older5 = a5 is not None and c5 is not None and c5 > -1 and not .4 < (1 + a5) / (1 + c5) ** 5 < 2.5
     split = drop < -.30 and b1 is None and (p.get('n') or 0) > 260
     if clash:                                 # use DalalOS's own adjusted figures instead
         p = {**p, 'px': r.get('price'), 'sma50': r.get('sma_50'), 'sma200': r.get('sma_200'), 'sma200_1m': None, 'r6m': r.get('return_6m'), 'r1y': b1}
         flags.append(['i', 'Yahoo has not adjusted this price history properly, so the trend uses DalalOS figures and no chart is shown.'])
-    if clash or split or drop < -.35: p = {**p, 'dd5y': None, 'r3y': None}
+    if clash or split or older or drop < -.35: p = {**p, 'dd5y': None, 'r3y': None}
+    elif older5: p = {**p, 'dd5y': None}
     if clash or split: p = {**p, 'w': [], 'hi52': None}
 
     # ---- 1. Quality ----
@@ -104,8 +118,8 @@ def one(r, raw, npa, ind, fl, trades, untyped, N):
         ocf = [v for v in (y.get('ocf') or []) if v is not None][:3]; ni = [v for v in (y.get('ni') or []) if v is not None][:3]
         n = min(len(ocf), len(ni)); conv = None
         if n >= 2 and sum(ni[:n]) > 0: conv = sum(ocf[:n]) / sum(ni[:n])
-        elif r.get('operating_cash_flow_last_year') is not None and r.get('operating_cash_flow_preceding_year') is not None:
-            pp = (r.get('profit_after_tax_last_year') or 0) + (r.get('profit_after_tax_preceding_year') or 0)
+        elif all(r.get(k) is not None for k in ('operating_cash_flow_last_year', 'operating_cash_flow_preceding_year', 'profit_after_tax_last_year', 'profit_after_tax_preceding_year')):
+            pp = r['profit_after_tax_last_year'] + r['profit_after_tax_preceding_year']
             if pp > 0: conv = (r['operating_cash_flow_last_year'] + r['operating_cash_flow_preceding_year']) / pp
         parts = [(40, put('roce', roce, scale(roce, .08, .25)))]
         if s in OWNS_LENDER:
@@ -138,7 +152,7 @@ def one(r, raw, npa, ind, fl, trades, untyped, N):
         if pc is None and len(yni) == 4 and yni[0] and yni[3] and yni[3] > 0 and yni[0] > 0: pc = (yni[0] / yni[3]) ** (1 / 3) - 1; fill.append('profit')
         if fill: flags.append(['i', f"3-year {' and '.join(fill)} growth comes from Yahoo, as DalalOS had no figure."])
     if pc is not None and pc > 5: pc = None    # impossible figure with nothing to check it against
-    if pc is not None and pc > .5: flags.append(['i', f'Profit grew {pc*100:.0f}% a year from a low base three years ago. Do not expect that to continue.'])
+    if pc is not None and pc > .5: flags.append(['i', f'Profit grew {pc*100:.0f}% a year for three years. Growth this fast rarely lasts.'])
     jump = rc is not None and rc > .30
     lim = lambda sc: None if sc is None else min(sc, 70) if jump else sc
     G = blend([(35, put('rc3', rc, lim(scale(rc, 0, .20)))), (40, put('pc3', pc, lim(scale(pc, 0, .25)))), (25, put('pttm', pt, scale(pt, -.10, .25)))])
@@ -147,6 +161,7 @@ def one(r, raw, npa, ind, fl, trades, untyped, N):
     if 'ttm_revision_status' in ca: flags.append(['i', 'The company revised some past results, so recent growth may be slightly off.'])
     if set(ca) - {'ttm_revision_status'}: flags.append(['i', 'Growth is measured from an unusually small base or a past loss, so read it with care.'])
     e0, e1 = (y.get('eq') or [None])[0], (y.get('eq') + [None, None])[1] if y.get('eq') else None
+    if e0 and e1 and yn and e0 - e1 <= yn: e1 = None      # ordinary retained profit explains the rise
     eqj = max([v / b for v, b in ((r.get('equity_latest'), e0), (e0, e1)) if v and b and b > 0 and not usd], default=0)
     if eqj > 1.6: flags.append(['i', 'Net worth jumped, probably from new shares or a merger. Past averages may flatter it.'])
     q = r.get('quarterly_net_income_growth_yoy')
@@ -157,7 +172,9 @@ def one(r, raw, npa, ind, fl, trades, untyped, N):
     pe = r.get('pe') or (price / eps if eps and eps > 0 and price else None)
     pex = r.get('pe_ex_exceptional')
     pe2, pe3 = price / eps if eps and eps > 0 and price else None, ratio(r.get('mcap'), pat)
-    if pe and pe2 and abs(pe / pe2 - 1) > .15 and pe3 and abs(pe2 - pe3) < abs(pe - pe3): pe, pex = pe2, None if pex and abs(pex / pe - 1) < .03 else pex
+    if pe and pe2 and abs(pe / pe2 - 1) > .15 and pe3 and abs(pe2 - pe3) < abs(pe - pe3):
+        flags.append(['i', f'P/E worked out from the last 12 months ({pe2:.0f}), as the reported one ({pe:.0f}) looked out of date.'])
+        pe, pex = pe2, None if pex and abs(pex / pe - 1) < .03 else pex
     if pe and pex and pe3 and pex / pe > 1.25 and abs(pex / pe3 - 1) < .05: flags.append(['w', f'New shares were probably issued: P/E is {pex:.0f} on today’s share count, not {pe:.0f}'])
     elif pe and pex and pex / pe > 1.25: flags.append(['w', f'Profit includes one-off gains: P/E is {pex:.0f} without them, not {pe:.0f}'])
     use = max([x for x in (pe, pex) if x], default=None)
@@ -223,7 +240,7 @@ def one(r, raw, npa, ind, fl, trades, untyped, N):
     return {'s': s, 'i': isin, 'n': r['n'], 'g': g, 'ind': industry, 'cap': cap, 't': typ, 'mc': rd((r.get('mcap') or 0) / 1e7, 0), 'p': price, 'st': st, 'why': out_ or ns,
             'sc': [Q, G, V, T, B], 'm': M, 'fl': flags,
             'x': {'pe': rd(use, 1), 'pb': rd(r.get('pb'), 2), 'roe': rd(r.get('roe')), 'dy': rd(r.get('dividend_yield')), 'pl': pl, 'ph': r.get('promoter_pct'), 'r1y': rd(p.get('r1y')), 'r3y': rd(p.get('r3y')),
-                  'dd': rd(p.get('dd5y'), 3), 'vol': rd(p.get('vol'), 3), 'hi': rd(px / p['hi52'] - 1 if px and p.get('hi52') else None, 3), 'rsi': rd(rsi, 0), 'tb': rd(tb / 1e7, 1), 'ts': rd(ts / 1e7, 1),
+                  'dd': rd(p.get('dd5y'), 3), 'n': p.get('n'), 'vol': rd(p.get('vol'), 3), 'hi': rd(px / p['hi52'] - 1 if px and p.get('hi52') else None, 3), 'rsi': rd(rsi, 0), 'tb': rd(tb / 1e7, 1), 'ts': rd(ts / 1e7, 1),
                   'fb': f and f['buyers'], 'fs': f and f['sellers'], 'fh': f and f['holders'], 'q': rd(q, 3), 'nq': (npa.get(isin) or {}).get('q'), 'beta': rd(r.get('beta_1y'), 2)}, 'w': p.get('w')}
 
 def total(sc, w=(30, 20, 20, 20, 10)):

@@ -114,7 +114,7 @@ def yahoo(syms):
             dd = float((c / c.cummax() - 1).min())
             wk = c.resample('W-FRI').last().dropna()[-105:]
             px[n.replace('.NS', '')] = {'d': str(c.index[-1])[:10], 'px': round(last, 2), 'n': len(c), 'r1m': ago(21), 'r3m': ago(63), 'r6m': ago(126), 'r1y': ago(251),
-                'r3y': ago(755), 'sma50': float(c[-50:].mean()) if len(c) >= 50 else None, 'sma200': float(c[-200:].mean()) if len(c) >= 200 else None,
+                'r3y': ago(755), 'r5y': ago(1225), 'sma50': float(c[-50:].mean()) if len(c) >= 50 else None, 'sma200': float(c[-200:].mean()) if len(c) >= 200 else None,
                 'sma200_1m': float(c[-221:-21].mean()) if len(c) >= 221 else None, 'hi52': float(W.max()), 'dd5y': dd,
                 'vol': float(c.pct_change()[-252:].std() * 252 ** .5), 'w': [round(float(v), 2) for v in wk]}
     for a in range(0, len(names), 60): grab(names[a:a + 60])
@@ -159,6 +159,10 @@ def main():
     old = json.loads(old['item']['v']) if old['item'] else {}
     D = dalal(); ins = insiders()
     px, fin = yahoo([r['s'] for r in D.values() if r.get('s')])
+    # a safety check whose figures stop arriving must stop the update, not silently pass everyone
+    for c in ('pledged_pct', 'interest_coverage', 'profit_after_tax_ttm', 'equity_latest', 'avg_traded_value_20d'):
+        have = sum(r.get(c) is not None for r in D.values())
+        if have < .7 * len(D): raise RuntimeError(f'{c} arrived for only {have} of {len(D)} companies')
     now = time.time()
     if now - old.get('t', 0) > 27 * 86400:  # bad loans change once a quarter
         new = bank_npa(D.values())
