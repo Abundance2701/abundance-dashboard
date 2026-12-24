@@ -92,6 +92,8 @@
   td.fund{text-align:left; font-weight:600; white-space:normal; min-width:230px; max-width:300px;}
   .fname{cursor:pointer; text-decoration:underline dotted #b8b0bd;}
   .fund-meta{display:block; font-size:11px; font-weight:400; color:var(--muted); margin-top:1px;}
+  .labsearch input{font:inherit;font-size:13px;width:230px;padding:6px 10px 6px 30px;border:1.5px solid #c9d6cd;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23005826' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center;outline:none;}
+  .labsearch input:focus{border-color:#005826;box-shadow:0 0 0 3px rgba(0,88,38,.12);}
   .brok{cursor:pointer;} .brok:hover{text-decoration:underline;} .brok.empty{opacity:.55;}
   .brokin{font:inherit; font-size:11px; width:130px; padding:1px 5px; border:1px solid #c9d6cd; border-radius:5px; color:var(--ink,#333);}
   td.cat{white-space:normal; max-width:150px; color:var(--secondary); font-size:12.5px; font-weight:600; text-align:left;}
@@ -570,7 +572,8 @@ body.dragging #dropVeil{display:flex}
           <button class="tab" data-view="cost">Cost &amp; yield</button>
           <button class="tab" data-view="score">Score</button>
         </div>
-        <div style="display:flex;gap:14px;align-items:center">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <span class="labsearch"><input type="search" id="labSearch" placeholder="Search funds, e.g. defence" autocomplete="off" spellcheck="false" title="Shows only funds whose name has all the words you type"></span>
           <label class="checkline" style="padding:0" title="Show only the funds you have starred (☆ next to a fund name)"><input type="checkbox" id="starOnly"> <span style="color:#e0a000">★</span> Starred only</label>
           <label class="checkline" id="leadWrap" style="padding:0"><input type="checkbox" id="showLead" checked> Lead vs index columns</label>
           <button class="ghost" id="csvBtn" style="padding:6px 12px;font-size:12.5px">Export CSV</button>
@@ -1467,7 +1470,11 @@ function editBrok(el) {
   inp.addEventListener('blur', () => finish(true));
   inp.addEventListener('click', e => e.stopPropagation());
 }
-const shownFunds = R => starOnly ? R.funds.filter(o => isStarred(o.name)) : R.funds;
+// Search box above the table: every word typed must appear in the fund name (any order, any case; "defense" = "defence")
+let labQ = '';
+const labNorm = t => ' ' + String(t || '').toLowerCase().replace(/defense/g, 'defence').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const matchQ = name => { if (!labQ) return true; const n = labNorm(name); return labNorm(labQ).trim().split(' ').every(w => n.includes(w)); };
+const shownFunds = R => R.funds.filter(o => (!starOnly || isStarred(o.name)) && matchQ(o.name));
 function render() {
   const R = RESULTS[activeCat]; if (!R) return;
   $('resultCard').classList.remove('hide');
@@ -1486,6 +1493,7 @@ function render() {
   const head = `<tr><th class="c sk1">#</th><th class="l sk2" data-k="__name">Fund${ar('__name')}<span class="sub">click a name for detail</span></th>${showCat ? `<th class="l" data-k="__cat">Category${ar('__cat')}<span class="sub">&nbsp;</span></th>` : ''}<th data-k="__aum">AUM ₹ Cr${ar('__aum')}<span class="sub">quarterly avg</span></th>${cols.map(c => `<th data-k="${c.k}" class="${cc(c)}" title="${esc(c.tip || 'Click to sort')}">${c.label}${ar(c.k)}<span class="sub">${c.sub || '&nbsp;'}</span></th>`).join('')}</tr>`;
   const brow = `<tr class="bench"><td class="c sk1">—</td><td class="fund sk2">${esc(R.yardLabel)}<span class="fund-meta">${R.isPeer ? 'Middle fund of the category, month by month (no free index data)' : R.broad ? 'Broad reference only' : 'Category index (Tier 1)'}</span></td>${showCat ? '<td></td>' : ''}<td>—</td>${cols.map(c => `<td class="${cc(c)}">${c.y ? c.y() : na}</td>`).join('')}</tr>`;
   const body = eqOnly ? `<tr><td colspan="${cols.length + 3}" class="l" style="padding:16px">Style, bets and market phases are available for equity categories with an official index.</td></tr>` :
+    !funds.length && labQ ? `<tr><td colspan="${cols.length + 3 + (showCat ? 1 : 0)}" class="l" style="padding:16px">No ${starOnly ? 'starred ' : ''}funds in ${esc(R.label)} have “${esc(labQ)}” in their name. Clear the search box, or try another category tab above.</td></tr>` :
     !funds.length && starOnly ? `<tr><td colspan="${cols.length + 3 + (showCat ? 1 : 0)}" class="l" style="padding:16px">No starred funds in ${esc(R.label)} yet. Untick <b>Starred only</b>, then click ☆ next to a fund's name to star it.</td></tr>` :
     funds.map((o, i) => `<tr><td class="c sk1">${starBtnHtml(o)}<span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td class="fund sk2"><span class="fname" data-code="${o.code}">${esc(o.name)}</span>${VALIDATION_FLAGS[o.code] ? ` <span class="warn" title="${esc(VALIDATION_FLAGS[o.code])}">⚠</span>` : ''}<span class="fund-meta">${o.hist < 36 ? '<span class="warn">Under 3 years · </span>' : ''}since ${fmtDate(o.since)}${R.plan !== 'Direct' ? brokHtml(o) : ''}</span></td>${showCat ? `<td class="cat">${esc(o.cat)}</td>` : ''}<td>${crore(o.aum)}<span class="fund-meta">${o.aumQ ? esc(aumPeriodLabel(o.aumQ)) : ''}</span></td>${cols.map(c => `<td class="${cc(c)}"${c.heat ? ` style="${heatBg(c.heat(o))}"` : ''}>${c.cell(o)}</td>`).join('')}</tr>`).join('');
   $('tbl').innerHTML = `<thead>${head}</thead><tbody>${brow}${body}</tbody>`;
@@ -1498,7 +1506,7 @@ function render() {
   else if (view === 'cost') when = `expense ratio: AMFI, <b>${TER && TER.asof ? fmtDate(Date.parse(TER.asof)) : (TER ? 'not loaded yet' : 'loading…')}</b>` + (YTM_CATS.has(R.ck) ? ` · YTM: AMC monthly portfolios, <b>${YTM && YTM.asof ? fmtDate(Date.parse(YTM.asof)) : 'not added yet'}</b> (shown when the papers with a YTM cover 90%+ of the fund)` : '');
   else if (view === 'phase') when = `<b>${fmtDate(me(120))} – ${fmtDate(M0)}</b>`;
   else when = `last ${winLabel(R.W)}, <b>${fmtDate(me(R.W))} – ${fmtDate(M0)}</b>`;
-  $('meta').innerHTML = `<b>${esc(R.label)}</b> · ${R.plan} · ${starOnly ? `${funds.length} starred of ${R.funds.length}` : funds.length} funds · vs <b>${esc(R.yardLabel)}</b> · ${when}`;
+  $('meta').innerHTML = `<b>${esc(R.label)}</b> · ${R.plan} · ${labQ || starOnly ? `${funds.length} ${starOnly ? 'starred ' : ''}${labQ ? `matching “${esc(labQ)}” ` : ''}of ${R.funds.length}` : funds.length} funds · vs <b>${esc(R.yardLabel)}</b> · ${when}`;
   $('intro').innerHTML = (hybStyle ? (R.funds.some(o => o.hold && o.hold.mx) ? INTRO.hybMix : INTRO.hybStyle) : INTRO[view]).replace('__ASOF__', HOLD && HOLD.asof ? esc(HOLD.asof) : '—');
   const notes = [];
   if (R.plan === 'Regular') notes.push('Regular plans carry a higher expense ratio and the index has none (median gap to Direct: 1.2 pts a year, AMFI 30/10/2026).');
@@ -1512,6 +1520,7 @@ $('views').addEventListener('click', e => { const b = e.target.closest('[data-vi
 $('catTabs').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; activeCat = b.dataset.cat; render(); });
 $('showLead').addEventListener('change', e => { showLead = e.target.checked; render(); });
 $('starOnly').addEventListener('change', e => { starOnly = e.target.checked; render(); });
+$('labSearch').addEventListener('input', e => { labQ = e.target.value.trim(); if (activeCat && RESULTS[activeCat]) render(); });
 function starFromLab(code) {
   const R = RESULTS[activeCat], o = R && R.funds.find(f => String(f.code) === String(code)); if (!o) return;
   const on = toggleStar(o.name, activeCat === '__other' ? (catKeyOf(o.r) || null) : activeCat);
