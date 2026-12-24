@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/sync.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#005826">
+<title>Stock Shortlist</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2724%27%20fill%3D%27%23F9B738%27/%3E%3Ctext%20x%3D%2750%27%20y%3D%2772%27%20font-family%3D%27Montserrat%2CArial%2Csans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2766%27%20fill%3D%27%2300401c%27%20text-anchor%3D%27middle%27%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#005826;--g2:#00401c;--br:#934E32;--au:#F9B738;--bg:#F0F8FF;--dk:#39293E;--ln:#d9e4e0;--mut:#5d5663;--soft:#e6f1ea;--warn:#fff4dc;--bad:#fbe9e3;--h:'Montserrat',Arial,sans-serif;--b:Calibri,Carlito,'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.45 var(--b);background:var(--bg);color:var(--dk);padding-bottom:70px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+h1,h2,h3{font-family:var(--h);line-height:1.25}
+header.top{background:var(--g);color:#fff;padding:14px 20px 0}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-size:21px;font-weight:800}
+.asof{font-size:14px;opacity:.9;margin-top:2px}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;color:#d5e8dc;font:700 14px var(--h);padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--g2)}
+main{padding:18px 20px}
+.lead{font-size:16px;margin-bottom:14px;max-width:760px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--ln);background:#fff;border-radius:999px;padding:6px 13px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+select,input[type=text],input[type=number],input[type=search],textarea{border:1.5px solid var(--ln);border-radius:9px;background:#fff;padding:7px 10px;max-width:100%}
+:focus-visible{outline:3px solid var(--au);outline-offset:2px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:9px 15px;font-weight:700}
+.btn.alt{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn.sm{padding:5px 11px;font-size:14px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.row{display:grid;grid-template-columns:34px minmax(170px,1.5fr) 62px minmax(250px,1.6fr) 92px minmax(120px,.8fr);gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+button.row:hover{border-color:var(--g)}
+.row .rk{font:800 15px var(--h);color:var(--mut);text-align:center}
+.nm{font-weight:700;font-size:16.5px;line-height:1.25}.sub{font-size:14px;color:var(--mut)}
+.score{font:800 19px var(--h);color:var(--g2);text-align:center}.score small{display:block;font:400 12.5px var(--b);color:var(--mut)}
+.pil{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.pil div{font-size:12.5px;color:var(--mut);line-height:1.2}
+.pil i{display:block;height:8px;border-radius:5px;background:#e8edf0;margin-top:3px;overflow:hidden}.pil b{display:block;height:100%;background:var(--g);border-radius:5px}
+.pil b.lo{background:var(--br)}.pil b.mid{background:var(--au)}
+.px{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.px small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;border-radius:7px;padding:3px 8px;font-size:13.5px;line-height:1.25;background:var(--soft);color:var(--g2)}
+.tag.w{background:var(--warn);color:#6b4700}.tag.b{background:var(--bad);color:#7a2e14}
+.hdr{font-size:13px;color:var(--mut);background:none;border:0;padding:0 14px 4px;margin:0}.hdr .score{font:400 13px var(--b);color:var(--mut)}.hdr .px{font-weight:400}
+details.box{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin-bottom:12px}details.box>summary{cursor:pointer;font-weight:700;color:var(--g2)}
+.wt{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:10px}.wt input{width:100%;accent-color:var(--g)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sec{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;text-align:left;width:100%;display:flex;flex-direction:column;align-items:flex-start}.sec .tag{margin-bottom:4px}.sec:hover{border-color:var(--g)}
+.sec h3{font-size:16px;margin:4px 0 6px}
+dialog{border:0;border-radius:16px;padding:0;width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;color:var(--dk);background:var(--bg)}
+dialog::backdrop{background:rgba(20,30,25,.55)}
+.dh{position:sticky;top:0;background:var(--g);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:flex-start;z-index:2}
+.dh h2{font-size:20px}.dh .x{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:9px;width:38px;height:38px;font-size:19px;flex:none}
+.db{padding:16px 18px;display:grid;gap:12px}
+.card>h3{font-size:15.5px;color:var(--g2);margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.db h3{font-size:15.5px;color:var(--g2);margin-bottom:8px}
+ul.pl{list-style:none;display:grid;gap:6px}ul.pl li{padding-left:24px;position:relative}ul.pl li::before{position:absolute;left:0;content:"•"}
+ul.good li::before{content:"✅";font-size:14px}ul.weak li::before{content:"⚠️";font-size:14px}ul.bad li::before{content:"⛔";font-size:14px}ul.todo li::before{content:"🔎";font-size:14px}
+.ms{width:100%;border-collapse:collapse}.ms td{padding:6px 4px;border-top:1px solid #eef2f3;vertical-align:middle}.ms tr:first-child td{border-top:0}.ms .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.ms .s{width:84px}
+.mini{display:block;height:8px;border-radius:5px;background:#e8edf0;overflow:hidden}.mini b{display:block;height:100%;background:var(--g)}.mini b.lo{background:var(--br)}.mini b.mid{background:var(--au)}
+.term{background:none;border:0;border-bottom:1.5px dotted var(--g);padding:0;text-align:left}
+.pt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pt span{font:800 17px var(--h);color:var(--g2)}
+label.f{display:grid;gap:4px;font-weight:700;font-size:15px}label.f textarea,label.f input,label.f select{font-weight:400;width:100%}textarea{min-height:68px;resize:vertical}
+.tw{overflow-x:auto}table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px}table.t th{font-size:13.5px;text-align:right;color:var(--mut);padding:9px 10px;border-bottom:2px solid var(--ln);white-space:nowrap}table.t td{padding:9px 10px;border-bottom:1px solid #eef2f3;text-align:right;font-variant-numeric:tabular-nums}table.t th:first-child,table.t td:first-child{text-align:left}
+.up{color:var(--g)}.dn{color:#9c3414}
+.empty{background:#fff;border:1.5px dashed var(--ln);border-radius:14px;padding:26px;text-align:center}
+#pop{position:fixed;z-index:9999;max-width:320px;background:var(--dk);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.steps div{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px}.steps b{display:block;font-family:var(--h);color:var(--g2);margin-bottom:3px}
+.stack{display:grid;gap:12px}
+a{color:var(--g)}
+@media(max-width:900px){.row{grid-template-columns:26px 1fr 56px;row-gap:9px}.row .pil{grid-column:1/-1;order:5}.row .px{grid-column:1/3;order:6;text-align:left}.row .px small{display:inline;margin-left:6px}.row .fl{grid-column:1/-1;order:7}.hdr{display:none}.two{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:14px 12px}header.top{padding:12px 12px 0}.wt{grid-template-columns:1fr 1fr}.db{padding:12px}.pil div{font-size:12px}nav button{padding:9px 10px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Stock Shortlist</h1><div class="asof" id="asof">Loading…</div>
+<nav role="tablist" id="nav"></nav></div></header>
+<main><div class="wrap" id="view"></div></main>
+<dialog id="dlg" aria-label="Details"></dialog>
+<div id="pop" role="tooltip"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const inr=(n,d=0)=>n==null?'–':'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cr=n=>n==null?'–':n>=1e5?'₹'+(n/1e5).toLocaleString('en-IN',{maximumFractionDigits:2})+' lakh Cr':'₹'+Math.round(n).toLocaleString('en-IN')+' Cr';
+const pc=(n,d=0)=>n==null?'–':(n*100).toFixed(d)+'%', sg=(n,d=0)=>n==null?'–':(n>0?'+':'')+(n*100).toFixed(d)+'%';
+const dmy=s=>s?s.slice(0,10).split('-').reverse().join('/'):'–', today=()=>new Date(Date.now()+198e5).toISOString().slice(0,10);
+const PIL=['Quality','Growth','Price','Trend','Big money'], PW=[30,20,20,20,10];
+const PEX=['Is it a good business?','Is it growing?','Are you paying a fair price?','Is the market agreeing right now?','Are funds and promoters buying?'];
+const cls=v=>v>=60?'':v>=35?'mid':'lo';
+// measure → [pillar, label, format, plain meaning]
+const x1=v=>v.toFixed(1)+'x', p0=v=>pc(v), ptx=v=>(v>0?'+':'')+v.toFixed(1)+' pts';
+const M={
+roce:[0,'ROCE',p0,'Return on capital employed: yearly profit earned on every ₹100 used in the business, before interest and tax. 20% means ₹20. Full marks at 25%, none at 8%.'],
+conv:[0,'Profit turned into cash',p0,'Cash earned from the business divided by reported profit, over about 3 years. Close to 100% or more is healthy. Low numbers mean profit exists only on paper.'],
+de:[0,'Debt to net worth',x1,'Borrowings compared with the owners’ money. 0.5x means ₹50 of debt for every ₹100 of net worth. The higher of our two sources is used.'],
+ic:[0,'Interest cover',v=>v>50?'Over 50x':x1(v),'How many times profit can pay the interest bill. Below 1.5 is dangerous. Above 8 is comfortable.'],
+roa:[0,'ROA',v=>pc(v,1),'Return on assets: profit for every ₹100 the lender has lent or invested. For banks, above 1% is good.'],
+roe:[0,'ROE',p0,'Return on equity: profit earned on every ₹100 of shareholders’ money. Above 15% is good.'],
+crar:[0,'Capital adequacy (CRAR)',v=>v.toFixed(1)+'%','The safety cushion a lender keeps for bad times. Higher is safer.'],
+nnpa:[0,'Net NPA',v=>v.toFixed(2)+'%','Bad loans left after money set aside for them. Below 0.5% is good.'],
+gnpa:[0,'Gross NPA',v=>v.toFixed(2)+'%','All bad loans as a share of total loans, before money set aside. Shown for information, not scored.'],
+rc3:[1,'Sales growth, 3 years',v=>pc(v)+' a year','Average yearly growth in sales over three years.'],
+pc3:[1,'Profit growth, 3 years',v=>pc(v)+' a year','Average yearly growth in profit over three years.'],
+pttm:[1,'Profit growth, last 12 months',v=>sg(v),'Profit in the last 12 months compared with the 12 months before.'],
+peown:[2,'P/E against its own past',v=>v.toFixed(2)+'x','Today’s P/E divided by its usual P/E over 5 years. Below 1x is cheaper than usual, above 1x is costlier.'],
+pbown:[2,'P/B against its own past',v=>v.toFixed(2)+'x','For lenders: price compared with net worth, divided by its usual level over 5 years. Below 1x is cheaper than usual.'],
+pepeer:[2,'P/E against its industry',v=>v.toFixed(2)+'x','Its P/E divided by the industry’s P/E. Below 1x is cheaper than similar companies.'],
+peg:[2,'PEG (price for growth)',v=>v.toFixed(1),'P/E divided by yearly profit growth. Growth above 25% a year counts as 25%, because it rarely lasts. Around 1 is fair. Above 3 is costly.'],
+gap200:[3,'Price against 200-day average',v=>sg(v),'The average price over 200 trading days. Being above it means the long-term direction is up.'],
+x50:[3,'50-day against 200-day average',v=>sg(v,1),'When the recent average is above the long-term one, the trend is improving.'],
+up200:[3,'200-day average, past month',v=>sg(v,1),'Whether the long-term average itself is rising.'],
+rs6:[3,'6 months against Nifty 500',v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts','How much better or worse the share did than the wider market in 6 months.'],
+rs1:[3,'1 year against Nifty 500',v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts','How much better or worse the share did than the wider market in a year.'],
+funds:[4,'Mutual funds buying or selling',v=>v>.05?'More buyers':v<-.05?'More sellers':'Balanced','How many fund schemes added shares compared with how many sold, last month.'],
+inst:[4,'FII and DII holding',ptx,'Change in the share of the company held by foreign and Indian institutions last quarter.'],
+promo:[4,'Promoter market trades, 90 days',v=>Math.abs(v)<1?'Little or none':(v>0?'Net bought ':'Net sold ')+cr(Math.abs(v)),'Only real purchases and sales in the market. Gifts, transfers and allotments are left out. “No data” means trades were reported without saying what kind they were.']};
+const GL={
+'Promoter':'The founders or main owners who control the company.','P/E':'Price to earnings: how many rupees you pay for ₹1 of yearly profit.','P/B':'Price to book: price compared with the company’s net worth. Most useful for banks.',
+'Pledged shares':'Shares promoters have given as security for a loan. If the price falls, lenders may sell them, pushing it down further. Some restrictions come from takeover loans, which are less worrying.',
+'Market cap':'The total value of all the company’s shares. Large: top 100 companies. Mid: 101 to 250. Small: the rest.','Net worth':'What the company owns minus what it owes.','RSI':'A 0–100 gauge of recent buying pressure. Above 70–75 often means it has run up quickly.',
+'Beta':'How much a share moves compared with the market. 1.5 means it usually swings one and a half times as much.','FII and DII':'Foreign and Indian institutions, such as funds and insurers.','Cyclical':'Profits rise and fall with prices or the economy. A low P/E can appear just before profits drop.',
+'Dividend yield':'Yearly dividend as a percentage of today’s price.','Order book':'Work already won but not yet done.','CASA':'Share of a bank’s deposits in current and savings accounts, which are cheap for the bank.',
+'Total return index (TRI)':'An index that includes dividends. It is the fair way to judge yourself.','Liquidity':'How easily you can sell without pushing the price down.','Stop-loss':'A price at which you decide in advance to sell. For long-term investing, a change in the business matters more than a price.'};
+let D=null,G=null,BY={},TAB='short',F={cap:'',g:'',max:4,n:25,w:null,clean:false,q:'',st:'ok'},TRI=null,HOLD=null;
+const prefs=()=>LS.get('abundance_stock_prefs_v1',{}), setPrefs=o=>LS.set('abundance_stock_prefs_v1',{...prefs(),...o});
+const notes=()=>LS.get('abundance_stock_notes_v1',{}), paper=()=>LS.get('abundance_stock_paper_v1',[]);
+const W=()=>F.w||prefs().w||PW;
+function total(sc){let a=0,b=0;W().forEach((w,i)=>{if(sc[i]!=null){a+=w*sc[i];b+=w}});return b?a/b:0}
+const sec=id=>G.sectors.find(s=>s.id===id)||G.sectors[G.sectors.length-1];
+const nice=n=>{n=n.replace(/[ ,]+(Limited|Ltd\.?)$/i,'');return n===n.toUpperCase()&&n.length>6?n.toLowerCase().replace(/(^|[\s\-&(.])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):n};
+const CAP={L:'Large',M:'Mid',S:'Small'};
+
+async function gunzip(b64){const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function load(){
+  try{
+    if(window.__STOCK__){D=await gunzip(window.__STOCK__.data);G=window.__STOCK__.guide}
+    else{
+      let k='';try{k=localStorage.getItem('pg_mailkey')||''}catch(e){}
+      if(!k)return gate();
+      const r=await fetch('/api/store?one=big_stock_v1',{headers:{'x-abundance-key':k},cache:'no-store'});
+      if(r.status===401)return gate('That passcode was not accepted. Please try again.');
+      if(!r.ok)throw new Error('The data store did not respond ('+r.status+').');
+      const j=await r.json();if(!j.item)throw new Error('No stock data has been saved yet. It appears after the first data update.');
+      const [d,g]=await Promise.all([gunzip(j.item.v),fetch('/data/sector_guide.json').then(r=>r.json())]);D=d;G=g;
+    }
+  }catch(e){$('#asof').textContent='Could not load';$('#view').innerHTML=`<div class="empty"><h2>The stock data did not load</h2><p style="margin:8px 0 14px">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`;return}
+  D.stocks.forEach(s=>{BY[s.s]=s;s.n=nice(s.n)});
+  const age=Math.floor((new Date(today())-new Date(D.asof))/864e5);
+  $('#asof').innerHTML=`Prices ${dmy(D.asof)} · Nifty 500 companies${age>5?` · <b>⚠ ${age} days old</b>`:''}`;
+  nav();show(TAB);
+}
+function gate(msg){$('#asof').textContent='Private';$('#nav').innerHTML='';$('#view').innerHTML=`<form class="empty" id="gf"><h2>Enter your dashboard passcode</h2><p style="margin:8px 0 14px">${esc(msg||'It is the same one as the Alert Editor. It stays on this device.')}</p><input type="password" id="gp" aria-label="Passcode" autocomplete="off" style="border:1.5px solid var(--ln);border-radius:9px;padding:8px 10px"> <button class="btn">Open</button></form>`;
+  $('#gf').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('pg_mailkey',$('#gp').value.trim())}catch(x){}load()}}
+const TABS={short:['Shortlist',vShort],all:['All stocks',vAll],sect:['Sectors',vSect],notes:['My reasons',vNotes],paper:['Paper portfolio',vPaper],learn:['How it works',vLearn]};
+function nav(){$('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-tab="${k}" aria-selected="${k===TAB}">${v[0]}</button>`).join('')}
+function show(t){TAB=t;nav();TABS[t][1]();window.scrollTo(0,0)}
+
+const pills=sc=>`<div class="pil">${PIL.map((n,i)=>`<div>${n}<i>${sc[i]==null?'':`<b class="${cls(sc[i])}" style="width:${Math.max(3,sc[i])}%"></b>`}</i></div>`).join('')}</div>`;
+const warns=s=>s.fl.filter(f=>f[0]==='w');
+function rowHTML(s,rk){const w=warns(s);const st=s.st==='ok'?(w.length?`<span class="tag w">${w.length} thing${w.length>1?'s':''} to check</span>`:'<span class="tag">No warnings</span>'):`<span class="tag ${s.st==='out'?'b':'w'}">${s.st==='out'?'Left out':'Not scored'}</span>`;
+  return `<button class="row" data-s="${esc(s.s)}"><span class="rk">${rk??''}</span><span><span class="nm">${esc(s.n)}</span><br><span class="sub">${sec(s.g).e} ${esc(sec(s.g).n)} · ${CAP[s.cap]||'Small'}</span></span><span class="score">${s.st==='ok'?Math.round(total(s.sc)):'–'}<small>of 100</small></span>${pills(s.sc)}<span class="px">${inr(s.p,s.p<100?2:0)}<small>${sg(s.x.r1y)} in 1 yr</small></span><span class="fl">${st}</span></button>`}
+const HDR='<div class="row hdr" aria-hidden="true"><span></span><span>Company</span><span class="score">Score</span><span>What makes up the score</span><span class="px">Price</span><span></span></div>';
+function pick(){const out=[],per={};
+  for(const s of D.stocks.filter(s=>s.st==='ok'&&(!F.cap||s.cap===F.cap)&&(!F.g||s.g===F.g)&&(!F.clean||!warns(s).length)).sort((a,b)=>total(b.sc)-total(a.sc))){
+    if(!F.g&&(per[s.g]=(per[s.g]||0)+1)>F.max)continue;out.push(s);if(out.length>=F.n)break}return out}
+function vShort(){
+  const L=pick(),ok=D.stocks.filter(s=>s.st==='ok').length,o=D.stocks.filter(s=>s.st==='out').length,n=D.stocks.length-ok-o,w=W();
+  $('#view').innerHTML=`<p class="lead"><b>${D.stocks.length} companies checked, ${o} left out for red flags, ${n} could not be scored.</b> These ${L.length} score highest of the remaining ${ok}. Tap one to see why. This is a list to research, not a list to buy.</p>
+  <div class="bar"><div class="chips" role="group" aria-label="Company size">${[['','All sizes'],['L','Large'],['M','Mid'],['S','Small']].map(([k,t])=>`<button class="chip" data-cap="${k}" aria-pressed="${F.cap===k}">${t}</button>`).join('')}</div>
+  <select id="fg" aria-label="Sector"><option value="">All sectors</option>${G.sectors.map(s=>`<option value="${s.id}" ${F.g===s.id?'selected':''}>${esc(s.n)}</option>`).join('')}</select>
+  <label class="sm">Most per sector <select id="fm" ${F.g?'disabled':''}>${[2,3,4,6,99].map(v=>`<option value="${v}" ${F.max===v?'selected':''}>${v===99?'No limit':v}</option>`).join('')}</select></label>
+  <label class="sm"><input type="checkbox" id="fc" ${F.clean?'checked':''}> Only stocks with no warnings</label></div>
+  <details class="box" id="wd" ${F.open?'open':''}><summary>Change what matters most to you</summary><div class="wt">${PIL.map((p,i)=>`<label class="sm"><b>${p}</b> <span id="wv${i}">${w[i]}</span><input type="range" min="0" max="50" step="5" value="${w[i]}" data-w="${i}" aria-label="${p} weight"></label>`).join('')}</div><p class="sm mut" style="margin-top:8px">Weights are compared with each other, so they need not add up to 100. <button class="btn alt sm" id="wr">Reset</button></p></details>
+  ${HDR}${L.map((s,i)=>rowHTML(s,i+1)).join('')||'<div class="empty">No company fits these filters. Try removing one.</div>'}`;
+  $('#fg').onchange=e=>{F.g=e.target.value;vShort()};$('#fm').onchange=e=>{F.max=+e.target.value;vShort()};$('#fc').onchange=e=>{F.clean=e.target.checked;vShort()};
+  $('#wd').ontoggle=e=>F.open=e.target.open;
+  document.querySelectorAll('[data-w]').forEach(r=>{r.oninput=()=>$('#wv'+r.dataset.w).textContent=r.value;r.onchange=()=>{const a=[...W()];a[r.dataset.w]=+r.value;if(a.some(v=>v)){F.w=a;setPrefs({w:a})}vShort()}});
+  $('#wr').onclick=()=>{F.w=null;setPrefs({w:null});vShort()};
+}
+function vAll(){
+  $('#view').innerHTML=`<div class="bar"><input type="search" id="aq" placeholder="Search a company or symbol" value="${esc(F.q)}" aria-label="Search" style="min-width:250px"><div class="chips" role="group" aria-label="Status">${[['ok','Scored'],['out','Left out'],['ns','Not scored'],['','Everything']].map(([k,t])=>`<button class="chip" data-st="${k}" aria-pressed="${F.st===k}">${t}</button>`).join('')}</div></div><div id="al"></div>`;
+  const draw=()=>{const q=F.q.toLowerCase();const L=D.stocks.filter(s=>(q?(s.n+' '+s.s).toLowerCase().includes(q):!F.st||s.st===F.st)).sort((a,b)=>(b.st==='ok')-(a.st==='ok')||total(b.sc)-total(a.sc));
+    $('#al').innerHTML=`<p class="sm mut" style="margin-bottom:8px">${L.length} compan${L.length===1?'y':'ies'}${q?' found, whatever their status':''}</p>`+HDR+L.slice(0,120).map((s,i)=>rowHTML(s,s.st==='ok'&&!q?i+1:'')).join('')+(L.length>120?'<p class="mut">Showing the first 120. Search to find others.</p>':'')};
+  $('#aq').oninput=e=>{F.q=e.target.value;draw()};draw();
+}
+const oc={Promising:'',Steady:'',Mixed:'w','Under pressure':'b'};
+function vSect(){
+  $('#view').innerHTML=`<p class="lead">What each sector does, what helps it, and what can go wrong. Researched on ${esc(G.checked)}. The labels are an opinion formed from the listed sources, and don’t change any score. A good sector does not make every company in it a good buy.</p><div class="grid3">${G.sectors.map(s=>{const L=D.stocks.filter(x=>x.g===s.id),ok=L.filter(x=>x.st==='ok');return `<button class="sec" data-sec="${s.id}"><span style="font-size:24px">${s.e}</span><h3>${esc(s.n)}</h3><p class="sm" style="margin-bottom:8px">${esc(s.what)}</p><span class="tag ${oc[s.out]}">Outlook: ${s.out}</span> <span class="tag">Govt support: ${s.gov}</span><p class="sm mut" style="margin-top:8px">${L.length} companies, ${ok.length} scored</p></button>`}).join('')}</div>`}
+function secDlg(id){const s=sec(id),L=D.stocks.filter(x=>x.g===id&&x.st==='ok').sort((a,b)=>total(b.sc)-total(a.sc)).slice(0,5),ul=(c,a)=>`<ul class="pl ${c}">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  open_(`${s.e} ${esc(s.n)}`,`Outlook: ${s.out} · Government support: ${s.gov}`,`<div class="card"><h3>What they do</h3><p>${esc(s.what)}</p><p style="margin-top:6px"><b>How they earn:</b> ${esc(s.money)}</p></div>
+  <div class="two"><div class="card"><h3>What is happening now</h3>${ul('',s.now)}</div><div class="card"><h3>Government support</h3>${ul('',s.govt)}</div></div>
+  <div class="two"><div class="card"><h3>What can go wrong</h3>${ul('weak',s.risk)}</div><div class="card"><h3>What to check in a company</h3>${ul('todo',s.check)}</div></div>
+  <div class="card"><h3>Highest scores in this sector</h3>${L.map(x=>`<p style="margin:4px 0"><button class="term" data-s="${esc(x.s)}">${esc(x.n)}</button> <b>${Math.round(total(x.sc))}</b></p>`).join('')||'<p>No company in this sector could be scored.</p>'}</div>
+  ${s.src.length?`<p class="sm mut">Sources, checked ${esc(G.checked)}: ${s.src.map(a=>`<a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join(' · ')}</p>`:''}`)}
+function open_(t,sub,body){$('#dlg').innerHTML=`<div class="dh"><div><h2>${t}</h2><div class="sm">${sub}</div></div><button class="x" aria-label="Close" data-x>✕</button></div><div class="db">${body}</div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0}
+function spark(s){const w=s.w||[];if(w.length<10)return '<p class="mut">No reliable price chart for this one.</p>';const lo=Math.min(...w),hi=Math.max(...w),X=i=>8+i/(w.length-1)*584,Y=v=>122-(v-lo)/((hi-lo)||1)*108;
+  return `<svg viewBox="0 0 600 146" width="100%" role="img" aria-label="Weekly price over about two years, from ${inr(w[0])} to ${inr(w[w.length-1])}"><polyline fill="none" stroke="#005826" stroke-width="2.5" stroke-linejoin="round" points="${w.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/><circle cx="${X(w.length-1)}" cy="${Y(w[w.length-1])}" r="4.5" fill="#934E32"/><text x="8" y="142" font-size="14" fill="#5d5663">${w.length>100?'2 years ago':'First traded'}</text><text x="592" y="142" font-size="14" text-anchor="end" fill="#5d5663">Now</text></svg><p class="sm mut">Low ${inr(lo)} · High ${inr(hi)}. Adjusted for splits, bonuses and dividends.</p>`}
+function stockDlg(sym){const s=BY[sym];if(!s)return;const e=sec(s.g),x=s.x,nt=notes()[sym]||{},P=prefs();
+  const known=Object.entries(s.m).filter(([k,v])=>M[k]&&v[0]!=null&&v[1]!=null);
+  const line=([k,v])=>`${M[k][1]}: ${M[k][2](v[0])}`;
+  const good=known.filter(([k,v])=>v[1]>=80&&M[k][0]!==4).sort((a,b)=>b[1][1]-a[1][1]).slice(0,4),weak=known.filter(([k,v])=>v[1]<=25&&k!=='promo').sort((a,b)=>a[1][1]-b[1][1]).slice(0,4);
+  const pil=PIL.map((n,i)=>{const r=Object.entries(s.m).filter(([k])=>M[k]&&M[k][0]===i);return `<div class="card"><div class="pt"><h3>${n}</h3><span>${s.sc[i]==null?'–':Math.round(s.sc[i])}</span></div><p class="sm mut" style="margin-bottom:6px">${PEX[i]}</p><table class="ms">${r.map(([k,v])=>`<tr><td><button class="term" data-m="${k}">${M[k][1]}</button></td><td class="v">${v[0]==null?'No data':esc(M[k][2](v[0]))}</td><td class="s">${v[1]==null?'':`<span class="mini"><b class="${cls(v[1])}" style="width:${Math.max(3,v[1])}%"></b></span>`}</td></tr>`).join('')}</table></div>`}).join('');
+  const q=encodeURIComponent(s.s),nm=encodeURIComponent(s.n);
+  open_(esc(s.n),`${esc(s.s)} · ${e.e} ${esc(s.ind)} · ${CAP[s.cap]||'Small'} · ${cr(s.mc)}`,`
+  ${s.st!=='ok'?`<div class="card" style="background:${s.st==='out'?'var(--bad)':'var(--warn)'}"><h3>${s.st==='out'?'Left out of the shortlist':'Not scored'}</h3><ul class="pl ${s.st==='out'?'bad':'weak'}">${s.why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  <div class="card"><div class="two"><div><div class="pt" style="justify-content:flex-start"><span style="font-size:34px">${s.st==='ok'?Math.round(total(s.sc)):'–'}</span><span class="mut" style="font:400 15px var(--b)">out of 100</span></div><p style="margin-top:4px"><b>${inr(s.p,2)}</b> on ${dmy(D.asof)}</p><p class="sm mut">1 year ${sg(x.r1y)} · 3 years ${sg(x.r3y)} · ${x.hi==null?'':x.hi>-.005?'at its 1-year high':pc(Math.abs(x.hi))+' below its 1-year high'}</p><p class="sm" style="margin-top:6px">${x.dd==null?'Worst past fall: not known, because the price history is broken.':`Worst fall in 5 years: <b>${pc(Math.abs(x.dd))}</b>. Could you hold through that?`}</p></div><div>${spark(s)}</div></div></div>
+  <div class="two"><div class="card"><h3>What looks good</h3>${good.length?`<ul class="pl good">${good.map(a=>`<li>${esc(line(a))}</li>`).join('')}</ul>`:'<p>Nothing stands out.</p>'}</div><div class="card"><h3>What looks weak</h3>${weak.length?`<ul class="pl weak">${weak.map(a=>`<li>${esc(line(a))}</li>`).join('')}</ul>`:'<p>No very low scores.</p>'}</div></div>
+  ${s.fl.length?`<div class="card"><h3>Check before you buy</h3><ul class="pl todo">${s.fl.map(f=>`<li>${esc(f[1])}</li>`).join('')}</ul></div>`:''}
+  <div class="two">${pil}
+  <div class="card"><h3>Other facts</h3><table class="ms"><tr><td><button class="term" data-gl="P/E">P/E</button></td><td class="v">${x.pe??'–'}</td></tr><tr><td><button class="term" data-gl="P/B">P/B</button></td><td class="v">${x.pb??'–'}</td></tr><tr><td><button class="term" data-gl="Dividend yield">Dividend yield</button></td><td class="v">${pc(x.dy,1)}</td></tr><tr><td><button class="term" data-gl="Promoter">Promoter holding</button></td><td class="v">${x.ph==null?'–':x.ph.toFixed(1)+'%'}</td></tr><tr><td><button class="term" data-gl="Pledged shares">Promoter shares pledged</button></td><td class="v">${x.pl==null?'No data':x.pl.toFixed(1)+'%'}</td></tr><tr><td><button class="term" data-gl="RSI">RSI</button></td><td class="v">${x.rsi??'–'}</td></tr><tr><td><button class="term" data-gl="Beta">Beta</button></td><td class="v">${x.beta??'–'}</td></tr><tr><td>Fund schemes holding it</td><td class="v">${x.fh??'–'}</td></tr></table></div></div>
+  <div class="card"><h3>${e.e} The sector: ${esc(e.n)}</h3><p>${esc(e.what)} Outlook: <b>${e.out}</b>. Government support: <b>${e.gov}</b>.</p><p style="margin-top:8px"><button class="btn alt sm" data-sec="${e.id}">Read the sector guide</button></p></div>
+  <div class="card"><h3>Read more before deciding</h3><p class="sm mut" style="margin-bottom:8px">The numbers narrow the list. These help you understand the business.</p><div class="chips"><a class="chip" target="_blank" rel="noopener" href="https://www.screener.in/company/${q}/consolidated/">Screener: 10 years of numbers</a><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q=site%3Atijorifinance.com+${nm}">Tijori: how it earns</a><a class="chip" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${q}">NSE: latest filings</a><a class="chip" target="_blank" rel="noopener" href="https://www.nseindia.com/companies-listing/corporate-filings-insider-trading?symbol=${q}">NSE: promoter trades</a><a class="chip" target="_blank" rel="noopener" href="https://www.nseindia.com/companies-listing/corporate-filings-pledged-data?symbol=${q}">NSE: pledged shares</a></div></div>
+  <div class="card"><h3>How much to buy</h3><div class="bar"><label class="sm">Money set aside for stocks <input type="number" id="pcap" min="0" step="10000" value="${P.cap||''}" placeholder="₹" style="width:150px"></label><label class="sm">Most I can lose on one stock <select id="prisk">${[1,2,3,4].map(v=>`<option value="${v}" ${(+P.risk||2)===v?'selected':''}>${v}% of it</option>`).join('')}</select></label></div><p id="psz"></p></div>
+  <div class="card"><h3>Do my funds already own this?</h3><div class="bar"><input type="text" id="mf" list="mfl" placeholder="Add a fund you own" aria-label="Add a fund you own" style="min-width:min(330px,100%)"><datalist id="mfl"></datalist><button class="btn alt sm" id="mfa">Add</button></div><div id="mfo" class="sm"></div></div>
+  <div class="card stack"><h3>My reasons</h3>
+   <label class="f">Why would I own this for 5 years?<textarea id="n1">${esc(nt.why)}</textarea></label><label class="f">What would prove me wrong?<textarea id="n2">${esc(nt.wrong)}</textarea></label><label class="f">When will I sell?<textarea id="n3">${esc(nt.sell)}</textarea></label>
+   <label class="f">Where am I with it?<select id="n4">${['Researching','Want to buy','Bought','Rejected'].map(v=>`<option ${nt.st===v?'selected':''}>${v}</option>`).join('')}</select></label>
+   <div class="bar" style="margin:0"><button class="btn" id="ns">Save my reasons</button><button class="btn alt" id="np">Add to paper portfolio</button><span id="nm" class="sm" role="status"></span></div></div>`);
+  $('#ns').onclick=()=>{const all=notes(),v={why:$('#n1').value.trim(),wrong:$('#n2').value.trim(),sell:$('#n3').value.trim(),st:$('#n4').value,d:today(),p:nt.p||s.p,d0:nt.d0||today()};all[sym]=v;$('#nm').textContent=LS.set('abundance_stock_notes_v1',all)?'Saved':'Could not save on this device'};
+  $('#np').onclick=()=>{const t=notes()[sym];if(!t||!t.why||!t.wrong){$('#nm').textContent='First save why you would own it and what would prove you wrong.';return}const L=paper();L.push({id:Date.now(),s:sym,d:D.asof,p:s.p,a:+P.paper||10000});$('#nm').textContent=LS.set('abundance_stock_paper_v1',L)?`Added at ${inr(s.p,2)}`:'Could not save on this device'};
+  const size=()=>{const c=+$('#pcap').value,r=+$('#prisk').value;setPrefs({cap:c||null,risk:r});const o=$('#psz');if(!c){o.innerHTML='<span class="mut">Enter an amount to see a sensible upper limit.</span>';return}const f=Math.max(.3,Math.abs(x.dd??.5)),a=Math.min(c*.08,c*r/100/f),n=Math.floor(a/s.p);o.innerHTML=`Upper limit: <b>${inr(a)}</b>${n?`, about ${n} share${n>1?'s':''}`:', which is less than one share'}. If it fell ${pc(f)}, you would lose about ${inr(a*f)}. <span class="mut">Never more than 8% in one stock. Buy in 3 or 4 parts.</span>`};
+  $('#pcap').oninput=size;$('#prisk').onchange=size;size();fundBox(s);
+}
+async function fundBox(s){const o=$('#mfo');try{if(!HOLD)HOLD=window.__STOCK__?window.__STOCK__.hold:await fetch('/data/holdings_index.json').then(r=>r.json()).then(j=>fetch('/data/'+j.latest)).then(r=>r.json())}catch(e){}
+  if(!HOLD){if(o)o.textContent='Fund holdings could not be loaded.';return}if(!$('#mfl'))return;
+  $('#mfl').innerHTML=HOLD.funds.map(f=>`<option value="${esc(f.n)}">`).join('');const ix=HOLD.stocks.findIndex(a=>a[0]===s.i);
+  const draw=()=>{const L=prefs().funds||[];$('#mfo').innerHTML=L.length?`<table class="ms">${L.map((n,i)=>{const f=HOLD.funds.find(f=>f.n===n),h=f&&f.h.find(a=>a[0]===ix);return `<tr><td>${esc(n)}</td><td class="v">${h?h[1].toFixed(1)+'% of the fund':'Not held'}</td><td style="width:40px"><button class="btn alt sm" data-rf="${i}" aria-label="Remove ${esc(n)}">✕</button></td></tr>`}).join('')}</table><p class="mut" style="margin-top:6px">Holdings as of ${esc(HOLD.asof)}.</p>`:'<span class="mut">Add your funds once. They are remembered for every stock.</span>';
+    document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{const a=[...(prefs().funds||[])];a.splice(b.dataset.rf,1);setPrefs({funds:a});draw()})};
+  $('#mfa').onclick=()=>{const v=$('#mf').value.trim();if(HOLD.funds.some(f=>f.n===v)){setPrefs({funds:[...new Set([...(prefs().funds||[]),v])]});$('#mf').value='';draw()}else $('#mfo').insertAdjacentHTML('afterbegin','<p>Pick a fund name from the list.</p>')};draw()}
+function vNotes(){const N=Object.entries(notes()).sort((a,b)=>b[1].d.localeCompare(a[1].d));
+  $('#view').innerHTML=`<p class="lead">Writing down why you own a stock, and what would prove you wrong, is the best protection against buying on excitement and selling in fear.</p>`+(N.length?`<div class="grid3">${N.map(([k,n])=>{const s=BY[k];return `<button class="sec" data-s="${esc(k)}"><span class="tag ${n.st==='Rejected'?'b':n.st==='Bought'?'':'w'}">${esc(n.st)}</span><h3>${esc(s?s.n:k)}</h3><p class="sm"><b>Why:</b> ${esc(n.why)||'–'}</p><p class="sm"><b>Wrong if:</b> ${esc(n.wrong)||'–'}</p><p class="sm"><b>Sell when:</b> ${esc(n.sell)||'–'}</p><p class="sm mut" style="margin-top:6px">Updated ${dmy(n.d)}${s&&n.p?` · ${sg(s.p/n.p-1)} since ${dmy(n.d0)}`:''}</p></button>`}).join('')}</div>`:'<div class="empty"><h2>Nothing written yet</h2><p style="margin:8px 0 14px">Open any stock and fill in “My reasons”.</p><button class="btn" data-tab="short">Go to the shortlist</button></div>')}
+async function tri(){if(TRI)return TRI;try{if(window.__STOCK__)TRI=window.__STOCK__.tri;else{const a=(await fetch('/data/tri_daily.json').then(r=>r.json())).indices['NIFTY 500'];let t=new Date(a.base+'T00:00:00Z').getTime();TRI=a.t.map((g,i)=>[new Date(t+=g*864e5).toISOString().slice(0,10),a.v[i]])}}catch(e){TRI=[]}return TRI}
+async function vPaper(){const L=paper();
+  if(!L.length){$('#view').innerHTML='<div class="empty"><h2>Practice before using real money</h2><p style="margin:8px auto 14px;max-width:520px">Add stocks here at today’s price and see how you do against the Nifty 500, dividends included. Give it at least 3 months.</p><button class="btn" data-tab="short">Go to the shortlist</button></div>';return}
+  const T=await tri(),at=d=>{let v=null;for(const a of T){if(a[0]>d)break;v=a[1]}return v},end=T.length?T[T.length-1]:null;let inv=0,now=0,idx=0,okI=true;
+  const rows=L.map(p=>{const s=BY[p.s],px=p.x?p.x.p:s?s.p:null,b=at(p.d),e=p.x?at(p.x.d):end&&end[1],r=px?px/p.p-1:null,ri=b&&e&&(p.x?p.x.d:end[0])>p.d?e/b-1:null;if(r!=null){inv+=p.a;now+=p.a*(1+r);ri==null?okI=false:idx+=p.a*(1+ri)}return {p,s,px,r,ri}});
+  $('#view').innerHTML=`<div class="steps" style="margin-bottom:14px"><div><b>Put in</b>${inr(inv)}</div><div><b>Worth now</b>${inr(now)} <span class="${now>=inv?'up':'dn'}">${sg(inv?now/inv-1:0,1)}</span></div><div><b>Same money in Nifty 500</b>${okI&&idx?`${inr(idx)} <span class="${idx>=inv?'up':'dn'}">${sg(idx/inv-1,1)}</span>`:'Shows after the next trading day'}</div></div>
+  <div class="bar"><label class="sm">Amount for each new stock <input type="number" id="pa" value="${prefs().paper||10000}" min="100" step="1000" style="width:120px"></label></div>
+  <div class="tw"><table class="t"><thead><tr><th>Stock</th><th>Added</th><th>Price then</th><th>Price now</th><th>Change</th><th>Nifty 500</th><th></th></tr></thead><tbody>${rows.map(({p,s,px,r,ri})=>`<tr><td><button class="term" data-s="${esc(p.s)}">${esc(s?s.n:p.s)}</button>${p.x?' <span class="tag w">Sold '+dmy(p.x.d)+'</span>':''}</td><td>${dmy(p.d)}</td><td>${inr(p.p,2)}</td><td>${inr(px,2)}</td><td class="${r>=0?'up':'dn'}">${sg(r,1)}</td><td>${sg(ri,1)}</td><td style="white-space:nowrap">${p.x?'':`<button class="btn alt sm" data-sell="${p.id}">Sell</button> `}<button class="btn alt sm" data-del="${p.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>
+  <p class="sm mut" style="margin-top:10px">Your stocks show price change only, without dividends, brokerage or tax. After a split or bonus, remove and re-add the stock, because its old price will no longer compare fairly.</p>`;
+  $('#pa').onchange=e=>setPrefs({paper:Math.max(100,+e.target.value||10000)});
+  document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const a=paper(),p=a.find(q=>q.id==b.dataset.sell),s=BY[p.s];if(!s)return;p.x={d:D.asof,p:s.p};LS.set('abundance_stock_paper_v1',a);vPaper()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{LS.set('abundance_stock_paper_v1',paper().filter(q=>q.id!=b.dataset.del));vPaper()})}
+function vLearn(){const ul=a=>`<ul class="pl">${a.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+  $('#view').innerHTML=`<div class="stack"><div class="steps">${[['1. Shortlist','500 companies become about 25.'],['2. Read','Open Screener and Tijori. Understand how it earns.'],['3. Write','Why you’d own it, and what would prove you wrong.'],['4. Practice','Use the paper portfolio for at least 3 months.'],['5. Buy small','In 3 or 4 parts, never over 8% in one stock.'],['6. Review','Once a quarter, after results.']].map(a=>`<div><b>${a[0]}</b><span class="sm">${a[1]}</span></div>`).join('')}</div>
+  <div class="two"><div class="card"><h3>How the score is built</h3>${ul(['<b>Quality, 30%:</b> ROCE, profit turned into cash, debt, interest cover. Banks and lenders use ROA, ROE, capital and (for banks) bad loans. Fund houses, brokers and groups that own a lender use ROE alone.','<b>Growth, 20%:</b> 3-year sales and profit growth, and the last 12 months.','<b>Price, 20%:</b> P/E against its own past, its industry and its growth (counted up to 25% a year). Lenders use P/B against their own past.','<b>Trend, 20%:</b> the 200-day and 50-day averages, and strength against the Nifty 500.','<b>Big money, 10%:</b> mutual funds, FIIs and DIIs, and promoters’ market trades.'])}<p class="sm mut" style="margin-top:8px">Each measure runs from 0 to 100 between fixed limits. Tap any measure on a stock’s page for its meaning.</p></div>
+  <div class="card"><h3>What gets a company left out</h3>${ul(['25% or more of promoter shares pledged or restricted','A loss over the last 12 months','Profit covers interest less than 1.5 times','No cash from the business over 3 years','Owes more than it owns','For banks: net bad loans above 2%','Under ₹2 Cr traded a day'])}<p class="sm mut" style="margin-top:8px">Not scored: insurers, REITs, holding companies, companies listed for under a year, and any whose price history a recent demerger broke.</p></div></div>
+  <div class="two"><div class="card"><h3>When to sell</h3>${ul(['What you wrote under “prove me wrong” has happened.','Promoters pledge shares, sell heavily, or the auditor resigns.','Debt jumps, or profit stops turning into cash.','One stock has grown too large in your portfolio.','You find something clearly better, after tax.'])}<p style="margin-top:8px">A falling price alone is not a reason. A worsening business is.</p></div>
+  <div class="card"><h3>What this tool cannot do</h3>${ul(['It has <b>not been tested on past data</b>, so nobody knows yet whether high scores do better. The weights are a sensible starting point, not proven.','It cannot judge honesty, management quality or new competition.','It does not know about news from today. Check the latest filings before buying.','Data comes from DalalOS and Yahoo and can be wrong. Where they disagree, you’ll see a “check” note.','Bad-loan figures are missing for non-bank lenders.','Most promoter trades arrive without saying if they were real sales or family transfers. Large ones are shown as a warning, not scored.','A company growing fast from a poor year can score too high. Look for the “low base” note.'])}</div></div>
+  <div class="card"><h3>Tax on listed shares</h3><p>Sold within 12 months: 20% on the profit. Held longer: 12.5% on profit above ₹1.25 lakh a year. Surcharge and cess are extra. <span class="mut">As understood in October 2026. Check for changes in the latest Budget.</span></p></div>
+  <div class="card"><h3>Words worth knowing</h3><table class="ms">${Object.entries({...GL,...Object.fromEntries(Object.values(M).slice(0,9).map(m=>[m[1],m[3]]))}).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td style="width:30%"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table></div>
+  <p class="sm mut">For your own learning and investing. Not investment advice, and not for sharing with clients: the data licence covers personal and internal use only. Company data: DalalOS, from exchange filings (${dmy(D.filings)}). Prices: Yahoo Finance (${dmy(D.asof)}). Fund activity: AMC disclosures (${esc(D.flows)}).</p></div>`}
+function pop(el,h){const p=$('#pop');($('#dlg').open?$('#dlg'):document.body).appendChild(p);p.textContent=h;p.style.display='block';const r=el.getBoundingClientRect(),w=Math.min(320,innerWidth-24);p.style.maxWidth=w+'px';p.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';const b=r.bottom+8+p.offsetHeight>innerHeight;p.style.top=(b?Math.max(8,r.top-p.offsetHeight-8):r.bottom+8)+'px'}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-x]');$('#pop').style.display='none';if(e.target===$('#dlg')){$('#dlg').close();return}if(!t)return;const d=t.dataset;
+  if(d.x!==undefined)$('#dlg').close();else if(d.m)pop(t,M[d.m][3]);else if(d.gl)pop(t,GL[d.gl]);else if(d.tab)show(d.tab);else if(d.s)stockDlg(d.s);else if(d.sec)secDlg(d.sec);else if(d.cap!==undefined){F.cap=d.cap;vShort()}else if(d.st!==undefined){F.st=d.st;F.q='';vAll()}});
+$('#dlg').addEventListener('close',()=>{document.body.appendChild($('#pop'));$('#pop').style.display='none';if(TAB==='notes')vNotes();if(TAB==='paper')vPaper()});
+load();
+</script>
+</body>
+</html>

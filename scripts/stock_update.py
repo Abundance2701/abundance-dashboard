@@ -2,9 +2,9 @@
 Sources: DalalOS (company filings: financial ratios, ownership, pledges, promoter trades) and Yahoo Finance
 (split-adjusted prices, plus a second reading of debt, net worth and cash flow).
 The repository is PUBLIC and DalalOS data may not be shown publicly, so nothing readable is ever written here:
-the result is either posted to the dashboard's passcode-protected store, or encrypted (STOCK_OUT=encrypt, test only).
+the scored result goes only to the dashboard's passcode-protected store. If anything fails, the last good data stays.
 Never prints keys or data, only counts and credits."""
-import datetime as dt, json, os, subprocess, sys, time, urllib.error, urllib.request
+import base64, datetime as dt, gzip, json, os, sys, time, urllib.error, urllib.request
 
 B = 'https://mcp.dalalos.in/v1'
 KEY = os.environ['DALALOS_KEY'].strip()
@@ -103,9 +103,9 @@ def yahoo(syms):
     import yfinance as yf, pandas as pd
     px = {}
     names = [s + '.NS' for s in syms] + ['^CRSLDX', '^NSEI']
-    for a in range(0, len(names), 60):
-        df = yf.download(names[a:a + 60], period='5y', interval='1d', auto_adjust=True, progress=False, group_by='ticker', threads=True)
-        for n in names[a:a + 60]:
+    def grab(batch):
+        df = yf.download(batch, period='5y', interval='1d', auto_adjust=True, progress=False, group_by='ticker', threads=True)
+        for n in batch:
             try: c = df[n]['Close'].dropna()
             except Exception: continue
             if len(c) < 30: continue
@@ -117,6 +117,9 @@ def yahoo(syms):
                 'r3y': ago(755), 'sma50': float(c[-50:].mean()) if len(c) >= 50 else None, 'sma200': float(c[-200:].mean()) if len(c) >= 200 else None,
                 'sma200_1m': float(c[-221:-21].mean()) if len(c) >= 221 else None, 'hi52': float(W.max()), 'dd5y': dd,
                 'vol': float(c.pct_change()[-252:].std() * 252 ** .5), 'w': [round(float(v), 2) for v in wk]}
+    for a in range(0, len(names), 60): grab(names[a:a + 60])
+    miss = [n for n in names if n.replace('.NS', '') not in px]
+    if miss: time.sleep(20); grab(miss)     # some symbols fail in a bulk download and work on a second try
     log['yahoo_prices'] = len(px)
     from concurrent.futures import ThreadPoolExecutor
     def one(s):
@@ -132,17 +135,46 @@ def yahoo(syms):
     log['yahoo_fin'] = sum(1 for v in fin.values() if v and v['debt'])
     return px, fin
 
+STORE = 'https://abundance-dashboard-beta.vercel.app/api/store'
+DATA_KEY, NPA_KEY = 'big_stock_v1', 'big_stock_npa_v1'
+
+def store(path='', body=None):
+    """The dashboard's private, passcode-protected store."""
+    h = {'x-abundance-key': os.environ['TOOL_PASSCODE'].strip(), 'Content-Type': 'application/json', 'User-Agent': 'abundance-stock-job/1'}
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(STORE + path, data=json.dumps(body).encode() if body else None, headers=h), timeout=60) as r: return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or i == 2: raise RuntimeError(f'dashboard store said {e.code}' + (' (check the TOOL_PASSCODE secret)' if e.code == 401 else ''))
+        except OSError as e:
+            if i == 2: raise RuntimeError(f'dashboard store unreachable: {type(e).__name__}')
+        time.sleep(10)
+
 def main():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from stock_score import build
+    if not os.environ.get('TOOL_PASSCODE', '').strip(): raise RuntimeError('The TOOL_PASSCODE secret is missing')
+    old = store('?one=' + NPA_KEY)          # also proves the store works before any DalalOS credits are used
+    if 'item' not in old: raise RuntimeError('The dashboard is running an older version of api/store.js')
+    old = json.loads(old['item']['v']) if old['item'] else {}
     D = dalal(); ins = insiders()
     px, fin = yahoo([r['s'] for r in D.values() if r.get('s')])
-    log['credits'] = credits; log['companies'] = len(D)
-    blob = json.dumps({'log': log, 'stocks': list(D.values()), 'insiders': ins, 'px': px, 'yfin': fin}, separators=(',', ':'))
-    if os.environ.get('STOCK_OUT') == 'encrypt':
-        open('/tmp/raw.json', 'w').write(blob)
-        subprocess.run('gzip -9 -f /tmp/raw.json && openssl rand -hex 32 > /tmp/k && openssl enc -aes-256-cbc -pbkdf2 -in /tmp/raw.json.gz -out data/_test.enc -pass file:/tmp/k'
-                       ' && openssl pkeyutl -encrypt -pubin -inkey scripts/_test_pub.pem -in /tmp/k -out data/_test.key', shell=True, check=True)
-    json.dump(log, open('data/_test_log.json', 'w'), indent=1)
+    now = time.time()
+    if now - old.get('t', 0) > 27 * 86400:  # bad loans change once a quarter
+        new = bank_npa(D.values())
+        if len(new) >= 15: old = {'t': now, 'npa': {**old.get('npa', {}), **new}}; store('', {'set': {NPA_KEY: {'v': json.dumps(old), 't': int(now * 1000)}}})
+    idx = lambda n: json.load(open('data/' + json.load(open(f'data/{n}_index.json'))['latest']))
+    raw = json.loads(json.dumps({'log': log, 'stocks': list(D.values()), 'insiders': ins, 'px': px, 'yfin': fin}))
+    out = build(raw, old.get('npa', {}), idx('flows'), idx('holdings'))
+    n, ok = len(out['stocks']), sum(s['st'] == 'ok' for s in out['stocks'])
+    log.update(credits=credits, companies=n, scored=ok); print(json.dumps(log))
+    if n < 450 or len(px) < 450 or ok < 280 or not out['asof']: raise RuntimeError('Too little data arrived, so the last good data was kept')
+    v = base64.b64encode(gzip.compress(json.dumps(out, separators=(',', ':')).encode(), 9)).decode()
+    if len(v) > 880000: raise RuntimeError(f'Data too large to store ({len(v)})')
+    r = store('', {'set': {DATA_KEY: {'v': v, 't': int(now * 1000)}}})
+    if r.get('saved') != 1: raise RuntimeError('The store did not save the data')
+    print('saved', len(v), 'characters')
 
-try: main()
-except Exception as e:
-    log['credits'] = credits; log['error'] = str(e)[:500]; json.dump(log, open('data/_test_log.json', 'w'), indent=1)
+if __name__ == '__main__':
+    try: main()
+    except Exception as e: print('FAILED:', str(e)[:400], '| DalalOS credits used:', credits); sys.exit(1)

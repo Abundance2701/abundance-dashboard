@@ -1,0 +1,801 @@
+{
+ "checked": "24/12/2026",
+ "note": "Outlook and government-support labels are an opinion formed from the sources listed, not a forecast. They do not change any stock’s score.",
+ "sectors": [
+  {
+   "id": "banks",
+   "e": "🏦",
+   "n": "Banks",
+   "what": "Take deposits and give loans to people and businesses.",
+   "money": "They earn the gap between the interest they receive and the interest they pay, plus fees.",
+   "out": "Steady",
+   "gov": "Some",
+   "now": [
+    "Bad loans were only 1.8% of all loans in March 2026, the lowest in decades.",
+    "RBI expects about 1.9% by March 2028, so little change.",
+    "Loans grew 14.5% but deposits only 11.5%, so banks must compete for deposits."
+   ],
+   "govt": [
+    "Closely supervised by RBI, which makes sudden failures rarer.",
+    "The government owns the PSU banks, which helps trust but can also mean policy-driven lending."
+   ],
+   "risk": [
+    "Bad loans usually rise after a period of fast lending.",
+    "Paying more for deposits squeezes profit."
+   ],
+   "check": [
+    "Net NPA (bad loans after provisions): lower is better",
+    "ROA above 1%",
+    "CASA: the share of cheap deposits"
+   ],
+   "src": [
+    [
+     "RBI report, via Business Today (30/06/2026)",
+     "https://www.businesstoday.in/latest/corporate/story/bank-npas-may-edge-up-to-1-9-by-fy28-despite-stronger-balance-sheets-rbi-in-financial-stability-report-540134-2026-06-30"
+    ],
+    [
+     "Loan and deposit growth, ABC Live (04/07/2026)",
+     "https://abclive.in/2026/07/04/critical-analysis-of-rbi-financial-stability-report-june-2026"
+    ]
+   ]
+  },
+  {
+   "id": "lenders",
+   "e": "💳",
+   "n": "Lenders (NBFCs)",
+   "what": "Give loans like a bank, but mostly cannot take ordinary deposits. They cover vehicle, gold, home and personal loans.",
+   "money": "They borrow from banks and markets, then lend at a higher rate.",
+   "out": "Steady",
+   "gov": "Little",
+   "now": [
+    "Loans grew 16.6% in the year to March 2026, slower than before but still quick.",
+    "Bad loans were about 2.4%, higher than at banks.",
+    "RBI has pointed to rising household debt and fast growth in gold loans."
+   ],
+   "govt": [
+    "No direct support. RBI has been tightening rules to bring them closer to banks."
+   ],
+   "risk": [
+    "They depend on borrowed money, so higher interest rates or tight markets hurt.",
+    "Unsecured loans go bad first in a slowdown."
+   ],
+   "check": [
+    "Where they borrow from, and at what cost",
+    "Gross and net NPA trend (check results, as our data lacks this)",
+    "How fast loans are growing: too fast is a warning"
+   ],
+   "src": [
+    [
+     "RBI Financial Stability Report (30/06/2026)",
+     "https://m.rbi.org.in/Scripts/PublicationReportDetails.aspx?UrlPage=&ID=1325"
+    ],
+    [
+     "RBI flags gold loans, Kotak Neo",
+     "https://www.kotakneo.com/news/regulations/rbi-financial-stability-report-bank-npas-below-2-percent-fy28/"
+    ]
+   ]
+  },
+  {
+   "id": "capmkt",
+   "e": "📈",
+   "n": "Exchanges, brokers, fund houses",
+   "what": "Run the stock market’s plumbing: exchanges, brokers, mutual fund companies, wealth managers.",
+   "money": "They earn fees on trades and on the money they manage.",
+   "out": "Mixed",
+   "gov": "Some",
+   "now": [
+    "SIP money was ₹31,965 Cr in November 2026, up 8.6% in a year.",
+    "But net equity fund inflows fell 79% that month to ₹6,929 Cr.",
+    "SEBI has cut weekly options to one index per exchange and made contracts bigger."
+   ],
+   "govt": [
+    "The push to bring more households into markets helps.",
+    "SEBI’s rules can also cut income overnight, especially from options trading."
+   ],
+   "risk": [
+    "Income falls quickly when markets are dull.",
+    "Many of these shares already carry high prices."
+   ],
+   "check": [
+    "How much income comes from options trading",
+    "Growth in money managed (AUM)",
+    "Any new SEBI proposal"
+   ],
+   "src": [
+    [
+     "AMFI November data, Univest",
+     "https://univest.in/blogs/equity-mutual-fund-inflows-fall-79-percent-in-november-2026-amfi-data-explained-2"
+    ],
+    [
+     "SEBI Bulletin, via ANI (23/12/2026)",
+     "https://www.aninews.in/news/business/financial-services-led-fpi-inflows-in-november-2026-with-rs-83318-crore-sebi-bulletin20261223160335/"
+    ],
+    [
+     "SEBI F&O rules 2026",
+     "https://fiianddiidata.com/sebi-new-fo-rules-2026/"
+    ]
+   ]
+  },
+  {
+   "id": "insurance",
+   "e": "☂️",
+   "n": "Insurance",
+   "what": "Sell life, health, motor and other cover.",
+   "money": "They collect premiums first, invest the money, and pay claims later.",
+   "out": "Promising",
+   "gov": "Strong",
+   "now": [
+    "Insurance premiums are only 3.7% of India’s GDP, so there is room to grow.",
+    "Foreign companies may now own 100% of an insurer.",
+    "Individual life and health policies no longer carry GST."
+   ],
+   "govt": [
+    "“Insurance for All by 2047” is the regulator’s stated goal.",
+    "GST removal makes policies cheaper for buyers."
+   ],
+   "risk": [
+    "More foreign money means tougher competition.",
+    "Rule changes on commissions or policy surrender can hit profits."
+   ],
+   "check": [
+    "This tool does not score insurers",
+    "Life: value of new business and embedded value",
+    "General and health: combined ratio, where under 100% is good"
+   ],
+   "src": [
+    [
+     "Swiss Re outlook, via Vision IAS (24/04/2026)",
+     "https://visionias.in/current-affairs/news-today/2026-04-24/polity-and-governance/indias-economic-and-insurance-market-outlook-2026-2030-report-by-swiss-re"
+    ],
+    [
+     "FDI rules, Trilegal",
+     "https://trilegal.com/news-insights/thought-leadership/foreign-investment-in-india-the-2026-reset/"
+    ]
+   ]
+  },
+  {
+   "id": "pharma",
+   "e": "💊",
+   "n": "Medicines",
+   "what": "Make medicines for India and for export, mostly low-cost generics.",
+   "money": "They earn from branded sales in India, generics abroad, and making drugs for other companies (CDMO).",
+   "out": "Mixed",
+   "gov": "Some",
+   "now": [
+    "ICRA expects sales growth to slow to 6–8% in FY27, mainly because of the US.",
+    "India Ratings is more hopeful, at about 10%.",
+    "US tariffs spare generics for now, but a 200% tariff has been proposed for 2028–29."
+   ],
+   "govt": [
+    "PLI incentives encourage making drug ingredients in India instead of importing from China."
+   ],
+   "risk": [
+    "US price cuts and factory inspections by the US FDA.",
+    "A US tariff on generics would hurt exporters badly."
+   ],
+   "check": [
+    "Share of sales from the US",
+    "Any US FDA warning letters",
+    "Sales from India and from contract manufacturing"
+   ],
+   "src": [
+    [
+     "ICRA (Dec 2025)",
+     "https://www.icra.in/Rating/DownloadResearchSummaryReport?id=6703"
+    ],
+    [
+     "India Ratings, Pharmabiz (19/02/2026)",
+     "https://www.pharmabiz.com/NewsDetails.aspx?aid=184328&sid=2"
+    ],
+    [
+     "ICRA on US tariffs, H1 FY27",
+     "https://www.icra.in/Rating/GetRatingPerformanceFileViewer/64~Credit%20Quality%20Trends%20and%20Rating%20Performance,%20H1%20FY2027.pdf"
+    ]
+   ]
+  },
+  {
+   "id": "hospitals",
+   "e": "🏥",
+   "n": "Hospitals and diagnostics",
+   "what": "Run hospitals, clinics and test labs.",
+   "money": "They earn per occupied bed or per test. More complex treatment earns more.",
+   "out": "Promising",
+   "gov": "Some",
+   "now": [
+    "ICRA expects sales to grow 13–15% in FY27.",
+    "About 63% of beds were full in FY26, even while hospitals kept adding beds.",
+    "India has only about 1.3 beds for every 1,000 people."
+   ],
+   "govt": [
+    "Ayushman Bharat brings more patients, though at lower rates and sometimes with late payment."
+   ],
+   "risk": [
+    "New hospitals lose money for the first few years.",
+    "The government could cap treatment prices."
+   ],
+   "check": [
+    "Occupancy (share of beds filled)",
+    "ARPOB: income per occupied bed",
+    "How many new beds are opening, and the debt behind them"
+   ],
+   "src": [
+    [
+     "ICRA view, Medical Buyer (Nov 2026)",
+     "https://medicalbuyer.co.in/full-beds-thin-margins-the-hidden-cost-of-indias-hospital-boom/"
+    ],
+    [
+     "Beds per 1,000, Industry Wired",
+     "https://industrywired.com/healthcare/indian-healthcare-2027-outlook-capacity-costs-access-in-india-12833459"
+    ]
+   ]
+  },
+  {
+   "id": "auto",
+   "e": "🚗",
+   "n": "Vehicles and parts",
+   "what": "Make cars, two-wheelers, trucks, tractors and their parts.",
+   "money": "Profit depends on how many they sell, the model mix, and metal prices.",
+   "out": "Steady",
+   "gov": "Strong",
+   "now": [
+    "Car dispatches rose 25.5% and two-wheelers 17.4% in April–October 2026, after the GST cut.",
+    "ICRA had expected only 3–6% growth for FY27, so comparisons get harder next year.",
+    "Parts makers were expected to grow 7–9%."
+   ],
+   "govt": [
+    "The September 2025 GST cut lifted demand.",
+    "PM E-DRIVE supports electric vehicles until March 2028."
+   ],
+   "risk": [
+    "Demand was pulled up by a one-time tax cut.",
+    "Electric vehicles could hurt companies tied to engines."
+   ],
+   "check": [
+    "Market share trend",
+    "How ready the company is for electric vehicles",
+    "For parts makers: dependence on one or two customers"
+   ],
+   "src": [
+    [
+     "Sales and EV data, Fastnus (01/12/2026)",
+     "https://fastnusgroup.com/research/india-automobile-industry-ev-transition/"
+    ],
+    [
+     "ICRA, Autocar Pro",
+     "https://www.autocarpro.in/news/indias-auto-sector-faces-growth-slowdown-in-fy27-after-policy-driven-fy26-surge-icra-131832"
+    ]
+   ]
+  },
+  {
+   "id": "capgoods",
+   "e": "⚙️",
+   "n": "Engineering and electricals",
+   "what": "Make cables, transformers, motors, pumps, machines and electronics for industry.",
+   "money": "They win orders, build, and get paid in stages.",
+   "out": "Promising",
+   "gov": "Strong",
+   "now": [
+    "The government’s capital spending budget is ₹12.2 lakh Cr for FY27, up about 11.5%.",
+    "Jefferies expects ₹5.9 lakh Cr of power-line spending over FY26–FY30, more than double the previous four years.",
+    "Many companies have full order books."
+   ],
+   "govt": [
+    "Government projects are the main driver.",
+    "PLI incentives support local manufacturing."
+   ],
+   "risk": [
+    "Share prices often already assume years of growth.",
+    "A cut in government spending would hurt quickly."
+   ],
+   "check": [
+    "Order book compared with yearly sales",
+    "Whether profit turns into cash (late payments are common)",
+    "P/E against its own past"
+   ],
+   "src": [
+    [
+     "Budget and cement, EPC World",
+     "https://www.epcworld.in/union-budget-fy2027-signals-sustained-momentum-for-indias-cement-industry/"
+    ],
+    [
+     "Jefferies on power lines, Trade Brains",
+     "https://tradebrains.in/indian-markets/power-td-sector-outlook-fy27-3-stocks-to-watch-as-indias-power-transmission-growth-story-expands-12548474"
+    ]
+   ]
+  },
+  {
+   "id": "defence",
+   "e": "🛡️",
+   "n": "Defense",
+   "what": "Make aircraft, missiles, ships, radars and electronics for the armed forces.",
+   "money": "Nearly all orders come from the Indian government, plus growing exports.",
+   "out": "Promising",
+   "gov": "Strong",
+   "now": [
+    "Production reached a record ₹1.78 lakh Cr in FY26, and exports ₹38,424 Cr.",
+    "The FY27 defense budget is ₹7.85 lakh Cr, with ₹2.19 lakh Cr for capital spending.",
+    "Approved plans far exceed what is actually spent each year."
+   ],
+   "govt": [
+    "Most capital purchases are reserved for Indian companies."
+   ],
+   "risk": [
+    "One customer: the government. Orders and payments can slip by years.",
+    "Shares are often priced for perfection."
+   ],
+   "check": [
+    "Signed orders, not just approvals",
+    "Delivery record",
+    "P/E: excitement is often already in the price"
+   ],
+   "src": [
+    [
+     "PIB (2026)",
+     "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2273854&reg=3&lang=1"
+    ],
+    [
+     "Budget versus approvals, Legal 500",
+     "https://www.legal500.com/intelligence/india/government-public-sector/india-defence-aerospace-national-security-2026"
+    ]
+   ]
+  },
+  {
+   "id": "power",
+   "e": "⚡",
+   "n": "Power",
+   "what": "Generate electricity, carry it across the country, or supply it to homes.",
+   "money": "Mostly long contracts. Many earn a fixed return set by the regulator.",
+   "out": "Promising",
+   "gov": "Strong",
+   "now": [
+    "Demand hit a record of nearly 271 GW in May 2026. The ministry is planning for over 380 GW by FY32.",
+    "Capacity was 563 GW in October 2026, with a target of 874 GW by 2032.",
+    "About 33 GW of awarded green projects had no signed buyer at the end of November."
+   ],
+   "govt": [
+    "Heavy support for solar, wind, storage and power lines.",
+    "Old dues from state power companies fell from ₹1.4 lakh Cr to ₹4,109 Cr by February 2026."
+   ],
+   "risk": [
+    "State power companies are weak customers.",
+    "Growth needs huge borrowing, so higher interest rates hurt."
+   ],
+   "check": [
+    "Signed power-purchase contracts",
+    "Debt compared with net worth (this sector always carries more)",
+    "Delays in projects or power lines"
+   ],
+   "src": [
+    [
+     "Ministry year-end data, Policy Edge (Dec 2026)",
+     "https://www.policyedge.in/p/india-meets-record-power-demand-as-non-fossil-capacity-passes-55"
+    ],
+    [
+     "2032 target, SolarQuarter",
+     "https://solarquarter.com/2026/03/31/ministry-of-power-india-capacity-hits-524-gw-targets-874-gw-by-2032/"
+    ],
+    [
+     "Unsigned projects, Discovery Alert (24/12/2026)",
+     "https://discoveryalert.com/analysis/india-renewable-energy-transmission-delays-december-2026/"
+    ],
+    [
+     "Old dues, Earth Energy Log",
+     "https://earthenergylog.com/articles/india-discom-finances-renewable-payment-risk-2026"
+    ]
+   ]
+  },
+  {
+   "id": "chem",
+   "e": "🧪",
+   "n": "Chemicals and fertilizers",
+   "what": "Make industrial chemicals, crop-protection products and fertilizers.",
+   "money": "They earn the gap between raw-material cost and selling price.",
+   "out": "Under pressure",
+   "gov": "Some",
+   "now": [
+    "Crisil expects crop-chemical sales to grow only 1–3% in FY27, after a weak monsoon.",
+    "ICRA warned that the West Asia conflict is raising raw-material costs.",
+    "The fertilizer subsidy may reach ₹2.05–2.25 lakh Cr, above the ₹1.71 lakh Cr budgeted."
+   ],
+   "govt": [
+    "Fertilizer companies depend on the subsidy, which can be paid late."
+   ],
+   "risk": [
+    "Cheap supply from China.",
+    "Raw materials are linked to oil and gas prices."
+   ],
+   "check": [
+    "Specialty products hold up better than bulk chemicals",
+    "Profit margin trend",
+    "For fertilizers: subsidy still to be received"
+   ],
+   "src": [
+    [
+     "Crisil on crop chemicals (17/12/2026)",
+     "https://www.global-agriculture.com/crop-protection/crisil-indian-agrochemical-growth-to-slow-to-1-3-in-fy27/"
+    ],
+    [
+     "ICRA (29/04/2026)",
+     "https://www.icra.in/CommonService/OpenMediaS3?Key=70b3f553-8150-4f2e-83a7-510b6dbdb0ae"
+    ]
+   ]
+  },
+  {
+   "id": "it",
+   "e": "💻",
+   "n": "IT and business services",
+   "what": "Write software and run technology for companies, mostly in the US and Europe.",
+   "money": "They bill for people or projects, usually in dollars.",
+   "out": "Mixed",
+   "gov": "Little",
+   "now": [
+    "Nasscom expects the technology industry to grow about 6% in FY27.",
+    "Sales of top companies were almost flat in April–June 2026, up 0.1% from the previous quarter.",
+    "AI brings new work, but also lets clients pay for fewer people."
+   ],
+   "govt": [
+    "Little direct support. US visa and trade policy matters more."
+   ],
+   "risk": [
+    "AI could shrink traditional work.",
+    "A US slowdown hits orders first."
+   ],
+   "check": [
+    "New deals won",
+    "Growth in constant currency, which removes the rupee’s effect",
+    "Dependence on a few clients"
+   ],
+   "src": [
+    [
+     "Nasscom FY27 view, India Macro Indicators",
+     "https://indiamacroindicators.co.in/resources/blogs/india-it-sector-ai-gcc-fy27"
+    ],
+    [
+     "Nasscom on Q1 FY27",
+     "https://community.nasscom.in/communities/it-services/selective-growth-and-ai-pivots-decoding-q1fy27-performance-top-indian-tech"
+    ]
+   ]
+  },
+  {
+   "id": "fmcg",
+   "e": "🧴",
+   "n": "Daily-use goods",
+   "what": "Sell food, drinks, soap, cigarettes and other things people buy every week.",
+   "money": "Small profit on huge volumes. Strong brands can raise prices.",
+   "out": "Steady",
+   "gov": "Some",
+   "now": [
+    "Volumes grew only 2.9% in villages and 2.3% in cities in the latest NielsenIQ reading we found.",
+    "Worldpanel saw 2026 volume growth near 5% at best, or 3–4% if costs rise.",
+    "GST rates changed on nearly 60% of products."
+   ],
+   "govt": [
+    "Lower GST makes products cheaper.",
+    "Rural spending schemes help demand."
+   ],
+   "risk": [
+    "Small new brands and quick-commerce apps take share.",
+    "These shares are often expensive for slow growth."
+   ],
+   "check": [
+    "Volume growth, not just price increases",
+    "Rural share of sales",
+    "P/E against its growth"
+   ],
+   "src": [
+    [
+     "NielsenIQ on GST change",
+     "https://nielseniq.com/global/en/news-center/2026/niq-gst-2-0-transition-reshapes-indias-fmcg-growth-landscape/"
+    ],
+    [
+     "Worldpanel view, Multibagg",
+     "https://www.multibagg.ai/market-pulse/articles/fmcg-volume-growth-2026-outlook-cmpdz30vm023qlb0ji0h3dt6w"
+    ]
+   ]
+  },
+  {
+   "id": "consumer",
+   "e": "🛍️",
+   "n": "Retail, durables and leisure",
+   "what": "Jewelry, paints, appliances, shops, online delivery, hotels, restaurants and media.",
+   "money": "They earn more when people feel comfortable enough to spend.",
+   "out": "Mixed",
+   "gov": "Little",
+   "now": [
+    "This is a very mixed group, so judge each company separately.",
+    "Quick commerce is changing how city households shop.",
+    "I found no single reliable forecast for the whole group."
+   ],
+   "govt": [
+    "Lower GST on many goods helps."
+   ],
+   "risk": [
+    "The first thing people cut back on in a slowdown.",
+    "Many are priced for fast growth."
+   ],
+   "check": [
+    "Same-store sales growth",
+    "For jewelers: debt and gold loans",
+    "Whether new stores make money"
+   ],
+   "src": [
+    [
+     "Distribution trends 2026, Biizline",
+     "https://biizline.com/fmcg-distribution-trends-india-2026/"
+    ]
+   ]
+  },
+  {
+   "id": "textiles",
+   "e": "🧵",
+   "n": "Textiles and clothing",
+   "what": "Make yarn, fabric, home linen and garments, mostly for export.",
+   "money": "They earn on export orders and suffer when cotton prices jump.",
+   "out": "Mixed",
+   "gov": "Strong",
+   "now": [
+    "The UK trade deal started on 15/07/2026, giving duty-free access.",
+    "A deal with the EU is signed and should remove most duties once it starts.",
+    "Exports to the US fell 9.8% in April–August 2026."
+   ],
+   "govt": [
+    "Trade deals, export support and textile parks."
+   ],
+   "risk": [
+    "US tariffs can change suddenly.",
+    "Tough competition from Bangladesh and Vietnam."
+   ],
+   "check": [
+    "Share of sales to the US",
+    "Whether the company makes finished garments, which earn more",
+    "Debt"
+   ],
+   "src": [
+    [
+     "Fibre2Fashion (Nov 2026)",
+     "https://www.fibre2fashion.com/news/textile-news/tariffs-tensions-and-trade-india-s-t-a-industry-fights-back-315859-newsdetails.htm"
+    ],
+    [
+     "ICRA (Mar 2026)",
+     "https://www.icra.in/Rating/DownloadResearchSpecialCommentReport?id=6862"
+    ]
+   ]
+  },
+  {
+   "id": "infra",
+   "e": "🏗️",
+   "n": "Construction and transport",
+   "what": "Build roads, railways and factories. Run ports, airports, airlines and logistics.",
+   "money": "Builders earn on projects. Ports and airports collect fees for years.",
+   "out": "Steady",
+   "gov": "Strong",
+   "now": [
+    "The FY27 budget has ₹12.2 lakh Cr for capital spending.",
+    "Growth in infrastructure spending was settling to a normal pace, with more private money expected.",
+    "Fewer kilometers of new highways are being built than in peak years."
+   ],
+   "govt": [
+    "Very high: most orders come from the government."
+   ],
+   "risk": [
+    "Late payments and delayed projects.",
+    "Thin margins and heavy debt."
+   ],
+   "check": [
+    "Order book and payment delays",
+    "Cash flow, not just profit",
+    "For airlines: lease dues make debt look very high"
+   ],
+   "src": [
+    [
+     "Crisil, via Business Standard (28/12/2025)",
+     "https://www.business-standard.com/amp/industry/news/infrastructure-capex-growth-normalising-private-investment-edging-up-125122800685_1.html"
+    ],
+    [
+     "Budget capex, EPC World",
+     "https://www.epcworld.in/union-budget-fy2027-signals-sustained-momentum-for-indias-cement-industry/"
+    ]
+   ]
+  },
+  {
+   "id": "cement",
+   "e": "🧱",
+   "n": "Cement",
+   "what": "Make cement for homes, roads and buildings.",
+   "money": "They earn per tonne. Fuel and transport are the biggest costs.",
+   "out": "Mixed",
+   "gov": "Some",
+   "now": [
+    "ICRA expects volumes to grow 6–7% in FY27, after 8.6% in FY26.",
+    "New factories are opening faster than demand is growing.",
+    "Only about 68–69% of capacity may be used, which makes it hard to raise prices."
+   ],
+   "govt": [
+    "Housing schemes and road building support demand."
+   ],
+   "risk": [
+    "Too much capacity leads to price wars.",
+    "Higher fuel costs."
+   ],
+   "check": [
+    "Profit per tonne (EBITDA per tonne)",
+    "Which region it sells in",
+    "Debt taken for expansion"
+   ],
+   "src": [
+    [
+     "ICRA, EPC World",
+     "https://www.epcworld.in/icra-cement-volumes-to-grow-by-6-7-in-fy2027/"
+    ],
+    [
+     "Overcapacity, New Spectrum",
+     "https://newspectrum.org/features/ns-2026-feat-23/"
+    ]
+   ]
+  },
+  {
+   "id": "realty",
+   "e": "🏠",
+   "n": "Real estate",
+   "what": "Build and sell homes, or rent out offices and malls.",
+   "money": "They collect money as homes are built. Office owners earn rent.",
+   "out": "Mixed",
+   "gov": "Some",
+   "now": [
+    "Home sales in eight cities were flat at 2.58 lakh in January–September 2026.",
+    "Homes above ₹1 Cr were 55% of sales. Cheaper homes are selling less.",
+    "Unsold homes rose 12% in the top seven cities."
+   ],
+   "govt": [
+    "RERA protects buyers and favors stronger builders."
+   ],
+   "risk": [
+    "Rising unsold stock often comes before a slowdown.",
+    "Very sensitive to interest rates."
+   ],
+   "check": [
+    "Pre-sales (new bookings) and cash collected",
+    "Net debt",
+    "Unsold stock in its main city"
+   ],
+   "src": [
+    [
+     "Knight Frank 9M 2026, Property Point",
+     "https://mypropertypoint.com/blog/knight-frank-9m-2026-housing-sales-bengaluru-gurgaon-chennai"
+    ],
+    [
+     "Anarock Q3 2026, Realty Mandi",
+     "https://realtymandi.com/anarock-q3-2026-housing-sales-top-7-cities"
+    ]
+   ]
+  },
+  {
+   "id": "metals",
+   "e": "⛏️",
+   "n": "Metals and mining",
+   "what": "Make steel, aluminum, copper and zinc. Dig coal and iron ore.",
+   "money": "They sell at world prices they cannot control.",
+   "out": "Mixed",
+   "gov": "Strong",
+   "now": [
+    "A safeguard duty on some steel imports runs until April 2028 and has supported prices.",
+    "Domestic steel prices had risen about 30% between December 2025 and April 2026.",
+    "HSBC expected steel demand in India to grow 6–7%."
+   ],
+   "govt": [
+    "Import duties protect steel makers.",
+    "Infrastructure spending supports demand."
+   ],
+   "risk": [
+    "Prices can halve in a bad year.",
+    "Shares look cheapest on P/E right at the top of the cycle."
+   ],
+   "check": [
+    "Cost per tonne: low-cost producers survive",
+    "Debt before a downturn",
+    "Use P/B, not only P/E"
+   ],
+   "src": [
+    [
+     "Anand Rathi, via DSIJ (03/04/2026)",
+     "https://dsijpub.s3.ap-south-1.amazonaws.com/productAttachment/premarketreports/Metals_and_Mining_SU_030426.pdf"
+    ],
+    [
+     "HSBC, via Tribune (15/01/2026)",
+     "https://www.tribuneindia.com/news/2026-forecast/indian-metals-sector-to-gain-momentum-in-2026-amid-price-hike-and-policy-support-report"
+    ]
+   ]
+  },
+  {
+   "id": "oilgas",
+   "e": "🛢️",
+   "n": "Oil and gas",
+   "what": "Drill for oil, refine it, sell petrol, and supply gas to homes and vehicles.",
+   "money": "Drillers gain when oil rises. Petrol sellers usually lose.",
+   "out": "Mixed",
+   "gov": "Some",
+   "now": [
+    "The West Asia conflict has disrupted oil and gas supply and raised costs.",
+    "ICRA estimated ₹80,000 Cr of losses on cooking gas for FY27 if conditions continued.",
+    "City gas companies face costlier gas."
+   ],
+   "govt": [
+    "The government owns most of the sector, and can hold petrol prices down."
+   ],
+   "risk": [
+    "Profits depend on world events nobody can predict.",
+    "Government pricing decisions."
+   ],
+   "check": [
+    "Which part of the chain it is in: drilling, refining or selling",
+    "Refining margin (GRM)",
+    "Dividends: often a big part of the return"
+   ],
+   "src": [
+    [
+     "ICRA (29/04/2026)",
+     "https://www.icra.in/CommonService/OpenMediaS3?Key=70b3f553-8150-4f2e-83a7-510b6dbdb0ae"
+    ]
+   ]
+  },
+  {
+   "id": "telecom",
+   "e": "📡",
+   "n": "Telecom",
+   "what": "Provide mobile and internet service, towers and network equipment.",
+   "money": "They earn a monthly amount per user (ARPU). Networks are costly, but extra users are cheap.",
+   "out": "Promising",
+   "gov": "Some",
+   "now": [
+    "Analysts expected income per user to rise 13–15% in FY27, helped by price increases.",
+    "The field has narrowed to two strong private players and one weak one.",
+    "Vodafone Idea’s old dues of ₹87,700 Cr were frozen, with 10 years to pay."
+   ],
+   "govt": [
+    "The government wants at least three private operators, so it has helped the weakest."
+   ],
+   "risk": [
+    "Price increases may be delayed.",
+    "Spectrum and network costs come in big lumps."
+   ],
+   "check": [
+    "ARPU trend",
+    "Users gained or lost",
+    "Debt, including spectrum dues"
+   ],
+   "src": [
+    [
+     "ARPU view, Whalesbook (Feb 2026)",
+     "https://www.whalesbook.com/news/English/telecom/India-Telcos-Brace-for-ARPU-Surge-Amidst-Widening-Investment-Chasm/699c5f92ee97f501b0ebc7d4"
+    ],
+    [
+     "Dues freeze, Business Standard (11/01/2026)",
+     "https://www.business-standard.com/industry/news/vodafone-idea-s-chance-to-dial-stability-may-reshape-india-s-telecom-market-126011100754_1.html"
+    ]
+   ]
+  },
+  {
+   "id": "other",
+   "e": "🧩",
+   "n": "Diversified and others",
+   "what": "Groups that run several unrelated businesses, or do not fit elsewhere.",
+   "money": "It depends on the parts. Holding companies often trade below the value of what they own.",
+   "out": "Mixed",
+   "gov": "Little",
+   "now": [
+    "Judge each business inside the group separately."
+   ],
+   "govt": [
+    "Depends on the business."
+   ],
+   "risk": [
+    "Money can move between group companies in ways that do not help you."
+   ],
+   "check": [
+    "What each part earns",
+    "Related-party transactions in the annual report"
+   ],
+   "src": []
+  }
+ ]
+}
