@@ -83,18 +83,26 @@
   function show() {
     if (!document.body) { document.addEventListener('DOMContentLoaded', show, { once: true }); return; }
     var need = !pass() ? 'nopass' : state;
-    var txt = need === 'nopass' ? '☁ Sync off: enter passcode' : need === 'badpass' ? '☁ Wrong passcode: tap to re-enter' : need === 'offline' ? '☁ Offline: will sync later' : '';
+    var txt = need === 'nopass' ? '☁ Sync off: enter passcode' : need === 'badpass' ? '☁ Wrong passcode: tap to re-enter' : need === 'offline' ? '☁ Offline: will sync later' : need === 'ok' ? '☁ Synced' : '☁ Syncing…';
+    var calm = need === 'ok' || need === 'idle';
     if (!btn) {
       btn = document.createElement('button'); btn.type = 'button'; btn.id = 'abSyncBtn';
       btn.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;font:600 12px/1.2 Calibri,Arial,sans-serif;padding:7px 11px;border-radius:999px;border:1.5px solid #005826;background:#fff;color:#005826;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;display:none';
+      var st = document.createElement('style'); st.textContent = '@media print{#abSyncBtn{display:none!important}}'; document.head.appendChild(st);
       btn.addEventListener('click', function () {
         if (state === 'offline' && pass()) { pull(false); return; }
+        if (state === 'ok' && pass()) {
+          if (!confirm('Your saved settings (stars, brokerage, favourites, your schemes…) are synced across your devices.\n\nChange the passcode on this device?')) { pull(false); return; }
+        }
         var v = prompt('Dashboard passcode (the same one as the Alert Editor). It is saved on this device only.');
         if (v && v.trim()) { try { rawSet.call(LS, PASS, v.trim()); } catch (e) { } state = 'idle'; pull(true); }
       });
       document.body.appendChild(btn);
     }
     btn.textContent = txt; btn.style.display = txt ? '' : 'none';
+    btn.style.opacity = calm ? '.7' : '1'; btn.style.fontSize = calm ? '11px' : '12px'; btn.style.padding = calm ? '4px 9px' : '7px 11px';
+    btn.style.borderColor = calm ? '#9bbfa8' : '#005826';
+    btn.title = calm ? 'Settings sync across your devices. Click to re-check or change the passcode.' : '';
   }
   function note(t) {
     if (!document.body) return;
