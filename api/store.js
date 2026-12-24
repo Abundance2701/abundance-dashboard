@@ -3,6 +3,10 @@
    Passcode: the same TOOL_PASSCODE as the Alert Editor, sent in the "x-abundance-key" header.
 
    GET  ?health=1           → no passcode; says only whether each piece works (no data, no keys)
+   GET  ?zoho=1             → no passcode; which permissions (scopes) the Zoho connection in Vercel has (no keys shown)
+   GET  ?cron=1             → daily Vercel cron: keeps Supabase awake; on Sundays (or if the last backup is 7+ days old)
+                              uploads a JSON backup of every saved setting to the WorkDrive folder below
+   POST ?backup=1           → passcode; make a backup now
    GET  ?nseping=1          → no passcode; can this server reach NSE's MCP? (was /api/nse-ping; merged here because
                               the free Vercel plan allows only 12 server functions)
    GET                      → { items: { key: { v, t } } }  every saved setting
@@ -47,6 +51,46 @@ async function health() {
   return out;
 }
 
+// ---- WorkDrive backup ----
+const WD_FOLDER = () => String(process.env.WORKDRIVE_BACKUP_FOLDER || '').trim();
+async function zohoScopes() {
+  const out = { scopes: [] };
+  for (const dc of ['in', 'com', 'eu', 'com.au']) {
+    const body = new URLSearchParams({ refresh_token: Z.env('ZOHO_REFRESH_TOKEN'), client_id: Z.env('ZOHO_CLIENT_ID'), client_secret: Z.env('ZOHO_CLIENT_SECRET'), grant_type: 'refresh_token' });
+    const r = await fetch(`https://accounts.zoho.${dc}/oauth/v2/token`, { method: 'POST', body });
+    const j = await r.json().catch(() => ({}));
+    if (j.access_token) { out.region = dc; out.scopes = String(j.scope || '').split(/[ ,]+/).filter(Boolean); return out; }
+    if (j.error !== 'invalid_client') { out.error = j.error || r.status; return out; }
+  }
+  out.error = 'invalid_client'; return out;
+}
+async function backup(reason) {
+  const folder = WD_FOLDER(); if (!folder) throw new Error('WORKDRIVE_BACKUP_FOLDER is not set in Vercel.');
+  const r = await sb('kv?select=k,v,t,deleted,updated_at&limit=' + MAX_KEYS);
+  if (!r.ok) throw new Error('Supabase said ' + ((r.j && r.j.code) || r.status));
+  const day = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const file = JSON.stringify({ app: 'Abundance dashboard settings backup', made: new Date().toISOString(), reason, rows: r.j || [] }, null, 1);
+  const tok = await Z.accessToken();
+  const fd = new FormData();
+  fd.append('filename', `Dashboard_Settings_Backup_${day}.json`); fd.append('parent_id', folder); fd.append('override-name-exist', 'true');
+  fd.append('content', new Blob([file], { type: 'application/json' }), `Dashboard_Settings_Backup_${day}.json`);
+  const u = await fetch(`${Z.urls().crm}/workdrive/api/v1/upload`, { method: 'POST', headers: { Authorization: `Zoho-oauthtoken ${tok}` }, body: fd });
+  const uj = await u.json().catch(() => ({}));
+  if (!u.ok) throw new Error('WorkDrive said ' + ((uj.errors && uj.errors[0] && (uj.errors[0].title || uj.errors[0].id)) || u.status) + (u.status === 401 || u.status === 403 ? ' (the Zoho connection needs the WorkDrive.files.CREATE permission)' : ''));
+  await sb('kv?on_conflict=k', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ k: '__backup_last', v: day, t: Date.now(), deleted: false, updated_at: new Date().toISOString() }]) });
+  return { saved: `Dashboard_Settings_Backup_${day}.json`, rows: (r.j || []).length, bytes: file.length };
+}
+async function cron() {
+  const h = await health(); const out = { health: h };
+  if (!h.table_ok || !WD_FOLDER()) return out;
+  const last = await sb('kv?select=v&k=eq.__backup_last');
+  const lastDay = last.ok && last.j && last.j[0] ? last.j[0].v : '';
+  const now = new Date(Date.now() + 5.5 * 3600e3), sunday = now.getUTCDay() === 0;
+  const age = lastDay ? (now - new Date(lastDay + 'T00:00:00Z')) / 864e5 : 999;
+  if ((sunday && age >= 1) || age >= 7) { try { out.backup = await backup('weekly'); } catch (e) { out.backup_error = e.message; } }
+  return out;
+}
+
 async function nsePing() {
   const N = require('./_nsemcp'), out = {};
   for (const s of ['live', 'eod']) {
@@ -69,6 +113,8 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET' && String((req.query && req.query.health) || '') === '1') return Z.reply(res, 200, await health());
     if (req.method === 'GET' && String((req.query && req.query.nseping) || '') === '1') return Z.reply(res, 200, await nsePing());
+    if (req.method === 'GET' && String((req.query && req.query.zoho) || '') === '1') return Z.reply(res, 200, await zohoScopes());
+    if (req.method === 'GET' && String((req.query && req.query.cron) || '') === '1') return Z.reply(res, 200, await cron());
     if (!Z.passcodeOk(req)) return Z.reply(res, 401, { error: 'Passcode missing or wrong.' });
     if (!URL_() || !KEY_()) return Z.reply(res, 500, { error: 'Cloud storage is not set up in Vercel.' });
 
@@ -76,10 +122,13 @@ module.exports = async (req, res) => {
       const r = await sb('kv?select=k,v,t,deleted&limit=' + MAX_KEYS);
       if (!r.ok) return Z.reply(res, 502, { error: 'Supabase said ' + ((r.j && r.j.code) || r.status) });
       const items = {};
-      for (const row of r.j || []) items[row.k] = row.deleted ? { del: true, t: Number(row.t) } : { v: row.v, t: Number(row.t) };
+      for (const row of r.j || []) if (!String(row.k).startsWith('__')) items[row.k] = row.deleted ? { del: true, t: Number(row.t) } : { v: row.v, t: Number(row.t) };
       return Z.reply(res, 200, { items });
     }
 
+    if (req.method === 'POST' && String((req.query && req.query.backup) || '') === '1') {
+      try { return Z.reply(res, 200, await backup('manual')); } catch (e) { return Z.reply(res, 502, { error: e.message }); }
+    }
     if (req.method === 'POST') {
       const body = await Z.jsonBody(req);
       const set = body && typeof body.set === 'object' ? body.set : {}, del = body && typeof body.del === 'object' ? body.del : {};
