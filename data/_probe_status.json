@@ -1,0 +1,16 @@
+{
+ "key_present": true,
+ "key_format_ok": true,
+ "calls": [
+  {
+   "route": "pledge-trend",
+   "status": 200,
+   "reason": null,
+   "error": "",
+   "credits": null,
+   "headers": {
+    "X-Dalalos-Credits-Charged": "1"
+   }
+  }
+ ]
+}
