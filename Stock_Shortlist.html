@@ -4,13 +4,13 @@
 <script src="/sync.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#3d4436">
+<meta name="theme-color" content="#3b5b92">
 <title>Stock Shortlist</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2724%27%20fill%3D%27%233d4436%27/%3E%3Ctext%20x%3D%2750%27%20y%3D%2772%27%20font-family%3D%27Montserrat%2CArial%2Csans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2766%27%20fill%3D%27%23ffffff%27%20text-anchor%3D%27middle%27%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2724%27%20fill%3D%27%233b5b92%27/%3E%3Ctext%20x%3D%2750%27%20y%3D%2772%27%20font-family%3D%27Montserrat%2CArial%2Csans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2766%27%20fill%3D%27%23ffffff%27%20text-anchor%3D%27middle%27%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:#5a6b4c;--g2:#3e4a35;--hd:#3d4436;--br:#9a5d44;--au:#c4a468;--bg:#f3f1ea;--dk:#33302a;--ln:#ddd8cb;--mut:#686254;--soft:#e8ebdf;--warn:#f3e8d0;--bad:#f0dfd6;--h:'Montserrat',Arial,sans-serif;--b:Calibri,Carlito,'Segoe UI',Arial,sans-serif}
+:root{--g:#2456d6;--g2:#14284f;--hd:#3b5b92;--br:#d1495b;--au:#f0a93b;--bg:#f5f6fa;--dk:#1d2433;--ln:#dde1ea;--mut:#596275;--soft:#e7eefc;--warn:#fff1d9;--bad:#fde8ea;--h:'Montserrat',Arial,sans-serif;--b:Calibri,Carlito,'Segoe UI',Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px/1.45 var(--b);background:var(--bg);color:var(--dk);padding-bottom:70px;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -20,7 +20,7 @@ header.top{background:var(--hd);color:#fff;padding:14px 20px 0}
 header h1{font-size:21px;font-weight:800}
 .asof{font-size:14px;opacity:.9;margin-top:2px}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
-nav button{background:none;border:0;color:#d9dccd;font:700 14px var(--h);padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}
+nav button{background:none;border:0;color:#e3eaf7;font:700 14px var(--h);padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}
 nav button[aria-selected=true]{background:var(--bg);color:var(--g2)}
 main{padding:18px 20px}
 .lead{font-size:16px;margin-bottom:14px;max-width:760px}
@@ -42,11 +42,11 @@ button.row:hover{border-color:var(--g)}
 .score{font:800 19px var(--h);color:var(--g2);text-align:center}.score small{display:block;font:400 12.5px var(--b);color:var(--mut)}
 .pil{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .pil div{font-size:12.5px;color:var(--mut);line-height:1.2}
-.pil i{display:block;height:8px;border-radius:5px;background:#e9e5da;margin-top:3px;overflow:hidden}.pil b{display:block;height:100%;background:var(--g);border-radius:5px}
+.pil i{display:block;height:8px;border-radius:5px;background:#e8edf0;margin-top:3px;overflow:hidden}.pil b{display:block;height:100%;background:var(--g);border-radius:5px}
 .pil b.lo{background:var(--br)}.pil b.mid{background:var(--au)}
 .px{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.px small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 .tag{display:inline-block;border-radius:7px;padding:3px 8px;font-size:13.5px;line-height:1.25;background:var(--soft);color:var(--g2)}
-.tag.w{background:var(--warn);color:#65491a}.tag.b{background:var(--bad);color:#74402b}
+.tag.w{background:var(--warn);color:#6b4700}.tag.b{background:var(--bad);color:#8c1f31}
 .hdr{font-size:13px;color:var(--mut);background:none;border:0;padding:0 14px 4px;margin:0}.hdr .score{font:400 13px var(--b);color:var(--mut)}.hdr .px{font-weight:400}
 details.box{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin-bottom:12px}details.box>summary{cursor:pointer;font-weight:700;color:var(--g2)}
 .wt{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:10px}.wt input{width:100%;accent-color:var(--g)}
@@ -54,7 +54,7 @@ details.box{background:#fff;border:1px solid var(--ln);border-radius:12px;paddin
 .sec{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;text-align:left;width:100%;display:flex;flex-direction:column;align-items:flex-start}.sec .tag{margin-bottom:4px}.sec:hover{border-color:var(--g)}
 .sec h3{font-size:16px;margin:4px 0 6px}
 dialog{border:0;border-radius:16px;padding:0;width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;color:var(--dk);background:var(--bg)}
-dialog::backdrop{background:rgba(40,38,30,.55)}
+dialog::backdrop{background:rgba(15,22,40,.55)}
 .dh{position:sticky;top:0;background:var(--hd);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:flex-start;z-index:2}
 .dh h2{font-size:20px}.dh .x{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:9px;width:38px;height:38px;font-size:19px;flex:none}
 .db{padding:16px 18px;display:grid;gap:12px}
@@ -63,13 +63,13 @@ dialog::backdrop{background:rgba(40,38,30,.55)}
 .db h3{font-size:15.5px;color:var(--g2);margin-bottom:8px}
 ul.pl{list-style:none;display:grid;gap:6px}ul.pl li{padding-left:24px;position:relative}ul.pl li::before{position:absolute;left:0;content:"•"}
 ul.good li::before{content:"✅";font-size:14px}ul.weak li::before{content:"⚠️";font-size:14px}ul.bad li::before{content:"⛔";font-size:14px}ul.todo li::before{content:"🔎";font-size:14px}
-.ms{width:100%;border-collapse:collapse}.ms td{padding:6px 4px;border-top:1px solid #ece8dd;vertical-align:middle}.ms tr:first-child td{border-top:0}.ms .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.ms .s{width:84px}
-.mini{display:block;height:8px;border-radius:5px;background:#e9e5da;overflow:hidden}.mini b{display:block;height:100%;background:var(--g)}.mini b.lo{background:var(--br)}.mini b.mid{background:var(--au)}
+.ms{width:100%;border-collapse:collapse}.ms td{padding:6px 4px;border-top:1px solid #eef2f3;vertical-align:middle}.ms tr:first-child td{border-top:0}.ms .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.ms .s{width:84px}
+.mini{display:block;height:8px;border-radius:5px;background:#e8edf0;overflow:hidden}.mini b{display:block;height:100%;background:var(--g)}.mini b.lo{background:var(--br)}.mini b.mid{background:var(--au)}
 .term{background:none;border:0;border-bottom:1.5px dotted var(--g);padding:0;text-align:left}
 .pt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pt span{font:800 17px var(--h);color:var(--g2)}
 label.f{display:grid;gap:4px;font-weight:700;font-size:15px}label.f textarea,label.f input,label.f select{font-weight:400;width:100%}textarea{min-height:68px;resize:vertical}
-.tw{overflow-x:auto}table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px}table.t th{font-size:13.5px;text-align:right;color:var(--mut);padding:9px 10px;border-bottom:2px solid var(--ln);white-space:nowrap}table.t td{padding:9px 10px;border-bottom:1px solid #ece8dd;text-align:right;font-variant-numeric:tabular-nums}table.t th:first-child,table.t td:first-child{text-align:left}
-.up{color:#4c6340}.dn{color:#8f4a31}
+.tw{overflow-x:auto}table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px}table.t th{font-size:13.5px;text-align:right;color:var(--mut);padding:9px 10px;border-bottom:2px solid var(--ln);white-space:nowrap}table.t td{padding:9px 10px;border-bottom:1px solid #eef2f3;text-align:right;font-variant-numeric:tabular-nums}table.t th:first-child,table.t td:first-child{text-align:left}
+.up{color:#0b7a55}.dn{color:#b3273c}
 .empty{background:#fff;border:1.5px dashed var(--ln);border-radius:14px;padding:26px;text-align:center}
 #pop{position:fixed;z-index:9999;max-width:320px;background:var(--dk);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.steps div{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px}.steps b{display:block;font-family:var(--h);color:var(--g2);margin-bottom:3px}
@@ -203,7 +203,7 @@ function secDlg(id){const s=sec(id),L=D.stocks.filter(x=>x.g===id&&x.st==='ok').
   ${s.src.length?`<p class="sm mut">Sources, checked ${esc(G.checked)}: ${s.src.map(a=>`<a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join(' · ')}</p>`:''}`)}
 function open_(t,sub,body){$('#dlg').innerHTML=`<div class="dh"><div><h2>${t}</h2><div class="sm">${sub}</div></div><button class="x" aria-label="Close" data-x>✕</button></div><div class="db">${body}</div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0}
 function spark(s){const w=s.w||[];if(w.length<10)return '<p class="mut">No reliable price chart for this one.</p>';const lo=Math.min(...w),hi=Math.max(...w),X=i=>8+i/(w.length-1)*584,Y=v=>122-(v-lo)/((hi-lo)||1)*108;
-  return `<svg viewBox="0 0 600 146" width="100%" role="img" aria-label="Weekly price over about two years, from ${inr(w[0])} to ${inr(w[w.length-1])}"><polyline fill="none" stroke="#5a6b4c" stroke-width="2.5" stroke-linejoin="round" points="${w.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/><circle cx="${X(w.length-1)}" cy="${Y(w[w.length-1])}" r="4.5" fill="#9a5d44"/><text x="8" y="142" font-size="14" fill="#686254">${w.length>100?'2 years ago':'First traded'}</text><text x="592" y="142" font-size="14" text-anchor="end" fill="#686254">Now</text></svg><p class="sm mut">Low ${inr(lo)} · High ${inr(hi)}. Adjusted for splits, bonuses and dividends.</p>`}
+  return `<svg viewBox="0 0 600 146" width="100%" role="img" aria-label="Weekly price over about two years, from ${inr(w[0])} to ${inr(w[w.length-1])}"><polyline fill="none" stroke="#2456d6" stroke-width="2.5" stroke-linejoin="round" points="${w.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/><circle cx="${X(w.length-1)}" cy="${Y(w[w.length-1])}" r="4.5" fill="#d1495b"/><text x="8" y="142" font-size="14" fill="#596275">${w.length>100?'2 years ago':'First traded'}</text><text x="592" y="142" font-size="14" text-anchor="end" fill="#596275">Now</text></svg><p class="sm mut">Low ${inr(lo)} · High ${inr(hi)}. Adjusted for splits, bonuses and dividends.</p>`}
 function stockDlg(sym){const s=BY[sym];if(!s)return;const e=sec(s.g),x=s.x,nt=notes()[sym]||{},P=prefs();
   const known=Object.entries(s.m).filter(([k,v])=>M[k]&&v[0]!=null&&v[1]!=null);
   const line=([k,v])=>`${M[k][1]}: ${M[k][2](v[0])}`;
