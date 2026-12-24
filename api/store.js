@@ -3,6 +3,8 @@
    Passcode: the same TOOL_PASSCODE as the Alert Editor, sent in the "x-abundance-key" header.
 
    GET  ?health=1           → no passcode; says only whether each piece works (no data, no keys)
+   GET  ?nseping=1          → no passcode; can this server reach NSE's MCP? (was /api/nse-ping; merged here because
+                              the free Vercel plan allows only 12 server functions)
    GET                      → { items: { key: { v, t } } }  every saved setting
    POST { set: { key: { v, t } }, del: { key: t } }
                             → saves; a value only replaces the stored one if its time t is newer (last edit wins)
@@ -42,9 +44,28 @@ async function health() {
   return out;
 }
 
+async function nsePing() {
+  const N = require('./_nsemcp'), out = {};
+  for (const s of ['live', 'eod']) {
+    const t0 = Date.now();
+    try {
+      const l = await N.listTools(s);
+      out[s] = { ok: true, ms: Date.now() - t0, tools: (l.tools || []).map(t => t.name) };
+      const t1 = Date.now();
+      out[s].sample = s === 'live'
+        ? await N.call('live', 'cm_get_live_indices', { group: 'broad', nameFilter: 'NIFTY 50' })
+        : await N.call('eod', 'get_index_history', { indexName: 'Nifty 50', months: 1, endDate: 'today' });
+      if (s === 'eod' && out[s].sample && Array.isArray(out[s].sample.data)) out[s].sample.data = out[s].sample.data.slice(0, 2);
+      out[s].sampleMs = Date.now() - t1;
+    } catch (e) { out[s] = { ok: false, ms: Date.now() - t0, error: String(e.message || e) }; }
+  }
+  return out;
+}
+
 module.exports = async (req, res) => {
   try {
     if (req.method === 'GET' && String((req.query && req.query.health) || '') === '1') return Z.reply(res, 200, await health());
+    if (req.method === 'GET' && String((req.query && req.query.nseping) || '') === '1') return Z.reply(res, 200, await nsePing());
     if (!Z.passcodeOk(req)) return Z.reply(res, 401, { error: 'Passcode missing or wrong.' });
     if (!URL_() || !KEY_()) return Z.reply(res, 500, { error: 'Cloud storage is not set up in Vercel.' });
 
