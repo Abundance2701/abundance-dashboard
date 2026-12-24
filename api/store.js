@@ -11,7 +11,8 @@
 
    Table (created once in Supabase's SQL editor):
      create table public.kv (k text primary key, v text, t bigint not null default 0, deleted boolean not null default false, updated_at timestamptz not null default now());
-     alter table public.kv enable row level security;   -- no policies: only the secret key can read or write */
+     alter table public.kv enable row level security;   -- no policies: only the secret key can read or write
+     grant all on public.kv to service_role;             -- needed because new tables aren't auto-granted to the API */
 
 const Z = require('./_zoho');
 
@@ -35,7 +36,9 @@ async function health() {
   try {
     const r = await sb('kv?select=k&limit=1');
     out.reachable = true;
-    if (r.status === 401 || r.status === 403) { out.note = 'Supabase refused the secret key'; return out; }
+    const code0 = r.j && r.j.code;
+    if (code0 === '42501') { out.key_ok = true; out.note = 'key works, but the table needs: grant all on public.kv to service_role;'; return out; }
+    if (r.status === 401 || r.status === 403) { out.note = 'Supabase refused the secret key (' + (code0 || r.status) + ')'; return out; }
     out.key_ok = true;
     if (r.ok) { out.table_ok = true; return out; }
     const code = r.j && r.j.code;
