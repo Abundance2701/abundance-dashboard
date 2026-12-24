@@ -1,0 +1,5036 @@
+{
+"NTPC.NS": {
+"info": {
+"address1": "NTPC Bhawan",
+"address2": "Scope Complex 7, Institutional Area Lodi Road",
+"city": "New Delhi",
+"zip": "110003",
+"country": "India",
+"phone": "91 11 2438 7333",
+"fax": "91 11 2436 1018",
+"website": "https://www.ntpc.co.in",
+"industry": "Utilities - Regulated Electric",
+"industryKey": "utilities-regulated-electric",
+"industryDisp": "Utilities - Regulated Electric",
+"sector": "Utilities",
+"sectorKey": "utilities",
+"sectorDisp": "Utilities",
+"fullTimeEmployees": 16785,
+"compensationAsOfEpochDate": 1798675200,
+"maxAge": 86400,
+"priceHint": 2,
+"previousClose": 319.4,
+"open": 317.2,
+"dayLow": 313.5,
+"dayHigh": 322.35,
+"regularMarketPreviousClose": 319.4,
+"regularMarketOpen": 317.2,
+"regularMarketDayLow": 313.5,
+"regularMarketDayHigh": 322.35,
+"dividendRate": 9.25,
+"dividendYield": 2.9,
+"exDividendDate": 1793923200,
+"payoutRatio": 0.2935,
+"fiveYearAvgDividendYield": 2.95,
+"beta": 0.337,
+"trailingPE": 10.590605,
+"forwardPE": 11.158277,
+"volume": 7954039,
+"regularMarketVolume": 7954039,
+"averageVolume": 9259423,
+"averageVolume10days": 8251174,
+"averageDailyVolume10Day": 8251174,
+"bid": 315.25,
+"ask": 315.3,
+"bidSize": 0,
+"askSize": 0,
+"marketCap": 3060268007424,
+"fiftyTwoWeekLow": 292.05,
+"fiftyTwoWeekHigh": 414.4,
+"allTimeHigh": 448.45,
+"allTimeLow": 58.333332,
+"fulldayPrice": 315.6,
+"fulldayChange": -3.7999878,
+"fulldayChangePercent": -1.1893545,
+"priceToSalesTrailing12Months": 1.5259594,
+"fiftyDayAverage": 318.188,
+"twoHundredDayAverage": 347.56924,
+"trailingAnnualDividendRate": 9.25,
+"trailingAnnualDividendYield": 0.028960552,
+"currency": "INR",
+"tradeable": false,
+"enterpriseValue": 5897770762240,
+"profitMargins": 0.14822,
+"floatShares": 4333893419,
+"sharesOutstanding": 9696666134,
+"heldPercentInsiders": 0.54133,
+"heldPercentInstitutions": 0.35415,
+"impliedSharesOutstanding": 9696666134,
+"bookValue": 220.166,
+"priceToBook": 1.4334638,
+"lastFiscalYearEnd": 1774915200,
+"nextFiscalYearEnd": 1806451200,
+"mostRecentQuarter": 1790726400,
+"earningsQuarterlyGrowth": 0.387,
+"netIncomeToCommon": 297257500672,
+"trailingEps": 29.8,
+"forwardEps": 28.28394,
+"pegRatio": 0.73,
+"lastSplitFactor": "6:5",
+"lastSplitDate": 1552953600,
+"enterpriseToRevenue": 2.941,
+"enterpriseToEbitda": 9.073,
+"52WeekChange": -0.014416397,
+"SandP52WeekChange": 0.055686235,
+"lastDividendValue": 3.0,
+"lastDividendDate": 1793923200,
+"quoteType": "EQUITY",
+"currentPrice": 315.6,
+"targetHighPrice": 485.0,
+"targetLowPrice": 355.0,
+"targetMeanPrice": 418.0,
+"targetMedianPrice": 420.5,
+"recommendationMean": 1.28571,
+"recommendationKey": "strong_buy",
+"numberOfAnalystOpinions": 28,
+"totalCash": 78132199424,
+"totalCashPerShare": 8.058,
+"ebitda": 650033627136,
+"totalDebt": 2795262443520,
+"quickRatio": 0.445,
+"currentRatio": 0.886,
+"totalRevenue": 2005471461376,
+"debtToEquity": 126.0,
+"revenuePerShare": 206.851,
+"returnOnAssets": 0.050219998,
+"returnOnEquity": 0.14458,
+"grossProfits": 963363471360,
+"freeCashflow": -164064722944,
+"operatingCashflow": 529652908032,
+"earningsGrowth": 0.386,
+"revenueGrowth": 0.212,
+"grossMargins": 0.48037,
+"ebitdaMargins": 0.32412997,
+"operatingMargins": 0.22358999,
+"financialCurrency": "INR",
+"symbol": "NTPC.NS",
+"language": "en-US",
+"region": "US",
+"typeDisp": "Equity",
+"quoteSourceName": "Delayed Quote",
+"triggerable": true,
+"customPriceAlertConfidence": "HIGH",
+"exchange": "NSI",
+"hasPrePostMarketData": false,
+"firstTradeDateMilliseconds": 1099626300000,
+"regularMarketChange": -3.7999878,
+"regularMarketChangePercent": -1.1893545,
+"regularMarketPrice": 315.6,
+"regularMarketDayRange": "313.5 - 322.35",
+"fullExchangeName": "NSE",
+"averageDailyVolume3Month": 9259423,
+"fiftyTwoWeekLowChange": 23.550018,
+"fiftyTwoWeekLowChangePercent": 0.08063694,
+"fiftyTwoWeekRange": "292.05 - 414.4",
+"fiftyTwoWeekHighChange": -98.79999,
+"fiftyTwoWeekHighChangePercent": -0.23841697,
+"fiftyTwoWeekChangePercent": -1.4416397,
+"earningsTimestamp": 1793440800,
+"earningsTimestampStart": 1801130400,
+"earningsTimestampEnd": 1801130400,
+"earningsCallTimestampStart": 1779532200,
+"earningsCallTimestampEnd": 1779532200,
+"isEarningsDateEstimate": true,
+"epsTrailingTwelveMonths": 29.8,
+"epsForward": 28.28394,
+"epsCurrentYear": 26.72664,
+"priceEpsCurrentYear": 11.808443,
+"fiftyDayAverageChange": -2.5879822,
+"fiftyDayAverageChangePercent": -0.008133501,
+"twoHundredDayAverageChange": -31.969238,
+"twoHundredDayAverageChangePercent": -0.09197948,
+"sourceInterval": 15,
+"exchangeDataDelayedBy": 15,
+"averageAnalystRating": "1.3 - Strong Buy",
+"cryptoTradeable": false,
+"shortName": "NTPC LTD",
+"longName": "NTPC Limited",
+"regularMarketTime": 1798106399,
+"messageBoardId": "finmb_9673133",
+"exchangeTimezoneName": "Asia/Kolkata",
+"exchangeTimezoneShortName": "IST",
+"gmtOffSetMilliseconds": 19800000,
+"market": "in_market",
+"esgPopulated": false,
+"marketState": "POSTPOST",
+"isCMEFuture": false,
+"trailingPegRatio": null
+},
+"income_stmt": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31",
+"2022-03-31"
+],
+"rows": {
+"Tax Effect Of Unusual Items": [
+-1684840000.0,
+658135057.293182,
+-527622087.987193,
+-1893649760.568897,
+null
+],
+"Tax Rate For Calcs": [
+0.4,
+0.289341,
+0.250878,
+0.279324,
+null
+],
+"Normalized EBITDA": [
+616045400000.0,
+602159400000.0,
+558087000000.0,
+506863300000.0,
+null
+],
+"Total Unusual Items": [
+-4212100000.0,
+2274600000.0,
+-2103100000.0,
+-6779400000.0,
+null
+],
+"Total Unusual Items Excluding Goodwill": [
+-4212100000.0,
+2274600000.0,
+-2103100000.0,
+-6779400000.0,
+null
+],
+"Net Income From Continuing Operation Net Minority Interest": [
+295167400000.0,
+197205400000.0,
+198116900000.0,
+173256700000.0,
+null
+],
+"Reconciled Depreciation": [
+216789800000.0,
+193379700000.0,
+162036300000.0,
+147922700000.0,
+null
+],
+"Reconciled Cost Of Revenue": [
+1068619300000.0,
+1147270200000.0,
+1108740800000.0,
+1113815700000.0,
+null
+],
+"EBIT": [
+395043500000.0,
+411054300000.0,
+393947600000.0,
+352161200000.0,
+null
+],
+"Net Interest Income": [
+-100792300000.0,
+-101160700000.0,
+-95447200000.0,
+-86426000000.0,
+null
+],
+"Interest Expense": [
+123707900000.0,
+126090200000.0,
+122533100000.0,
+108855300000.0,
+null
+],
+"Interest Income": [
+24435300000.0,
+25208800000.0,
+27361400000.0,
+22758700000.0,
+null
+],
+"Normalized Income": [
+297694660000.0,
+195588935057.29318,
+199692377912.01282,
+178142450239.4311,
+null
+],
+"Net Income From Continuing And Discontinued Operation": [
+295167400000.0,
+197205400000.0,
+198116900000.0,
+173256700000.0,
+null
+],
+"Total Expenses": [
+1456077800000.0,
+1499061000000.0,
+1435699200000.0,
+1408534700000.0,
+null
+],
+"Rent Expense Supplemental": [
+4504300000.0,
+3684400000.0,
+2037600000.0,
+2027300000.0,
+null
+],
+"Dividend Per Share": [
+9.0,
+8.35,
+7.75,
+7.25,
+null
+],
+"Diluted Average Shares": [
+9696666134.0,
+9696666134.0,
+9696666134.0,
+9696666134.0,
+null
+],
+"Basic Average Shares": [
+9696666134.0,
+9696666134.0,
+9696666134.0,
+9696666134.0,
+null
+],
+"Diluted EPS": [
+27.9,
+24.16,
+21.46,
+17.44,
+null
+],
+"Basic EPS": [
+27.9,
+24.16,
+21.46,
+17.44,
+null
+],
+"Diluted NI Availto Com Stockholders": [
+270525200000.0,
+234224600000.0,
+208118900000.0,
+169125500000.0,
+null
+],
+"Net Income Common Stockholders": [
+270525200000.0,
+234224600000.0,
+208118900000.0,
+169125500000.0,
+null
+],
+"Otherunder Preferred Stock Dividend": [
+0.0,
+0.0,
+0.0,
+0.0,
+null
+],
+"Net Income": [
+270525200000.0,
+234224600000.0,
+208118900000.0,
+169125500000.0,
+null
+],
+"Minority Interests": [
+-4932400000.0,
+-5306900000.0,
+-5205600000.0,
+-2088000000.0,
+null
+],
+"Net Income Including Noncontrolling Interests": [
+275457600000.0,
+239531500000.0,
+213324500000.0,
+171213500000.0,
+null
+],
+"Net Income Extraordinary": [
+-24642200000.0,
+37019200000.0,
+10002000000.0,
+-4131200000.0,
+null
+],
+"Net Income Continuous Operations": [
+300099800000.0,
+202512300000.0,
+203322500000.0,
+175344700000.0,
+null
+],
+"Tax Provision": [
+-28764200000.0,
+82451800000.0,
+68092000000.0,
+67961200000.0,
+null
+],
+"Pretax Income": [
+271335600000.0,
+284964100000.0,
+271414500000.0,
+243305900000.0,
+null
+],
+"Other Non Operating Income Expenses": [
+9962800000.0,
+10077900000.0,
+8165700000.0,
+9344300000.0,
+null
+],
+"Special Income Charges": [
+-4364400000.0,
+2243000000.0,
+-2103100000.0,
+-6838400000.0,
+null
+],
+"Other Special Charges": [
+3465400000.0,
+-2243000000.0,
+1725700000.0,
+2582300000.0,
+null
+],
+"Write Off": [
+899000000.0,
+0.0,
+377400000.0,
+4256100000.0,
+null
+],
+"Net Non Operating Interest Income Expense": [
+-100792300000.0,
+-101160700000.0,
+-95447200000.0,
+-86426000000.0,
+null
+],
+"Total Other Finance Cost": [
+1519700000.0,
+279300000.0,
+275500000.0,
+329400000.0,
+null
+],
+"Interest Expense Non Operating": [
+123707900000.0,
+126090200000.0,
+122533100000.0,
+108855300000.0,
+null
+],
+"Interest Income Non Operating": [
+24435300000.0,
+25208800000.0,
+27361400000.0,
+22758700000.0,
+null
+],
+"Operating Income": [
+384074900000.0,
+363401500000.0,
+331496900000.0,
+332226800000.0,
+null
+],
+"Operating Expense": [
+387458500000.0,
+351790800000.0,
+326958400000.0,
+294719000000.0,
+null
+],
+"Other Operating Expenses": [
+81040200000.0,
+54417500000.0,
+62453200000.0,
+52244700000.0,
+null
+],
+"Depreciation And Amortization In Income Statement": [
+196293300000.0,
+174011900000.0,
+162036300000.0,
+147922700000.0,
+null
+],
+"Amortization": [
+529400000.0,
+446000000.0,
+436600000.0,
+508200000.0,
+null
+],
+"Depreciation Income Statement": [
+195763900000.0,
+173565900000.0,
+162036300000.0,
+147414500000.0,
+null
+],
+"Selling General And Administration": [
+58370200000.0,
+63190800000.0,
+51066000000.0,
+35687000000.0,
+null
+],
+"Selling And Marketing Expense": [
+51423400000.0,
+null,
+43175000000.0,
+27608900000.0,
+18156200000.0
+],
+"General And Administrative Expense": [
+6946800000.0,
+6368500000.0,
+7891000000.0,
+8078100000.0,
+null
+],
+"Rent And Landing Fees": [
+4504300000.0,
+3684400000.0,
+2037600000.0,
+2027300000.0,
+null
+],
+"Gross Profit": [
+771533400000.0,
+715192300000.0,
+658455300000.0,
+626945800000.0,
+null
+],
+"Cost Of Revenue": [
+1068619300000.0,
+1147270200000.0,
+1108740800000.0,
+1113815700000.0,
+null
+],
+"Total Revenue": [
+1873846300000.0,
+1881380600000.0,
+1785248000000.0,
+1762071800000.0,
+null
+],
+"Operating Revenue": [
+1840152700000.0,
+1862462500000.0,
+1767196100000.0,
+1740761500000.0,
+null
+]
+}
+},
+"balance_sheet": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31",
+"2022-03-31"
+],
+"rows": {
+"Treasury Shares Number": [
+null,
+null,
+null,
+null,
+0.0
+],
+"Ordinary Shares Number": [
+9696666134.0,
+9696666134.0,
+9696666134.0,
+9696666134.0,
+null
+],
+"Share Issued": [
+9696666134.0,
+9696666134.0,
+9696666134.0,
+9696666134.0,
+null
+],
+"Net Debt": [
+2638365700000.0,
+2461485600000.0,
+2341769600000.0,
+2206267200000.0,
+null
+],
+"Total Debt": [
+2710045800000.0,
+2500961500000.0,
+2371309800000.0,
+2229131600000.0,
+null
+],
+"Tangible Book Value": [
+2020263200000.0,
+1834870300000.0,
+1601278500000.0,
+1464353700000.0,
+null
+],
+"Invested Capital": [
+4704338700000.0,
+4316462800000.0,
+3957495700000.0,
+3681155400000.0,
+null
+],
+"Working Capital": [
+-226171900000.0,
+-103323900000.0,
+-179012800000.0,
+-188632700000.0,
+null
+],
+"Net Tangible Assets": [
+2020263200000.0,
+1834870300000.0,
+1601278500000.0,
+1464353700000.0,
+null
+],
+"Capital Lease Obligations": [
+37463800000.0,
+25210300000.0,
+20906800000.0,
+18207900000.0,
+null
+],
+"Common Stock Equity": [
+2031756700000.0,
+1840711600000.0,
+1607092700000.0,
+1470231700000.0,
+null
+],
+"Total Capitalization": [
+4108393700000.0,
+3851250400000.0,
+3509242400000.0,
+3349067400000.0,
+null
+],
+"Total Equity Gross Minority Interest": [
+2111530600000.0,
+1911226800000.0,
+1651222800000.0,
+1509536200000.0,
+null
+],
+"Minority Interest": [
+79773900000.0,
+70515200000.0,
+44130100000.0,
+39304500000.0,
+null
+],
+"Stockholders Equity": [
+2031756700000.0,
+1840711600000.0,
+1607092700000.0,
+1470231700000.0,
+null
+],
+"Other Equity Interest": [
+1934790000000.0,
+1743744900000.0,
+41343400000.0,
+58516500000.0,
+null
+],
+"Retained Earnings": [
+215839500000.0,
+590906900000.0,
+498305100000.0,
+345241100000.0,
+null
+],
+"Additional Paid In Capital": [
+109375400000.0,
+111030500000.0,
+43322300000.0,
+60495400000.0,
+null
+],
+"Capital Stock": [
+96966700000.0,
+96966700000.0,
+96966700000.0,
+96966700000.0,
+null
+],
+"Common Stock": [
+96966700000.0,
+96966700000.0,
+96966700000.0,
+96966700000.0,
+null
+],
+"Total Liabilities Net Minority Interest": [
+3474905000000.0,
+3332770200000.0,
+3150742900000.0,
+2969596300000.0,
+null
+],
+"Total Non Current Liabilities Net Minority Interest": [
+2303679600000.0,
+2296153500000.0,
+2140189500000.0,
+2081895000000.0,
+null
+],
+"Other Non Current Liabilities": [
+6280400000.0,
+8629700000.0,
+12998300000.0,
+6050900000.0,
+null
+],
+"Tradeand Other Payables Non Current": [
+12929600000.0,
+5542100000.0,
+3338100000.0,
+4212000000.0,
+null
+],
+"Non Current Deferred Revenue": [
+40156300000.0,
+36914800000.0,
+29440600000.0,
+26984700000.0,
+null
+],
+"Non Current Deferred Taxes Liabilities": [
+105678800000.0,
+189988800000.0,
+152318300000.0,
+126900000000.0,
+null
+],
+"Long Term Debt And Capital Lease Obligation": [
+2111540300000.0,
+2032357200000.0,
+1920528000000.0,
+1894876100000.0,
+null
+],
+"Long Term Capital Lease Obligation": [
+34903300000.0,
+21818400000.0,
+18378300000.0,
+16040400000.0,
+null
+],
+"Long Term Debt": [
+2076637000000.0,
+2010538800000.0,
+1902149700000.0,
+1878835700000.0,
+null
+],
+"Long Term Provisions": [
+25337500000.0,
+21387100000.0,
+20840300000.0,
+19199200000.0,
+null
+],
+"Current Liabilities": [
+1171225400000.0,
+1036616700000.0,
+1010553400000.0,
+887701300000.0,
+null
+],
+"Other Current Liabilities": [
+22535700000.0,
+21200600000.0,
+11060900000.0,
+5332800000.0,
+null
+],
+"Current Debt And Capital Lease Obligation": [
+598505500000.0,
+468604300000.0,
+450781800000.0,
+334255500000.0,
+null
+],
+"Current Capital Lease Obligation": [
+2560500000.0,
+3391900000.0,
+2528500000.0,
+2167500000.0,
+null
+],
+"Current Debt": [
+595945000000.0,
+465212400000.0,
+448253300000.0,
+332088000000.0,
+null
+],
+"Current Provisions": [
+72623000000.0,
+77167400000.0,
+70603300000.0,
+82152300000.0,
+null
+],
+"Payables": [
+424196700000.0,
+422035000000.0,
+421533100000.0,
+403359600000.0,
+null
+],
+"Other Payable": [
+305865600000.0,
+309998700000.0,
+307238600000.0,
+288742600000.0,
+null
+],
+"Dividends Payable": [
+154100000.0,
+175300000.0,
+885500000.0,
+190700000.0,
+null
+],
+"Total Tax Payable": [
+306000000.0,
+391500000.0,
+29500000.0,
+864700000.0,
+null
+],
+"Accounts Payable": [
+117871000000.0,
+111469500000.0,
+113379500000.0,
+113561600000.0,
+null
+],
+"Total Assets": [
+5586435600000.0,
+5243997000000.0,
+4801965700000.0,
+4479132500000.0,
+null
+],
+"Total Non Current Assets": [
+4641382100000.0,
+4310185300000.0,
+3970432700000.0,
+3780063900000.0,
+null
+],
+"Other Non Current Assets": [
+148286700000.0,
+187308200000.0,
+148561700000.0,
+131532700000.0,
+null
+],
+"Non Current Prepaid Assets": [
+45379400000.0,
+43618600000.0,
+44795300000.0,
+48546800000.0,
+null
+],
+"Non Current Deferred Assets": [
+4404800000.0,
+10549200000.0,
+16043600000.0,
+16771800000.0,
+null
+],
+"Non Current Deferred Taxes Assets": [
+5895200000.0,
+9443300000.0,
+11699000000.0,
+9378500000.0,
+null
+],
+"Investmentin Financial Assets": [
+7125300000.0,
+7839400000.0,
+8468300000.0,
+6988600000.0,
+null
+],
+"Held To Maturity Securities": [
+3750000000.0,
+4250000000.0,
+4750000000.0,
+5250000000.0,
+null
+],
+"Available For Sale Securities": [
+3337500000.0,
+3551600000.0,
+3680500000.0,
+1700800000.0,
+null
+],
+"Financial Assets Designatedas Fair Value Through Profitor Loss Total": [
+37800000.0,
+37800000.0,
+37800000.0,
+37800000.0,
+null
+],
+"Long Term Equity Investment": [
+235551100000.0,
+190239500000.0,
+151309600000.0,
+132900200000.0,
+null
+],
+"Investmentsin Joint Venturesat Cost": [
+235551100000.0,
+190239500000.0,
+151309600000.0,
+132900200000.0,
+null
+],
+"Investments In Other Ventures Under Equity Method": [
+null,
+190239000000.0,
+null,
+null,
+null
+],
+"Goodwill And Other Intangible Assets": [
+11493500000.0,
+5841300000.0,
+5814200000.0,
+5878000000.0,
+null
+],
+"Other Intangible Assets": [
+11493500000.0,
+5841300000.0,
+5814200000.0,
+5878000000.0,
+null
+],
+"Net PPE": [
+4165336800000.0,
+3842517200000.0,
+3559684800000.0,
+3388561400000.0,
+null
+],
+"Accumulated Depreciation": [
+-1529468200000.0,
+-1332745500000.0,
+-1152725100000.0,
+-985537400000.0,
+null
+],
+"Gross PPE": [
+5694805000000.0,
+5175262700000.0,
+4712409900000.0,
+4374098800000.0,
+null
+],
+"Construction In Progress": [
+988622200000.0,
+1133158900000.0,
+975446200000.0,
+989736400000.0,
+null
+],
+"Other Properties": [
+137990000000.0,
+109771800000.0,
+100772300000.0,
+92712100000.0,
+null
+],
+"Machinery Furniture Equipment": [
+3645391100000.0,
+3121452900000.0,
+2894864200000.0,
+2705952700000.0,
+null
+],
+"Buildings And Improvements": [
+259328700000.0,
+231492900000.0,
+218150900000.0,
+205994100000.0,
+null
+],
+"Land And Improvements": [
+327563900000.0,
+290533700000.0,
+254427500000.0,
+227075500000.0,
+null
+],
+"Properties": [
+335909100000.0,
+288852500000.0,
+268748800000.0,
+152628000000.0,
+null
+],
+"Current Assets": [
+945053500000.0,
+933292800000.0,
+831540600000.0,
+699068600000.0,
+null
+],
+"Other Current Assets": [
+91524900000.0,
+286200000.0,
+1161000000.0,
+115800000.0,
+null
+],
+"Hedging Assets Current": [
+25100000.0,
+0.0,
+105100000.0,
+0.0,
+null
+],
+"Assets Held For Sale Current": [
+1793300000.0,
+1760100000.0,
+1377900000.0,
+1290400000.0,
+null
+],
+"Current Deferred Assets": [
+351300000.0,
+361100000.0,
+234800000.0,
+216000000.0,
+null
+],
+"Restricted Cash": [
+19352400000.0,
+70245100000.0,
+29708200000.0,
+28195000000.0,
+null
+],
+"Prepaid Assets": [
+72742800000.0,
+72011900000.0,
+85370900000.0,
+77900600000.0,
+null
+],
+"Inventory": [
+186626200000.0,
+187222600000.0,
+180191200000.0,
+142403700000.0,
+null
+],
+"Inventories Adjustments Allowances": [
+-3884300000.0,
+-2767700000.0,
+-2510500000.0,
+-2134900000.0,
+null
+],
+"Other Inventories": [
+17522200000.0,
+17803800000.0,
+16864200000.0,
+14104800000.0,
+null
+],
+"Raw Materials": [
+172988300000.0,
+172186500000.0,
+165837500000.0,
+130433800000.0,
+null
+],
+"Other Receivables": [
+231651600000.0,
+201864100000.0,
+156667600000.0,
+122481000000.0,
+null
+],
+"Taxes Receivable": [
+1840300000.0,
+798500000.0,
+467800000.0,
+935100000.0,
+null
+],
+"Accounts Receivable": [
+366162700000.0,
+347203000000.0,
+333496800000.0,
+301124100000.0,
+null
+],
+"Allowance For Doubtful Accounts Receivable": [
+-2606600000.0,
+-2601800000.0,
+-2585700000.0,
+-5617200000.0,
+null
+],
+"Gross Accounts Receivable": [
+368769300000.0,
+349804800000.0,
+336082500000.0,
+306741300000.0,
+null
+],
+"Cash Cash Equivalents And Short Term Investments": [
+64496800000.0,
+51826400000.0,
+40649200000.0,
+23570600000.0,
+null
+],
+"Other Short Term Investments": [
+30280500000.0,
+37560800000.0,
+32015800000.0,
+18914100000.0,
+null
+],
+"Cash And Cash Equivalents": [
+34216300000.0,
+14265600000.0,
+8633400000.0,
+4656500000.0,
+null
+],
+"Cash Equivalents": [
+26930000000.0,
+6949900000.0,
+19800000.0,
+925500000.0,
+null
+],
+"Cash Financial": [
+7286300000.0,
+7315700000.0,
+8613600000.0,
+3731000000.0,
+null
+]
+}
+},
+"cashflow": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31",
+"2022-03-31"
+],
+"rows": {
+"Free Cash Flow": [
+68520300000.0,
+91525900000.0,
+92832700000.0,
+223332600000.0,
+null
+],
+"Repurchase Of Capital Stock": [
+null,
+null,
+null,
+null,
+0.0
+],
+"Repayment Of Debt": [
+-355825100000.0,
+-291134200000.0,
+-224398300000.0,
+-245236600000.0,
+null
+],
+"Issuance Of Debt": [
+421326100000.0,
+354670700000.0,
+316316500000.0,
+283259700000.0,
+null
+],
+"Issuance Of Capital Stock": [
+110500000.0,
+90273500000.0,
+0.0,
+null,
+null
+],
+"Capital Expenditure": [
+-440497800000.0,
+-413352500000.0,
+-308159200000.0,
+-248185200000.0,
+null
+],
+"End Cash Position": [
+34216300000.0,
+14265600000.0,
+8633400000.0,
+4656500000.0,
+null
+],
+"Other Cash Adjustment Outside Changein Cash": [
+20000.0,
+null,
+null,
+null,
+null
+],
+"Beginning Cash Position": [
+14265600000.0,
+8633400000.0,
+4656500000.0,
+6757700000.0,
+null
+],
+"Changes In Cash": [
+19950700000.0,
+5632200000.0,
+3976900000.0,
+-2101200000.0,
+null
+],
+"Financing Cash Flow": [
+-113283600000.0,
+-40730000000.0,
+-82455300000.0,
+-212167700000.0,
+null
+],
+"Net Other Financing Charges": [
+110490000.0,
+13500000.0,
+null,
+null,
+null
+],
+"Interest Paid Cff": [
+-175377300000.0,
+-178735400000.0,
+-158317800000.0,
+-148222500000.0,
+null
+],
+"Cash Dividends Paid": [
+-87592600000.0,
+-82065400000.0,
+-74194300000.0,
+-72479100000.0,
+null
+],
+"Net Common Stock Issuance": [
+110500000.0,
+90273500000.0,
+0.0,
+null,
+0.0
+],
+"Common Stock Payments": [
+null,
+null,
+null,
+null,
+0.0
+],
+"Common Stock Issuance": [
+110500000.0,
+90273500000.0,
+0.0,
+null,
+null
+],
+"Net Issuance Payments Of Debt": [
+151673000000.0,
+131184100000.0,
+151365700000.0,
+10834900000.0,
+null
+],
+"Net Short Term Debt Issuance": [
+86172000000.0,
+67647600000.0,
+59447500000.0,
+-27188200000.0,
+null
+],
+"Short Term Debt Payments": [
+null,
+null,
+null,
+null,
+-74341500000.0
+],
+"Net Long Term Debt Issuance": [
+65501000000.0,
+63536500000.0,
+91918200000.0,
+38023100000.0,
+null
+],
+"Long Term Debt Payments": [
+-355825100000.0,
+-291134200000.0,
+-224398300000.0,
+-245236600000.0,
+null
+],
+"Long Term Debt Issuance": [
+421326100000.0,
+354670700000.0,
+316316500000.0,
+283259700000.0,
+null
+],
+"Investing Cash Flow": [
+-375783800000.0,
+-458516200000.0,
+-314559700000.0,
+-261451300000.0,
+null
+],
+"Net Other Investing Changes": [
+-2038800000.0,
+1331500000.0,
+2708500000.0,
+-4349200000.0,
+null
+],
+"Interest Received Cfi": [
+9325100000.0,
+7677000000.0,
+6309800000.0,
+5767400000.0,
+null
+],
+"Dividends Received Cfi": [
+181400000.0,
+98000000.0,
+93600000.0,
+69600000.0,
+null
+],
+"Net Investment Purchase And Sale": [
+53863400000.0,
+-39154500000.0,
+-14064400000.0,
+-6535000000.0,
+null
+],
+"Sale Of Investment": [
+53863400000.0,
+500000000.0,
+500000000.0,
+250000000.0,
+null
+],
+"Purchase Of Investment": [
+null,
+-39654500000.0,
+-14564400000.0,
+-6785000000.0,
+-3487700000.0
+],
+"Net Business Purchase And Sale": [
+2953800000.0,
+-17898900000.0,
+-2194000000.0,
+-9201800000.0,
+null
+],
+"Sale Of Business": [
+2953800000.0,
+null,
+null,
+null,
+4998700000.0
+],
+"Purchase Of Business": [
+null,
+-17898900000.0,
+-2194000000.0,
+-9201800000.0,
+null
+],
+"Net PPE Purchase And Sale": [
+-440068700000.0,
+-410569300000.0,
+-307413200000.0,
+-247202300000.0,
+null
+],
+"Sale Of PPE": [
+429100000.0,
+2783200000.0,
+746000000.0,
+982900000.0,
+null
+],
+"Purchase Of PPE": [
+-440497800000.0,
+-413352500000.0,
+-308159200000.0,
+-248185200000.0,
+null
+],
+"Operating Cash Flow": [
+509018100000.0,
+504878400000.0,
+400991900000.0,
+471517800000.0,
+null
+],
+"Taxes Refund Paid": [
+-35842200000.0,
+-43142200000.0,
+-36428600000.0,
+-40756500000.0,
+null
+],
+"Change In Working Capital": [
+-32779700000.0,
+-19697200000.0,
+-97061500000.0,
+4552500000.0,
+null
+],
+"Change In Payable": [
+4823100000.0,
+24400500000.0,
+-9199600000.0,
+34612800000.0,
+null
+],
+"Change In Inventory": [
+14821000000.0,
+6768800000.0,
+-25867300000.0,
+-30049800000.0,
+null
+],
+"Change In Receivables": [
+-52423800000.0,
+-50866500000.0,
+-61994600000.0,
+-10500000.0,
+null
+],
+"Other Non Cash Items": [
+111294800000.0,
+91694200000.0,
+107703900000.0,
+109994600000.0,
+null
+],
+"Provisionand Write Offof Assets": [
+1346900000.0,
+2673300000.0,
+4796400000.0,
+5289400000.0,
+null
+],
+"Deferred Tax": [
+-5409700000.0,
+7926700000.0,
+2141900000.0,
+-926800000.0,
+null
+],
+"Depreciation And Amortization": [
+216789800000.0,
+193379700000.0,
+162036300000.0,
+147922700000.0,
+null
+],
+"Amortization Cash Flow": [
+529400000.0,
+446000000.0,
+null,
+null,
+null
+],
+"Depreciation": [
+216260400000.0,
+192933700000.0,
+162036300000.0,
+147922700000.0,
+null
+],
+"Gain Loss On Investment Securities": [
+-291900000.0,
+-111500000.0,
+-93600000.0,
+-69600000.0,
+null
+],
+"Net Foreign Currency Exchange Gain Loss": [
+8705600000.0,
+7497900000.0,
+935600000.0,
+8635800000.0,
+null
+],
+"Gain Loss On Sale Of PPE": [
+2509900000.0,
+1830500000.0,
+1903000000.0,
+1367500000.0,
+null
+],
+"Gain Loss On Sale Of Business": [
+null,
+null,
+null,
+null,
+0.0
+],
+"Net Income From Continuing Operations": [
+271335600000.0,
+284964100000.0,
+271414500000.0,
+243305900000.0,
+null
+]
+}
+},
+"quarterly_income_stmt": {
+"cols": [
+"2026-09-30",
+"2026-06-30",
+"2026-03-31",
+"2025-12-31",
+"2025-09-30",
+"2025-06-30"
+],
+"rows": {
+"Tax Effect Of Unusual Items": [
+0.0,
+0.0,
+0.0,
+0.0,
+null,
+0.0
+],
+"Tax Rate For Calcs": [
+0.256356,
+0.261961,
+0.4,
+0.332157,
+null,
+0.287717
+],
+"Normalized EBITDA": [
+166976400000.0,
+172593700000.0,
+172369900000.0,
+156424000000.0,
+null,
+138122600000.0
+],
+"Net Income From Continuing Operation Net Minority Interest": [
+50933600000.0,
+62009900000.0,
+173000100000.0,
+48238200000.0,
+null,
+40032800000.0
+],
+"Reconciled Depreciation": [
+53297800000.0,
+52337000000.0,
+51337900000.0,
+50930400000.0,
+null,
+45870000000.0
+],
+"Reconciled Cost Of Revenue": [
+296946300000.0,
+271049900000.0,
+231062300000.0,
+242222900000.0,
+null,
+263459700000.0
+],
+"EBIT": [
+113678600000.0,
+120256700000.0,
+121032000000.0,
+105493600000.0,
+null,
+92252600000.0
+],
+"Net Interest Income": [
+-40864300000.0,
+-33860400000.0,
+-37368200000.0,
+-31640900000.0,
+null,
+-34675200000.0
+],
+"Interest Expense": [
+40864300000.0,
+33860400000.0,
+37368200000.0,
+31640900000.0,
+null,
+34675200000.0
+],
+"Normalized Income": [
+50933600000.0,
+62009900000.0,
+173000100000.0,
+48238200000.0,
+null,
+40032800000.0
+],
+"Net Income From Continuing And Discontinued Operation": [
+50933600000.0,
+62009900000.0,
+173000100000.0,
+48238200000.0,
+null,
+40032800000.0
+],
+"Total Expenses": [
+439728700000.0,
+397440700000.0,
+395010800000.0,
+363691400000.0,
+null,
+390724200000.0
+],
+"Diluted Average Shares": [
+9695944828.0,
+9698484848.0,
+9700712303.0,
+9697296820.0,
+9687915870.0,
+null
+],
+"Basic Average Shares": [
+9695944828.0,
+9698484848.0,
+9700712303.0,
+9697296820.0,
+9687915870.0,
+null
+],
+"Diluted EPS": [
+7.25,
+6.93,
+10.81,
+5.66,
+5.23,
+null
+],
+"Basic EPS": [
+7.25,
+6.93,
+10.81,
+5.66,
+5.23,
+null
+],
+"Diluted NI Availto Com Stockholders": [
+70295600000.0,
+67210500000.0,
+104864700000.0,
+54886700000.0,
+null,
+60106000000.0
+],
+"Net Income Common Stockholders": [
+70295600000.0,
+67210500000.0,
+104864700000.0,
+54886700000.0,
+null,
+60106000000.0
+],
+"Otherunder Preferred Stock Dividend": [
+0.0,
+0.0,
+0.0,
+0.0,
+null,
+0.0
+],
+"Net Income": [
+70295600000.0,
+67210500000.0,
+104864700000.0,
+54886700000.0,
+null,
+60106000000.0
+],
+"Minority Interests": [
+-3212300000.0,
+-1753900000.0,
+-1284800000.0,
+-1083800000.0,
+null,
+-978600000.0
+],
+"Net Income Including Noncontrolling Interests": [
+73507900000.0,
+68964400000.0,
+106149500000.0,
+55970500000.0,
+null,
+61084600000.0
+],
+"Net Income Extraordinary": [
+19362000000.0,
+5200600000.0,
+-68135400000.0,
+6648500000.0,
+null,
+20073200000.0
+],
+"Net Income Continuous Operations": [
+54147900000.0,
+63763800000.0,
+174284900000.0,
+49322000000.0,
+null,
+41011400000.0
+],
+"Tax Provision": [
+18666400000.0,
+22632500000.0,
+-90621100000.0,
+24530700000.0,
+null,
+16566000000.0
+],
+"Pretax Income": [
+72814300000.0,
+86396300000.0,
+83663800000.0,
+73852700000.0,
+null,
+57577400000.0
+],
+"Other Non Operating Income Expenses": [
+4457400000.0,
+4005500000.0,
+7228100000.0,
+4590900000.0,
+4780500000.0,
+null
+],
+"Net Non Operating Interest Income Expense": [
+-40864300000.0,
+-33860400000.0,
+-37368200000.0,
+-31640900000.0,
+null,
+-34675200000.0
+],
+"Interest Expense Non Operating": [
+40864300000.0,
+33860400000.0,
+37368200000.0,
+31640900000.0,
+null,
+34675200000.0
+],
+"Operating Income": [
+102970800000.0,
+109968900000.0,
+101866900000.0,
+94765400000.0,
+79984800000.0,
+null
+],
+"Operating Expense": [
+142782400000.0,
+126390800000.0,
+163948500000.0,
+121468500000.0,
+null,
+127264500000.0
+],
+"Other Operating Expenses": [
+71368800000.0,
+56922800000.0,
+91962600000.0,
+52970900000.0,
+null,
+65551000000.0
+],
+"Depreciation And Amortization In Income Statement": [
+53297800000.0,
+52337000000.0,
+51337900000.0,
+50930400000.0,
+null,
+45870000000.0
+],
+"Depreciation Income Statement": [
+53297800000.0,
+52337000000.0,
+51337900000.0,
+50930400000.0,
+null,
+45870000000.0
+],
+"Gross Profit": [
+245753200000.0,
+236359700000.0,
+265815400000.0,
+216233900000.0,
+202160700000.0,
+null
+],
+"Cost Of Revenue": [
+296946300000.0,
+271049900000.0,
+231062300000.0,
+242222900000.0,
+null,
+263459700000.0
+],
+"Total Revenue": [
+542699500000.0,
+507409600000.0,
+496877700000.0,
+458456800000.0,
+447840500000.0,
+null
+],
+"Operating Revenue": [
+542699500000.0,
+507409600000.0,
+496877700000.0,
+458456800000.0,
+447840500000.0,
+null
+]
+}
+}
+},
+"HDFCBANK.NS": {
+"info": {
+"address1": "HDFC Bank House",
+"address2": "Shiv Sagar Estate Dr Annie Besant Road Worli",
+"city": "Mumbai",
+"zip": "400018",
+"country": "India",
+"phone": "91 22 6652 1000",
+"fax": "91 22 2496 0739",
+"website": "https://www.hdfc.bank.in",
+"industry": "Banks - Regional",
+"industryKey": "banks-regional",
+"industryDisp": "Banks - Regional",
+"sector": "Financial Services",
+"sectorKey": "financial-services",
+"sectorDisp": "Financial Services",
+"fullTimeEmployees": 210109,
+"compensationAsOfEpochDate": 1798675200,
+"maxAge": 86400,
+"priceHint": 2,
+"previousClose": 865.0,
+"open": 862.5,
+"dayLow": 854.0,
+"dayHigh": 865.0,
+"regularMarketPreviousClose": 865.0,
+"regularMarketOpen": 862.5,
+"regularMarketDayLow": 854.0,
+"regularMarketDayHigh": 865.0,
+"dividendRate": 13.0,
+"dividendYield": 1.5,
+"exDividendDate": 1781827200,
+"payoutRatio": 0.24040002,
+"fiveYearAvgDividendYield": 1.05,
+"beta": 0.343,
+"trailingPE": 18.740984,
+"forwardPE": 13.965421,
+"volume": 15045697,
+"regularMarketVolume": 15045697,
+"averageVolume": 33338846,
+"averageVolume10days": 22869296,
+"averageDailyVolume10Day": 22869296,
+"bid": 857.55,
+"ask": 857.8,
+"bidSize": 0,
+"askSize": 0,
+"marketCap": 13234995200000,
+"fiftyTwoWeekLow": 669.2,
+"fiftyTwoWeekHigh": 1006.4,
+"allTimeHigh": 1020.5,
+"allTimeLow": 1.1975,
+"fulldayPrice": 857.4,
+"fulldayChange": -7.5999756,
+"fulldayChangePercent": -0.8785083,
+"priceToSalesTrailing12Months": 4.383774,
+"fiftyDayAverage": 799.866,
+"twoHundredDayAverage": 767.4158,
+"trailingAnnualDividendRate": 13.0,
+"trailingAnnualDividendYield": 0.015028901,
+"currency": "INR",
+"tradeable": false,
+"enterpriseValue": 16871759806464,
+"profitMargins": 0.26532,
+"floatShares": 15355476461,
+"sharesOutstanding": 15436197164,
+"heldPercentInsiders": 0.0030899998,
+"heldPercentInstitutions": 0.59185004,
+"impliedSharesOutstanding": 15436197164,
+"bookValue": 394.839,
+"priceToBook": 2.171518,
+"lastFiscalYearEnd": 1774915200,
+"nextFiscalYearEnd": 1806451200,
+"mostRecentQuarter": 1790726400,
+"earningsQuarterlyGrowth": 0.213,
+"netIncomeToCommon": 801021296640,
+"trailingEps": 45.75,
+"forwardEps": 61.3945,
+"pegRatio": 2.06,
+"lastSplitFactor": "2:1",
+"lastSplitDate": 1756166400,
+"enterpriseToRevenue": 5.588,
+"52WeekChange": -0.13287205,
+"SandP52WeekChange": 0.055686235,
+"lastDividendValue": 13.0,
+"lastDividendDate": 1781827200,
+"quoteType": "EQUITY",
+"currentPrice": 857.4,
+"targetHighPrice": 1270.0,
+"targetLowPrice": 830.0,
+"targetMeanPrice": 972.95,
+"targetMedianPrice": 955.0,
+"recommendationMean": 1.225,
+"recommendationKey": "strong_buy",
+"numberOfAnalystOpinions": 40,
+"totalCash": 2638001471488,
+"totalCashPerShare": 171.151,
+"totalDebt": 5941435564032,
+"totalRevenue": 3019087282176,
+"revenuePerShare": 196.142,
+"returnOnAssets": 0.01663,
+"returnOnEquity": 0.11005,
+"grossProfits": 3019087282176,
+"operatingCashflow": -4149131083776,
+"earningsGrowth": 0.213,
+"revenueGrowth": 0.808,
+"grossMargins": 0.0,
+"ebitdaMargins": 0.0,
+"operatingMargins": 0.36597002,
+"financialCurrency": "INR",
+"symbol": "HDFCBANK.NS",
+"language": "en-US",
+"region": "US",
+"typeDisp": "Equity",
+"quoteSourceName": "Delayed Quote",
+"triggerable": true,
+"customPriceAlertConfidence": "HIGH",
+"regularMarketTime": 1798106399,
+"exchange": "NSI",
+"messageBoardId": "finmb_101677",
+"exchangeTimezoneName": "Asia/Kolkata",
+"exchangeTimezoneShortName": "IST",
+"gmtOffSetMilliseconds": 19800000,
+"market": "in_market",
+"esgPopulated": false,
+"shortName": "HDFC BANK LTD",
+"longName": "HDFC Bank Limited",
+"marketState": "POSTPOST",
+"fiftyTwoWeekChangePercent": -13.287205,
+"earningsTimestamp": 1792231200,
+"earningsTimestampStart": 1800093600,
+"earningsTimestampEnd": 1800093600,
+"earningsCallTimestampStart": 1792231200,
+"earningsCallTimestampEnd": 1792231200,
+"isEarningsDateEstimate": true,
+"epsTrailingTwelveMonths": 45.75,
+"epsForward": 61.3945,
+"epsCurrentYear": 53.00204,
+"priceEpsCurrentYear": 16.176737,
+"fiftyDayAverageChange": 57.533997,
+"fiftyDayAverageChangePercent": 0.071929544,
+"twoHundredDayAverageChange": 89.98425,
+"twoHundredDayAverageChangePercent": 0.117256194,
+"sourceInterval": 15,
+"exchangeDataDelayedBy": 15,
+"averageAnalystRating": "1.2 - Strong Buy",
+"cryptoTradeable": false,
+"hasPrePostMarketData": false,
+"firstTradeDateMilliseconds": 820467900000,
+"regularMarketChange": -7.5999756,
+"regularMarketChangePercent": -0.8785083,
+"regularMarketPrice": 857.4,
+"regularMarketDayRange": "854.0 - 865.0",
+"fullExchangeName": "NSE",
+"averageDailyVolume3Month": 33338846,
+"fiftyTwoWeekLowChange": 188.20001,
+"fiftyTwoWeekLowChangePercent": 0.28123134,
+"fiftyTwoWeekRange": "669.2 - 1006.4",
+"fiftyTwoWeekHighChange": -149.0,
+"fiftyTwoWeekHighChangePercent": -0.14805245,
+"isCMEFuture": false,
+"trailingPegRatio": null
+},
+"income_stmt": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31"
+],
+"rows": {
+"Tax Effect Of Unusual Items": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"Tax Rate For Calcs": [
+0.2257,
+0.2031,
+0.1103,
+0.2508
+],
+"Total Unusual Items": [
+null,
+null,
+0.0,
+null
+],
+"Total Unusual Items Excluding Goodwill": [
+null,
+null,
+0.0,
+null
+],
+"Net Income From Continuing Operation Net Minority Interest": [
+704793400000.0,
+673508300000.0,
+622656600000.0,
+495446900000.0
+],
+"Reconciled Depreciation": [
+61832300000.0,
+63021300000.0,
+52348300000.0,
+23489700000.0
+],
+"Net Interest Income": [
+1499769500000.0,
+1404485600000.0,
+1248003400000.0,
+913988500000.0
+],
+"Interest Expense": [
+1860495500000.0,
+1823477000000.0,
+1533922800000.0,
+775538200000.0
+],
+"Interest Income": [
+3360265000000.0,
+3227962600000.0,
+2781926200000.0,
+1689526700000.0
+],
+"Normalized Income": [
+704793400000.0,
+673508300000.0,
+622656600000.0,
+495446900000.0
+],
+"Net Income From Continuing And Discontinued Operation": [
+704793400000.0,
+673508300000.0,
+622656600000.0,
+495446900000.0
+],
+"Dividend Per Share": [
+15.5,
+11.0,
+9.75,
+9.5
+],
+"Diluted Average Shares": [
+15406371571.0,
+15318868212.0,
+14214904856.0,
+11174346656.0
+],
+"Basic Average Shares": [
+15357462189.0,
+15255283286.0,
+14158592110.0,
+11131241124.0
+],
+"Diluted EPS": [
+45.75,
+44.82,
+44.16,
+44.34
+],
+"Basic EPS": [
+45.89,
+45.01,
+44.33,
+44.51
+],
+"Diluted NI Availto Com Stockholders": [
+704793400000.0,
+673508300000.0,
+622656600000.0,
+495446900000.0
+],
+"Net Income Common Stockholders": [
+704793400000.0,
+673508300000.0,
+622656600000.0,
+495446900000.0
+],
+"Net Income": [
+704793400000.0,
+673508300000.0,
+622656600000.0,
+495446900000.0
+],
+"Minority Interests": [
+-22303000000.0,
+-13023000000.0,
+-4975300000.0,
+-817500000.0
+],
+"Net Income Including Noncontrolling Interests": [
+727096400000.0,
+686531300000.0,
+627631900000.0,
+496264400000.0
+],
+"Net Income Extraordinary": [
+null,
+null,
+0.0,
+null
+],
+"Net Income Continuous Operations": [
+727096400000.0,
+686531300000.0,
+627631900000.0,
+496264400000.0
+],
+"Tax Provision": [
+211931500000.0,
+175014900000.0,
+77827100000.0,
+166117400000.0
+],
+"Pretax Income": [
+939027900000.0,
+861546200000.0,
+705459000000.0,
+662381800000.0
+],
+"Other Non Operating Income Expenses": [
+-36789600000.0,
+-62950500000.0,
+-79169800000.0,
+null
+],
+"Special Income Charges": [
+null,
+null,
+0.0,
+null
+],
+"Gain On Sale Of Security": [
+64445100000.0,
+44469200000.0,
+19456100000.0,
+14574900000.0
+],
+"Depreciation Amortization Depletion Income Statement": [
+61832300000.0,
+63021300000.0,
+52348300000.0,
+23489700000.0
+],
+"Depreciation And Amortization In Income Statement": [
+61832300000.0,
+63021300000.0,
+52348300000.0,
+23489700000.0
+],
+"Amortization": [
+20681600000.0,
+25237200000.0,
+21201000000.0,
+0.0
+],
+"Amortization Of Intangibles Income Statement": [
+20681600000.0,
+25237200000.0,
+21201000000.0,
+0.0
+],
+"Depreciation Income Statement": [
+41150700000.0,
+37784100000.0,
+31147300000.0,
+23489700000.0
+],
+"Selling General And Administration": [
+1198640200000.0,
+1124876500000.0,
+951762600000.0,
+400219800000.0
+],
+"General And Administrative Expense": [
+1198640200000.0,
+1124876500000.0,
+951762600000.0,
+400219800000.0
+],
+"Other Gand A": [
+310095800000.0,
+292757700000.0,
+281020800000.0,
+200493000000.0
+],
+"Insurance And Claims": [
+569949700000.0,
+532867100000.0,
+381965800000.0,
+0.0
+],
+"Salaries And Wages": [
+318594700000.0,
+299251700000.0,
+288776000000.0,
+199726800000.0
+],
+"Operating Revenue": [
+2495617500000.0,
+2371508200000.0,
+1986934300000.0,
+1205375000000.0
+],
+"Occupancy And Equipment": [
+91055300000.0,
+77733600000.0,
+65131500000.0,
+45069900000.0
+],
+"Other Non Interest Expense": [
+null,
+null,
+79169800000.0,
+null
+]
+}
+},
+"balance_sheet": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31"
+],
+"rows": {
+"Treasury Shares Number": [
+107566.0,
+17069.0,
+12035.0,
+null
+],
+"Ordinary Shares Number": [
+15393260762.0,
+15304409210.0,
+15193797254.0,
+11159485572.0
+],
+"Share Issued": [
+15393368328.0,
+15304443348.0,
+15193821324.0,
+11159485572.0
+],
+"Net Debt": [
+2818408500000.0,
+3949853200000.0,
+4536535800000.0,
+690213700000.0
+],
+"Total Debt": [
+6643640400000.0,
+7326106100000.0,
+8093552100000.0,
+3151792800000.0
+],
+"Tangible Book Value": [
+5187686900000.0,
+4676501100000.0,
+3921699900000.0,
+2837262800000.0
+],
+"Invested Capital": [
+14636478000000.0,
+14849067700000.0,
+14909836500000.0,
+5966334600000.0
+],
+"Net Tangible Assets": [
+5187686900000.0,
+4676501100000.0,
+3921699900000.0,
+2837262800000.0
+],
+"Capital Lease Obligations": [
+174558000000.0,
+153929800000.0,
+131043000000.0,
+97658900000.0
+],
+"Common Stock Equity": [
+8167395600000.0,
+7676891400000.0,
+6947327400000.0,
+2912200700000.0
+],
+"Total Capitalization": [
+13286829600000.0,
+13543054600000.0,
+13596099400000.0,
+4876437100000.0
+],
+"Total Equity Gross Minority Interest": [
+9160694700000.0,
+8622891000000.0,
+7886182800000.0,
+2917837900000.0
+],
+"Minority Interest": [
+993299100000.0,
+945999600000.0,
+938855400000.0,
+5637200000.0
+],
+"Stockholders Equity": [
+8167395600000.0,
+7676891400000.0,
+6947327400000.0,
+2912200700000.0
+],
+"Other Equity Interest": [
+null,
+null,
+26527200000.0,
+null
+],
+"Gains Losses Not Affecting Retained Earnings": [
+1182911400000.0,
+1150940300000.0,
+865602800000.0,
+575465000000.0
+],
+"Other Equity Adjustments": [
+1182911400000.0,
+1150940300000.0,
+865602800000.0,
+575465000000.0
+],
+"Treasury Stock": [
+16864000000.0,
+16864000000.0,
+16866000000.0,
+null
+],
+"Retained Earnings": [
+2405694200000.0,
+2099097200000.0,
+1746416900000.0,
+1447784100000.0
+],
+"Additional Paid In Capital": [
+4580260600000.0,
+4428413500000.0,
+4344576800000.0,
+883371900000.0
+],
+"Capital Stock": [
+15393400000.0,
+15304400000.0,
+7596900000.0,
+5579700000.0
+],
+"Common Stock": [
+15393400000.0,
+15304400000.0,
+7596900000.0,
+5579700000.0
+],
+"Total Liabilities Net Minority Interest": [
+43460498500000.0,
+39564780100000.0,
+36232390200000.0,
+22837786100000.0
+],
+"Derivative Product Liabilities": [
+578276300000.0,
+143566100000.0,
+109409900000.0,
+98783500000.0
+],
+"Non Current Deferred Liabilities": [
+244839500000.0,
+324633500000.0,
+288154400000.0,
+null
+],
+"Non Current Deferred Taxes Liabilities": [
+244839500000.0,
+324633500000.0,
+288154400000.0,
+null
+],
+"Long Term Debt And Capital Lease Obligation": [
+5293992000000.0,
+6020093000000.0,
+6779815000000.0,
+2061895300000.0
+],
+"Long Term Capital Lease Obligation": [
+174558000000.0,
+153929800000.0,
+131043000000.0,
+97658900000.0
+],
+"Long Term Debt": [
+5119434000000.0,
+5866163200000.0,
+6648772000000.0,
+1964236400000.0
+],
+"Current Debt And Capital Lease Obligation": [
+1349648400000.0,
+1306013100000.0,
+1313737100000.0,
+1089897500000.0
+],
+"Current Debt": [
+1349648400000.0,
+1306013100000.0,
+1313737100000.0,
+1089897500000.0
+],
+"Other Current Borrowings": [
+1303879000000.0,
+1306013100000.0,
+1279304500000.0,
+1070186000000.0
+],
+"Current Notes Payable": [
+45769400000.0,
+0.0,
+34432600000.0,
+19711500000.0
+],
+"Payables And Accrued Expenses": [
+912965200000.0,
+815324800000.0,
+753691700000.0,
+482975500000.0
+],
+"Current Accrued Expenses": [
+113837100000.0,
+101945200000.0,
+82752600000.0,
+45684400000.0
+],
+"Payables": [
+799128100000.0,
+713379600000.0,
+670939100000.0,
+437291100000.0
+],
+"Other Payable": [
+145738700000.0,
+136539100000.0,
+139454300000.0,
+117907500000.0
+],
+"Accounts Payable": [
+653389400000.0,
+576840500000.0,
+531484800000.0,
+319383600000.0
+],
+"Total Assets": [
+52621193200000.0,
+48187671100000.0,
+44118573000000.0,
+25755624000000.0
+],
+"Investments And Advances": [
+8429935700000.0,
+6981246400000.0,
+7282178300000.0,
+2965824900000.0
+],
+"Available For Sale Securities": [
+305987300000.0,
+381931600000.0,
+317593500000.0,
+22103400000.0
+],
+"Trading Securities": [
+848427600000.0,
+625388500000.0,
+461245300000.0,
+135831100000.0
+],
+"Goodwill And Other Intangible Assets": [
+2979708700000.0,
+3000390300000.0,
+3025627500000.0,
+74937900000.0
+],
+"Other Intangible Assets": [
+1350198400000.0,
+1370880000000.0,
+1396117200000.0,
+null
+],
+"Goodwill": [
+1629510300000.0,
+1629510300000.0,
+1629510300000.0,
+74937900000.0
+],
+"Net PPE": [
+339807800000.0,
+314735300000.0,
+268332900000.0,
+177559000000.0
+],
+"Accumulated Depreciation": [
+-212045400000.0,
+-185447800000.0,
+-162920300000.0,
+-126577900000.0
+],
+"Gross PPE": [
+551853200000.0,
+500183100000.0,
+431253200000.0,
+304136900000.0
+],
+"Other Properties": [
+160879700000.0,
+142297400000.0,
+121302500000.0,
+89989300000.0
+],
+"Machinery Furniture Equipment": [
+313246600000.0,
+284224300000.0,
+245593100000.0,
+188646300000.0
+],
+"Properties": [
+77726900000.0,
+73661400000.0,
+64357600000.0,
+25501300000.0
+],
+"Prepaid Assets": [
+209884200000.0,
+223008200000.0,
+233802700000.0,
+71488100000.0
+],
+"Receivables": [
+458840400000.0,
+454645400000.0,
+379127800000.0,
+278751200000.0
+],
+"Other Receivables": [
+128593200000.0,
+131414700000.0,
+129187800000.0,
+84217800000.0
+],
+"Accounts Receivable": [
+330247200000.0,
+323230700000.0,
+249940000000.0,
+194533400000.0
+],
+"Other Short Term Investments": [
+7275520800000.0,
+5973926300000.0,
+6503339500000.0,
+2807890400000.0
+],
+"Cash And Cash Equivalents": [
+3650673900000.0,
+3222323100000.0,
+3425973300000.0,
+2363920200000.0
+],
+"Cash Financial": [
+null,
+null,
+1787186700000.0,
+null
+],
+"Cash Cash Equivalents And Federal Funds Sold": [
+7110245400000.0,
+7576597900000.0,
+5300399600000.0,
+4905108200000.0
+],
+"Net Loan": [
+30993886500000.0,
+28102981800000.0,
+26335700900000.0,
+17052927900000.0
+],
+"Deferred Assets": [
+254620900000.0,
+158983800000.0,
+60531900000.0,
+null
+]
+}
+},
+"cashflow": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31"
+],
+"rows": {
+"Free Cash Flow": [
+1065776300000.0,
+1129220100000.0,
+968484400000.0,
+433580300000.0
+],
+"Repurchase Of Capital Stock": [
+null,
+null,
+-2300000000.0,
+null
+],
+"Repayment Of Debt": [
+-1701295800000.0,
+-1463100800000.0,
+-1400297900000.0,
+-558113600000.0
+],
+"Issuance Of Debt": [
+860672100000.0,
+661226300000.0,
+1155775200000.0,
+1022933100000.0
+],
+"Issuance Of Capital Stock": [
+null,
+null,
+75997300000.0,
+null
+],
+"Capital Expenditure": [
+-52783600000.0,
+-66397300000.0,
+-53838000000.0,
+-43620300000.0
+],
+"Interest Paid Supplemental Data": [
+1850643100000.0,
+1803804000000.0,
+1407747200000.0,
+745487800000.0
+],
+"Income Tax Paid Supplemental Data": [
+223557300000.0,
+195409700000.0,
+199753400000.0,
+163674900000.0
+],
+"End Cash Position": [
+2547835100000.0,
+1982929800000.0,
+2086031400000.0,
+1387395200000.0
+],
+"Other Cash Adjustment Outside Changein Cash": [
+null,
+null,
+111817100000.0,
+null
+],
+"Beginning Cash Position": [
+1982929800000.0,
+2086031400000.0,
+1387395200000.0,
+1122031100000.0
+],
+"Effect Of Exchange Rate Changes": [
+51098000000.0,
+-2011400000.0,
+1539300000.0,
+7036100000.0
+],
+"Changes In Cash": [
+513807300000.0,
+-101090200000.0,
+697096900000.0,
+258328000000.0
+],
+"Financing Cash Flow": [
+2972418500000.0,
+2419349000000.0,
+3347338700000.0,
+4173910400000.0
+],
+"Cash Flow From Continuing Financing Activities": [
+2972418500000.0,
+2419349000000.0,
+3347338700000.0,
+4173910400000.0
+],
+"Net Other Financing Charges": [
+128132900000.0,
+6006300000.0,
+3641400000.0,
+822700000.0
+],
+"Proceeds From Stock Option Exercised": [
+51085100000.0,
+63465000000.0,
+84425400000.0,
+34158300000.0
+],
+"Cash Dividends Paid": [
+-219070200000.0,
+-158058100000.0,
+-86617100000.0,
+-86394300000.0
+],
+"Common Stock Dividend Paid": [
+-219070200000.0,
+-158058100000.0,
+-86617100000.0,
+-86394300000.0
+],
+"Net Common Stock Issuance": [
+null,
+null,
+73697300000.0,
+null
+],
+"Common Stock Payments": [
+null,
+null,
+-2300000000.0,
+null
+],
+"Common Stock Issuance": [
+null,
+null,
+75997300000.0,
+null
+],
+"Net Issuance Payments Of Debt": [
+-823071500000.0,
+-815311800000.0,
+-22272600000.0,
+1000549400000.0
+],
+"Net Short Term Debt Issuance": [
+17552200000.0,
+-13437300000.0,
+222250100000.0,
+535729900000.0
+],
+"Net Long Term Debt Issuance": [
+-840623700000.0,
+-801874500000.0,
+-244522700000.0,
+464819500000.0
+],
+"Long Term Debt Payments": [
+-1701295800000.0,
+-1463100800000.0,
+-1400297900000.0,
+-558113600000.0
+],
+"Long Term Debt Issuance": [
+860672100000.0,
+661226300000.0,
+1155775200000.0,
+1022933100000.0
+],
+"Investing Cash Flow": [
+-3577171100000.0,
+-3716056600000.0,
+-3672564200000.0,
+-4392783000000.0
+],
+"Cash Flow From Continuing Investing Activities": [
+-3577171100000.0,
+-3716056600000.0,
+-3672564200000.0,
+-4392783000000.0
+],
+"Net Investment Purchase And Sale": [
+-518816200000.0,
+-1552427900000.0,
+-767694600000.0,
+-563565000000.0
+],
+"Sale Of Investment": [
+3869738400000.0,
+3158044900000.0,
+3540580000000.0,
+1031731100000.0
+],
+"Purchase Of Investment": [
+-4388554600000.0,
+-4710472800000.0,
+-4308274600000.0,
+-1595296100000.0
+],
+"Net Business Purchase And Sale": [
+0.0,
+0.0,
+149800400000.0,
+0.0
+],
+"Sale Of Business": [
+0.0,
+0.0,
+149800400000.0,
+0.0
+],
+"Net PPE Purchase And Sale": [
+-47784900000.0,
+-65418200000.0,
+-52304100000.0,
+-43193500000.0
+],
+"Sale Of PPE": [
+4998700000.0,
+979100000.0,
+1533900000.0,
+426800000.0
+],
+"Purchase Of PPE": [
+-52783600000.0,
+-66397300000.0,
+-53838000000.0,
+-43620300000.0
+],
+"Operating Cash Flow": [
+1118559900000.0,
+1195617400000.0,
+1022322400000.0,
+477200600000.0
+],
+"Cash Flow From Continuing Operating Activities": [
+1118559900000.0,
+1195617400000.0,
+1022322400000.0,
+477200600000.0
+],
+"Taxes Refund Paid": [
+null,
+null,
+-228428400000.0,
+null
+],
+"Change In Working Capital": [
+54443800000.0,
+168583400000.0,
+201319400000.0,
+-156465900000.0
+],
+"Change In Other Working Capital": [
+31789400000.0,
+300302800000.0,
+305750400000.0,
+-87892000000.0
+],
+"Change In Other Current Liabilities": [
+null,
+null,
+64204000000.0,
+null
+],
+"Change In Other Current Assets": [
+-434459800000.0,
+-244897000000.0,
+77812000000.0,
+-113657600000.0
+],
+"Change In Payables And Accrued Expense": [
+462250100000.0,
+186061300000.0,
+-158138100000.0,
+96479600000.0
+],
+"Change In Accrued Expense": [
+453638200000.0,
+166702300000.0,
+-171089900000.0,
+66588000000.0
+],
+"Change In Payable": [
+8611900000.0,
+19359000000.0,
+12951800000.0,
+29891600000.0
+],
+"Change In Account Payable": [
+8611900000.0,
+19359000000.0,
+12951800000.0,
+29891600000.0
+],
+"Change In Receivables": [
+-5135900000.0,
+-72883700000.0,
+-24104900000.0,
+-51395900000.0
+],
+"Changes In Account Receivables": [
+-5135900000.0,
+-72883700000.0,
+-24104900000.0,
+-51395900000.0
+],
+"Other Non Cash Items": [
+65549000000.0,
+34725700000.0,
+18682300000.0,
+4569900000.0
+],
+"Stock Based Compensation": [
+22168700000.0,
+24633900000.0,
+20115800000.0,
+14014600000.0
+],
+"Unrealized Gain Loss On Investment Securities": [
+null,
+null,
+-69571400000.0,
+null
+],
+"Deferred Tax": [
+-24426200000.0,
+-15613600000.0,
+-57133200000.0,
+12280900000.0
+],
+"Deferred Income Tax": [
+-24426200000.0,
+-15613600000.0,
+-57133200000.0,
+12280900000.0
+],
+"Depreciation Amortization Depletion": [
+61832300000.0,
+63021300000.0,
+52348300000.0,
+23489700000.0
+],
+"Depreciation And Amortization": [
+61832300000.0,
+63021300000.0,
+52348300000.0,
+23489700000.0
+],
+"Amortization Cash Flow": [
+20681600000.0,
+25237200000.0,
+21201000000.0,
+0.0
+],
+"Amortization Of Intangibles": [
+20681600000.0,
+25237200000.0,
+21201000000.0,
+0.0
+],
+"Depreciation": [
+41150700000.0,
+37784100000.0,
+31147300000.0,
+23489700000.0
+],
+"Operating Gains Losses": [
+-5593100000.0,
+13134700000.0,
+3908700000.0,
+987300000.0
+],
+"Gain Loss On Investment Securities": [
+-50331900000.0,
+-6825000000.0,
+-826700000.0,
+720300000.0
+],
+"Net Foreign Currency Exchange Gain Loss": [
+46618900000.0,
+20184600000.0,
+5554300000.0,
+276700000.0
+],
+"Gain Loss On Sale Of PPE": [
+-1880100000.0,
+-224900000.0,
+-748000000.0,
+-80600000.0
+],
+"Gain Loss On Sale Of Business": [
+null,
+null,
+-73414200000.0,
+null
+],
+"Net Income From Continuing Operations": [
+727096400000.0,
+686531300000.0,
+627631900000.0,
+496264400000.0
+]
+}
+},
+"quarterly_income_stmt": {
+"cols": [
+"2025-06-30",
+"2025-03-31"
+],
+"rows": {
+"Tax Effect Of Unusual Items": [
+0.0,
+0.0
+],
+"Tax Rate For Calcs": [
+0.180308,
+0.063827
+],
+"Total Unusual Items": [
+0.0,
+null
+],
+"Total Unusual Items Excluding Goodwill": [
+0.0,
+null
+],
+"Net Income From Continuing Operation Net Minority Interest": [
+162579100000.0,
+153934600000.0
+],
+"Net Interest Income": [
+396633600000.0,
+277684600000.0
+],
+"Interest Expense": [
+477085100000.0,
+454397100000.0
+],
+"Interest Income": [
+873718700000.0,
+732081700000.0
+],
+"Normalized Income": [
+162579100000.0,
+153934600000.0
+],
+"Net Income From Continuing And Discontinued Operation": [
+162579100000.0,
+153934600000.0
+],
+"Diluted NI Availto Com Stockholders": [
+162579100000.0,
+153934600000.0
+],
+"Net Income Common Stockholders": [
+162579100000.0,
+153934600000.0
+],
+"Net Income": [
+162579100000.0,
+153934600000.0
+],
+"Minority Interests": [
+-8325200000.0,
+8959300000.0
+],
+"Net Income Including Noncontrolling Interests": [
+170904300000.0,
+144975300000.0
+],
+"Net Income Extraordinary": [
+0.0,
+null
+],
+"Net Income Continuous Operations": [
+170904300000.0,
+144975300000.0
+],
+"Tax Provision": [
+37594000000.0,
+9884300000.0
+],
+"Pretax Income": [
+208498300000.0,
+154859600000.0
+],
+"Special Income Charges": [
+0.0,
+null
+],
+"Selling General And Administration": [
+369703800000.0,
+871615800000.0
+],
+"General And Administrative Expense": [
+369703800000.0,
+871615800000.0
+],
+"Insurance And Claims": [
+280729200000.0,
+-186075400000.0
+],
+"Salaries And Wages": [
+88974600000.0,
+45991000000.0
+],
+"Operating Revenue": [
+853464600000.0,
+953058900000.0
+],
+"Other Non Interest Expense": [
+212126200000.0,
+null
+]
+}
+}
+},
+"TITAN.NS": {
+"info": {
+"address1": "Integrity # 193",
+"address2": "Veerasandra Electronics City P.O. Off Hosur Main Road",
+"city": "Bengaluru",
+"zip": "560100",
+"country": "India",
+"phone": "91 80 6704 7000",
+"fax": "91 80 6704 6262",
+"website": "https://www.titancompany.in",
+"industry": "Luxury Goods",
+"industryKey": "luxury-goods",
+"industryDisp": "Luxury Goods",
+"sector": "Consumer Cyclical",
+"sectorKey": "consumer-cyclical",
+"sectorDisp": "Consumer Cyclical",
+"fullTimeEmployees": 9352,
+"compensationAsOfEpochDate": 1798675200,
+"maxAge": 86400,
+"priceHint": 2,
+"previousClose": 4845.0,
+"open": 4837.9,
+"dayLow": 4780.0,
+"dayHigh": 4868.8,
+"regularMarketPreviousClose": 4845.0,
+"regularMarketOpen": 4837.9,
+"regularMarketDayLow": 4780.0,
+"regularMarketDayHigh": 4868.8,
+"dividendRate": 15.0,
+"dividendYield": 0.31,
+"exDividendDate": 1783555200,
+"payoutRatio": 0.1893,
+"fiveYearAvgDividendYield": 0.27,
+"beta": 0.227,
+"trailingPE": 60.463207,
+"forwardPE": 54.27484,
+"volume": 335398,
+"regularMarketVolume": 335398,
+"averageVolume": 996123,
+"averageVolume10days": 1023942,
+"averageDailyVolume10Day": 1023942,
+"bid": 4793.0,
+"ask": 4792.0,
+"bidSize": 0,
+"askSize": 0,
+"marketCap": 4250669678592,
+"fiftyTwoWeekLow": 3825.0,
+"fiftyTwoWeekHigh": 5186.7,
+"allTimeHigh": 5186.7,
+"allTimeLow": 1.35,
+"fulldayPrice": 4790.5,
+"fulldayChange": -54.5,
+"fulldayChangePercent": -1.124871,
+"priceToSalesTrailing12Months": 4.507316,
+"fiftyDayAverage": 4669.38,
+"twoHundredDayAverage": 4565.315,
+"trailingAnnualDividendRate": 0.0,
+"trailingAnnualDividendYield": 0.0,
+"currency": "INR",
+"tradeable": false,
+"enterpriseValue": 4673206484992,
+"profitMargins": 0.07457,
+"floatShares": 361027010,
+"sharesOutstanding": 887312335,
+"heldPercentInsiders": 0.60559,
+"heldPercentInstitutions": 0.20166999,
+"impliedSharesOutstanding": 887312335,
+"bookValue": 205.754,
+"priceToBook": 23.282658,
+"lastFiscalYearEnd": 1774915200,
+"nextFiscalYearEnd": 1806451200,
+"mostRecentQuarter": 1790726400,
+"earningsQuarterlyGrowth": 1.137,
+"netIncomeToCommon": 70319996928,
+"trailingEps": 79.23,
+"forwardEps": 88.26373,
+"pegRatio": 1.9,
+"lastSplitFactor": "10:1",
+"lastSplitDate": 1308787200,
+"enterpriseToRevenue": 4.955,
+"enterpriseToEbitda": 46.476,
+"52WeekChange": 0.22784126,
+"SandP52WeekChange": 0.055686235,
+"lastDividendValue": 15.0,
+"lastDividendDate": 1783555200,
+"quoteType": "EQUITY",
+"currentPrice": 4790.5,
+"targetHighPrice": 6150.0,
+"targetLowPrice": 4700.0,
+"targetMeanPrice": 5523.0,
+"targetMedianPrice": 5539.0,
+"recommendationMean": 1.73529,
+"recommendationKey": "buy",
+"numberOfAnalystOpinions": 34,
+"totalCash": 26429999104,
+"totalCashPerShare": 29.777,
+"ebitda": 100550000640,
+"totalDebt": 399159984128,
+"quickRatio": 0.091,
+"currentRatio": 1.261,
+"totalRevenue": 943060025344,
+"debtToEquity": 218.562,
+"revenuePerShare": 1062.824,
+"returnOnAssets": 0.09661999,
+"returnOnEquity": 0.45271,
+"grossProfits": 204979994624,
+"freeCashflow": -107911249920,
+"operatingCashflow": -90310000640,
+"earningsGrowth": 1.136,
+"revenueGrowth": 0.101,
+"grossMargins": 0.21736,
+"ebitdaMargins": 0.10662,
+"operatingMargins": 0.1015,
+"financialCurrency": "INR",
+"symbol": "TITAN.NS",
+"language": "en-US",
+"region": "US",
+"typeDisp": "Equity",
+"quoteSourceName": "Delayed Quote",
+"triggerable": true,
+"customPriceAlertConfidence": "HIGH",
+"exchange": "NSI",
+"hasPrePostMarketData": false,
+"firstTradeDateMilliseconds": 820467900000,
+"cryptoTradeable": false,
+"marketState": "POSTPOST",
+"messageBoardId": "finmb_708276",
+"exchangeTimezoneName": "Asia/Kolkata",
+"exchangeTimezoneShortName": "IST",
+"gmtOffSetMilliseconds": 19800000,
+"market": "in_market",
+"esgPopulated": false,
+"longName": "Titan Company Limited",
+"shortName": "TITAN COMPANY LIMITED",
+"regularMarketTime": 1798106403,
+"regularMarketChange": -54.5,
+"regularMarketChangePercent": -1.124871,
+"regularMarketPrice": 4790.5,
+"regularMarketDayRange": "4780.0 - 4868.8",
+"fullExchangeName": "NSE",
+"priceEpsCurrentYear": 62.113422,
+"fiftyDayAverageChange": 121.12012,
+"fiftyDayAverageChangePercent": 0.02593923,
+"twoHundredDayAverageChange": 225.18506,
+"twoHundredDayAverageChangePercent": 0.049325198,
+"sourceInterval": 15,
+"exchangeDataDelayedBy": 15,
+"averageAnalystRating": "1.7 - Buy",
+"averageDailyVolume3Month": 996123,
+"fiftyTwoWeekLowChange": 965.5,
+"fiftyTwoWeekLowChangePercent": 0.2524183,
+"fiftyTwoWeekRange": "3825.0 - 5186.7",
+"fiftyTwoWeekHighChange": -396.2002,
+"fiftyTwoWeekHighChangePercent": -0.07638772,
+"fiftyTwoWeekChangePercent": 22.784126,
+"earningsTimestamp": 1793872800,
+"earningsTimestampStart": 1802253600,
+"earningsTimestampEnd": 1802253600,
+"earningsCallTimestampStart": 1793881800,
+"earningsCallTimestampEnd": 1793881800,
+"isEarningsDateEstimate": true,
+"epsTrailingTwelveMonths": 79.23,
+"epsForward": 88.26373,
+"epsCurrentYear": 77.12504,
+"isCMEFuture": false,
+"trailingPegRatio": null
+},
+"income_stmt": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31"
+],
+"rows": {
+"Tax Effect Of Unusual Items": [
+91468901.632113,
+417384785.005513,
+458308457.711443,
+324441196.312121
+],
+"Tax Rate For Calcs": [
+0.25408,
+0.264168,
+0.243781,
+0.263773
+],
+"Normalized EBITDA": [
+87710000000.0,
+60230000000.0,
+56380000000.0,
+50650000000.0
+],
+"Total Unusual Items": [
+360000000.0,
+1580000000.0,
+1880000000.0,
+1230000000.0
+],
+"Total Unusual Items Excluding Goodwill": [
+360000000.0,
+1580000000.0,
+1880000000.0,
+1230000000.0
+],
+"Net Income From Continuing Operation Net Minority Interest": [
+50730000000.0,
+33370000000.0,
+34960000000.0,
+32500000000.0
+],
+"Reconciled Depreciation": [
+8260000000.0,
+6930000000.0,
+5840000000.0,
+4410000000.0
+],
+"Reconciled Cost Of Revenue": [
+703640000000.0,
+475150000000.0,
+394890000000.0,
+304110000000.0
+],
+"EBIT": [
+79810000000.0,
+54880000000.0,
+52420000000.0,
+47470000000.0
+],
+"Net Interest Income": [
+-8890000000.0,
+-6520000000.0,
+-3700000000.0,
+-1570000000.0
+],
+"Interest Expense": [
+11800000000.0,
+9530000000.0,
+6190000000.0,
+3000000000.0
+],
+"Interest Income": [
+2910000000.0,
+3010000000.0,
+2490000000.0,
+1430000000.0
+],
+"Normalized Income": [
+50461468901.63211,
+32207384785.005512,
+33538308457.711445,
+31594441196.312122
+],
+"Net Income From Continuing And Discontinued Operation": [
+50730000000.0,
+33370000000.0,
+34960000000.0,
+32500000000.0
+],
+"Total Expenses": [
+797510000000.0,
+552900000000.0,
+462130000000.0,
+359670000000.0
+],
+"Rent Expense Supplemental": [
+710000000.0,
+380000000.0,
+480000000.0,
+350000000.0
+],
+"Dividend Per Share": [
+15.0,
+11.0,
+11.0,
+10.0
+],
+"Diluted Average Shares": [
+887570842.0,
+887342510.0,
+887653172.0,
+887786160.0
+],
+"Basic Average Shares": [
+887045260.0,
+887052227.0,
+887395949.0,
+887786160.0
+],
+"Diluted EPS": [
+57.16,
+37.61,
+39.38,
+36.61
+],
+"Basic EPS": [
+57.19,
+37.62,
+39.4,
+36.61
+],
+"Diluted NI Availto Com Stockholders": [
+50730000000.0,
+33370000000.0,
+34960000000.0,
+32500000000.0
+],
+"Net Income Common Stockholders": [
+50730000000.0,
+33370000000.0,
+34960000000.0,
+32500000000.0
+],
+"Otherunder Preferred Stock Dividend": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"Net Income": [
+50730000000.0,
+33370000000.0,
+34960000000.0,
+32500000000.0
+],
+"Minority Interests": [
+0.0,
+0.0,
+0.0,
+-240000000.0
+],
+"Net Income Including Noncontrolling Interests": [
+50730000000.0,
+33370000000.0,
+34960000000.0,
+32740000000.0
+],
+"Net Income Continuous Operations": [
+50730000000.0,
+33370000000.0,
+34960000000.0,
+32740000000.0
+],
+"Tax Provision": [
+17280000000.0,
+11980000000.0,
+11270000000.0,
+11730000000.0
+],
+"Pretax Income": [
+68010000000.0,
+45350000000.0,
+46230000000.0,
+44470000000.0
+],
+"Other Non Operating Income Expenses": [
+1200000000.0,
+260000000.0,
+810000000.0,
+3080000000.0
+],
+"Special Income Charges": [
+-1040000000.0,
+10000000.0,
+-150000000.0,
+170000000.0
+],
+"Other Special Charges": [
+1030000000.0,
+-10000000.0,
+-810000000.0,
+-560000000.0
+],
+"Write Off": [
+10000000.0,
+0.0,
+150000000.0,
+390000000.0
+],
+"Net Non Operating Interest Income Expense": [
+-8890000000.0,
+-6520000000.0,
+-3700000000.0,
+-1570000000.0
+],
+"Total Other Finance Cost": [
+null,
+null,
+null,
+50000000.0
+],
+"Interest Expense Non Operating": [
+11800000000.0,
+9530000000.0,
+6190000000.0,
+3000000000.0
+],
+"Interest Income Non Operating": [
+2910000000.0,
+3010000000.0,
+2490000000.0,
+1430000000.0
+],
+"Operating Income": [
+75540000000.0,
+50080000000.0,
+47230000000.0,
+44800000000.0
+],
+"Operating Expense": [
+93870000000.0,
+77750000000.0,
+67240000000.0,
+55560000000.0
+],
+"Other Operating Expenses": [
+18990000000.0,
+15400000000.0,
+11170000000.0,
+8520000000.0
+],
+"Depreciation And Amortization In Income Statement": [
+8260000000.0,
+6930000000.0,
+5840000000.0,
+4410000000.0
+],
+"Amortization": [
+690000000.0,
+610000000.0,
+420000000.0,
+320000000.0
+],
+"Depreciation Income Statement": [
+7570000000.0,
+6320000000.0,
+5420000000.0,
+4090000000.0
+],
+"Selling General And Administration": [
+39220000000.0,
+32870000000.0,
+30740000000.0,
+25750000000.0
+],
+"Selling And Marketing Expense": [
+36270000000.0,
+29960000000.0,
+27650000000.0,
+23190000000.0
+],
+"General And Administrative Expense": [
+2950000000.0,
+2910000000.0,
+3090000000.0,
+2560000000.0
+],
+"Rent And Landing Fees": [
+710000000.0,
+380000000.0,
+480000000.0,
+350000000.0
+],
+"Gross Profit": [
+169410000000.0,
+127830000000.0,
+114470000000.0,
+100360000000.0
+],
+"Cost Of Revenue": [
+703640000000.0,
+475150000000.0,
+394890000000.0,
+304110000000.0
+],
+"Total Revenue": [
+875840000000.0,
+604560000000.0,
+510840000000.0,
+405750000000.0
+],
+"Operating Revenue": [
+873050000000.0,
+602980000000.0,
+509360000000.0,
+404470000000.0
+]
+}
+},
+"balance_sheet": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31",
+"2022-03-31"
+],
+"rows": {
+"Treasury Shares Number": [
+740900.0,
+740900.0,
+724600.0,
+null,
+null
+],
+"Ordinary Shares Number": [
+887045260.0,
+887045260.0,
+887061560.0,
+890000000.0,
+null
+],
+"Share Issued": [
+887786160.0,
+887786160.0,
+887786160.0,
+890000000.0,
+null
+],
+"Net Debt": [
+263610000000.0,
+176890000000.0,
+127700000000.0,
+72620000000.0,
+null
+],
+"Total Debt": [
+306210000000.0,
+207770000000.0,
+155280000000.0,
+93670000000.0,
+null
+],
+"Tangible Book Value": [
+138120000000.0,
+111790000000.0,
+89560000000.0,
+114710000000.0,
+null
+],
+"Invested Capital": [
+431510000000.0,
+297200000000.0,
+225720000000.0,
+193450000000.0,
+null
+],
+"Working Capital": [
+109880000000.0,
+86410000000.0,
+90790000000.0,
+91430000000.0,
+null
+],
+"Net Tangible Assets": [
+138120000000.0,
+111790000000.0,
+89560000000.0,
+114710000000.0,
+null
+],
+"Capital Lease Obligations": [
+31730000000.0,
+26810000000.0,
+23490000000.0,
+18730000000.0,
+null
+],
+"Common Stock Equity": [
+157030000000.0,
+116240000000.0,
+93930000000.0,
+118510000000.0,
+null
+],
+"Total Capitalization": [
+157960000000.0,
+122190000000.0,
+126950000000.0,
+118510000000.0,
+null
+],
+"Total Equity Gross Minority Interest": [
+157030000000.0,
+116240000000.0,
+93930000000.0,
+119040000000.0,
+null
+],
+"Minority Interest": [
+null,
+0.0,
+0.0,
+530000000.0,
+300000000.0
+],
+"Stockholders Equity": [
+157030000000.0,
+116240000000.0,
+93930000000.0,
+118510000000.0,
+null
+],
+"Other Equity Interest": [
+1390000000.0,
+610000000.0,
+480000000.0,
+70000000.0,
+null
+],
+"Treasury Stock": [
+2420000000.0,
+2420000000.0,
+2360000000.0,
+0.0,
+null
+],
+"Retained Earnings": [
+128760000000.0,
+87790000000.0,
+64190000000.0,
+86120000000.0,
+null
+],
+"Additional Paid In Capital": [
+1430000000.0,
+1430000000.0,
+1430000000.0,
+1430000000.0,
+null
+],
+"Capital Stock": [
+890000000.0,
+890000000.0,
+890000000.0,
+890000000.0,
+null
+],
+"Common Stock": [
+890000000.0,
+890000000.0,
+890000000.0,
+890000000.0,
+null
+],
+"Total Liabilities Net Minority Interest": [
+448580000000.0,
+290230000000.0,
+221570000000.0,
+151190000000.0,
+null
+],
+"Total Non Current Liabilities Net Minority Interest": [
+50650000000.0,
+32300000000.0,
+56280000000.0,
+18550000000.0,
+null
+],
+"Other Non Current Liabilities": [
+90000000.0,
+100000000.0,
+90000000.0,
+10000000.0,
+null
+],
+"Non Current Pension And Other Postretirement Benefit Plans": [
+3750000000.0,
+2990000000.0,
+2740000000.0,
+2400000000.0,
+null
+],
+"Non Current Deferred Taxes Liabilities": [
+0.0,
+20000000.0,
+30000000.0,
+30000000.0,
+null
+],
+"Long Term Debt And Capital Lease Obligation": [
+28050000000.0,
+29130000000.0,
+53340000000.0,
+16070000000.0,
+null
+],
+"Long Term Capital Lease Obligation": [
+27120000000.0,
+23180000000.0,
+20320000000.0,
+16070000000.0,
+null
+],
+"Long Term Debt": [
+930000000.0,
+5950000000.0,
+33020000000.0,
+0.0,
+null
+],
+"Long Term Provisions": [
+3750000000.0,
+null,
+2740000000.0,
+2400000000.0,
+1980000000.0
+],
+"Current Liabilities": [
+397930000000.0,
+257930000000.0,
+165290000000.0,
+132640000000.0,
+null
+],
+"Other Current Liabilities": [
+12950000000.0,
+20750000000.0,
+27360000000.0,
+25510000000.0,
+null
+],
+"Current Debt And Capital Lease Obligation": [
+278160000000.0,
+178640000000.0,
+101940000000.0,
+77600000000.0,
+null
+],
+"Current Capital Lease Obligation": [
+4610000000.0,
+3630000000.0,
+3170000000.0,
+2660000000.0,
+null
+],
+"Current Debt": [
+273550000000.0,
+175010000000.0,
+98770000000.0,
+74940000000.0,
+null
+],
+"Pensionand Other Post Retirement Benefit Plans Current": [
+4620000000.0,
+3530000000.0,
+2770000000.0,
+3210000000.0,
+null
+],
+"Current Provisions": [
+3270000000.0,
+1550000000.0,
+1000000000.0,
+1320000000.0,
+null
+],
+"Payables": [
+30710000000.0,
+21140000000.0,
+16100000000.0,
+14240000000.0,
+null
+],
+"Other Payable": [
+1660000000.0,
+950000000.0,
+1290000000.0,
+1260000000.0,
+null
+],
+"Dividends Payable": [
+180000000.0,
+160000000.0,
+90000000.0,
+110000000.0,
+null
+],
+"Total Tax Payable": [
+230000000.0,
+400000000.0,
+620000000.0,
+730000000.0,
+null
+],
+"Accounts Payable": [
+28640000000.0,
+19630000000.0,
+14100000000.0,
+12140000000.0,
+null
+],
+"Total Assets": [
+605610000000.0,
+406470000000.0,
+315500000000.0,
+270230000000.0,
+null
+],
+"Total Non Current Assets": [
+97800000000.0,
+62130000000.0,
+59420000000.0,
+46160000000.0,
+null
+],
+"Other Non Current Assets": [
+100000000.0,
+80000000.0,
+60000000.0,
+50000000.0,
+null
+],
+"Non Current Prepaid Assets": [
+4040000000.0,
+3690000000.0,
+3630000000.0,
+3130000000.0,
+null
+],
+"Non Current Deferred Taxes Assets": [
+1730000000.0,
+1700000000.0,
+1870000000.0,
+1580000000.0,
+null
+],
+"Investmentin Financial Assets": [
+11100000000.0,
+6560000000.0,
+6850000000.0,
+3540000000.0,
+null
+],
+"Held To Maturity Securities": [
+10370000000.0,
+5870000000.0,
+5060000000.0,
+1650000000.0,
+null
+],
+"Available For Sale Securities": [
+110000000.0,
+100000000.0,
+1210000000.0,
+60000000.0,
+null
+],
+"Financial Assets Designatedas Fair Value Through Profitor Loss Total": [
+620000000.0,
+590000000.0,
+580000000.0,
+1830000000.0,
+null
+],
+"Long Term Equity Investment": [
+1580000000.0,
+50000000.0,
+40000000.0,
+30000000.0,
+null
+],
+"Investmentsin Joint Venturesat Cost": [
+1520000000.0,
+0.0,
+null,
+null,
+null
+],
+"Investmentsin Associatesat Cost": [
+60000000.0,
+50000000.0,
+40000000.0,
+30000000.0,
+null
+],
+"Investment Properties": [
+1360000000.0,
+10000000.0,
+10000000.0,
+10000000.0,
+null
+],
+"Goodwill And Other Intangible Assets": [
+18910000000.0,
+4450000000.0,
+4370000000.0,
+3800000000.0,
+null
+],
+"Other Intangible Assets": [
+11330000000.0,
+3220000000.0,
+3140000000.0,
+2570000000.0,
+null
+],
+"Goodwill": [
+7580000000.0,
+1230000000.0,
+1230000000.0,
+1230000000.0,
+null
+],
+"Net PPE": [
+50150000000.0,
+37210000000.0,
+33680000000.0,
+27610000000.0,
+null
+],
+"Accumulated Depreciation": [
+-28830000000.0,
+-23290000000.0,
+-18730000000.0,
+-15070000000.0,
+null
+],
+"Gross PPE": [
+78980000000.0,
+60500000000.0,
+52410000000.0,
+42680000000.0,
+null
+],
+"Construction In Progress": [
+1350000000.0,
+930000000.0,
+880000000.0,
+1330000000.0,
+null
+],
+"Other Properties": [
+48790000000.0,
+36280000000.0,
+32800000000.0,
+26280000000.0,
+null
+],
+"Machinery Furniture Equipment": [
+20840000000.0,
+16170000000.0,
+14440000000.0,
+15880000000.0,
+null
+],
+"Buildings And Improvements": [
+52390000000.0,
+41770000000.0,
+35460000000.0,
+24030000000.0,
+null
+],
+"Land And Improvements": [
+4400000000.0,
+1630000000.0,
+1630000000.0,
+1440000000.0,
+null
+],
+"Properties": [
+0.0,
+0.0,
+0.0,
+0.0,
+null
+],
+"Current Assets": [
+507810000000.0,
+344340000000.0,
+256080000000.0,
+224070000000.0,
+null
+],
+"Other Current Assets": [
+3120000000.0,
+3320000000.0,
+2400000000.0,
+1820000000.0,
+null
+],
+"Hedging Assets Current": [
+null,
+0.0,
+20000000.0,
+0.0,
+40000000.0
+],
+"Assets Held For Sale Current": [
+null,
+0.0,
+180000000.0,
+180000000.0,
+0.0
+],
+"Restricted Cash": [
+5260000000.0,
+5740000000.0,
+5330000000.0,
+6850000000.0,
+null
+],
+"Prepaid Assets": [
+19000000000.0,
+16140000000.0,
+15960000000.0,
+12410000000.0,
+null
+],
+"Inventory": [
+427430000000.0,
+281840000000.0,
+190510000000.0,
+165840000000.0,
+null
+],
+"Other Inventories": [
+40000000.0,
+40000000.0,
+50000000.0,
+50000000.0,
+null
+],
+"Finished Goods": [
+325580000000.0,
+231890000000.0,
+157850000000.0,
+131570000000.0,
+null
+],
+"Work In Process": [
+34980000000.0,
+8510000000.0,
+4400000000.0,
+3970000000.0,
+null
+],
+"Raw Materials": [
+66830000000.0,
+41400000000.0,
+28210000000.0,
+30250000000.0,
+null
+],
+"Other Receivables": [
+4010000000.0,
+1760000000.0,
+3530000000.0,
+790000000.0,
+null
+],
+"Taxes Receivable": [
+null,
+null,
+null,
+null,
+6320000000.0
+],
+"Accounts Receivable": [
+9160000000.0,
+10680000000.0,
+10180000000.0,
+6740000000.0,
+null
+],
+"Allowance For Doubtful Accounts Receivable": [
+-240000000.0,
+-170000000.0,
+-110000000.0,
+-100000000.0,
+null
+],
+"Gross Accounts Receivable": [
+9400000000.0,
+10850000000.0,
+10290000000.0,
+6840000000.0,
+null
+],
+"Cash Cash Equivalents And Short Term Investments": [
+38950000000.0,
+24130000000.0,
+27340000000.0,
+28990000000.0,
+null
+],
+"Other Short Term Investments": [
+28080000000.0,
+20060000000.0,
+23250000000.0,
+26670000000.0,
+null
+],
+"Cash And Cash Equivalents": [
+10870000000.0,
+4070000000.0,
+4090000000.0,
+2320000000.0,
+null
+],
+"Cash Equivalents": [
+2140000000.0,
+0.0,
+null,
+null,
+null
+],
+"Cash Financial": [
+8730000000.0,
+4070000000.0,
+4090000000.0,
+2320000000.0,
+null
+]
+}
+},
+"cashflow": {
+"cols": [
+"2026-03-31",
+"2025-03-31",
+"2024-03-31",
+"2023-03-31",
+"2022-03-31"
+],
+"rows": {
+"Free Cash Flow": [
+46880000000.0,
+-10350000000.0,
+10040000000.0,
+9380000000.0,
+null
+],
+"Repurchase Of Capital Stock": [
+0.0,
+-60000000.0,
+-2360000000.0,
+0.0,
+null
+],
+"Repayment Of Debt": [
+-26320000000.0,
+-3780000000.0,
+0.0,
+-70000000.0,
+null
+],
+"Issuance Of Debt": [
+33140000000.0,
+25990000000.0,
+56290000000.0,
+16840000000.0,
+null
+],
+"Issuance Of Capital Stock": [
+null,
+0.0,
+-2010000000.0,
+0.0,
+null
+],
+"Capital Expenditure": [
+-9020000000.0,
+-4940000000.0,
+-6910000000.0,
+-4320000000.0,
+null
+],
+"End Cash Position": [
+8730000000.0,
+4070000000.0,
+4090000000.0,
+2320000000.0,
+null
+],
+"Beginning Cash Position": [
+4070000000.0,
+4090000000.0,
+2320000000.0,
+2190000000.0,
+null
+],
+"Effect Of Exchange Rate Changes": [
+-310000000.0,
+0.0,
+0.0,
+-30000000.0,
+null
+],
+"Changes In Cash": [
+4970000000.0,
+-20000000.0,
+1770000000.0,
+160000000.0,
+null
+],
+"Financing Cash Flow": [
+-21590000000.0,
+-70000000.0,
+-13290000000.0,
+4570000000.0,
+null
+],
+"Net Other Financing Charges": [
+null,
+-80000000.0,
+-46960000000.0,
+null,
+null
+],
+"Interest Paid Cff": [
+-10000000000.0,
+-5380000000.0,
+-6190000000.0,
+-3000000000.0,
+null
+],
+"Cash Dividends Paid": [
+-9760000000.0,
+-9760000000.0,
+-8880000000.0,
+-6660000000.0,
+null
+],
+"Net Common Stock Issuance": [
+0.0,
+-60000000.0,
+-4370000000.0,
+0.0,
+null
+],
+"Common Stock Payments": [
+0.0,
+-60000000.0,
+-2360000000.0,
+0.0,
+null
+],
+"Common Stock Issuance": [
+null,
+0.0,
+-2010000000.0,
+0.0,
+null
+],
+"Net Issuance Payments Of Debt": [
+6820000000.0,
+22210000000.0,
+56290000000.0,
+16770000000.0,
+null
+],
+"Net Short Term Debt Issuance": [
+33140000000.0,
+25290000000.0,
+23280000000.0,
+16840000000.0,
+null
+],
+"Short Term Debt Payments": [
+null,
+null,
+null,
+-70000000.0,
+-70000000.0
+],
+"Short Term Debt Issuance": [
+33140000000.0,
+25290000000.0,
+23280000000.0,
+16840000000.0,
+null
+],
+"Net Long Term Debt Issuance": [
+-26320000000.0,
+-3080000000.0,
+33010000000.0,
+-70000000.0,
+null
+],
+"Long Term Debt Payments": [
+-26320000000.0,
+-3780000000.0,
+0.0,
+-70000000.0,
+null
+],
+"Long Term Debt Issuance": [
+0.0,
+700000000.0,
+33010000000.0,
+0.0,
+null
+],
+"Investing Cash Flow": [
+-29340000000.0,
+5460000000.0,
+-1890000000.0,
+-18110000000.0,
+null
+],
+"Net Other Investing Changes": [
+2100000000.0,
+1320000000.0,
+640000000.0,
+300000000.0,
+null
+],
+"Interest Received Cfi": [
+2270000000.0,
+2880000000.0,
+2490000000.0,
+1430000000.0,
+null
+],
+"Net Investment Purchase And Sale": [
+-17230000000.0,
+5960000000.0,
+6810000000.0,
+-18610000000.0,
+null
+],
+"Sale Of Investment": [
+262350000000.0,
+186540000000.0,
+297820000000.0,
+2430000000.0,
+null
+],
+"Purchase Of Investment": [
+-279580000000.0,
+-180580000000.0,
+-291010000000.0,
+-21040000000.0,
+null
+],
+"Net Business Purchase And Sale": [
+-11710000000.0,
+0.0,
+null,
+0.0,
+0.0
+],
+"Sale Of Business": [
+null,
+null,
+null,
+0.0,
+0.0
+],
+"Purchase Of Business": [
+-11710000000.0,
+0.0,
+null,
+null,
+null
+],
+"Net PPE Purchase And Sale": [
+-8770000000.0,
+-4700000000.0,
+-6710000000.0,
+-4200000000.0,
+null
+],
+"Sale Of PPE": [
+250000000.0,
+240000000.0,
+200000000.0,
+120000000.0,
+null
+],
+"Purchase Of PPE": [
+-9020000000.0,
+-4940000000.0,
+-6910000000.0,
+-4320000000.0,
+null
+],
+"Operating Cash Flow": [
+55900000000.0,
+-5410000000.0,
+16950000000.0,
+13700000000.0,
+null
+],
+"Taxes Refund Paid": [
+-17370000000.0,
+-10890000000.0,
+-11730000000.0,
+-11540000000.0,
+null
+],
+"Change In Working Capital": [
+-11200000000.0,
+-52260000000.0,
+-25360000000.0,
+-24130000000.0,
+null
+],
+"Change In Other Current Liabilities": [
+29110000000.0,
+10130000000.0,
+6730000000.0,
+11020000000.0,
+null
+],
+"Change In Other Current Assets": [
+-4610000000.0,
+-1600000000.0,
+-6110000000.0,
+-2890000000.0,
+null
+],
+"Change In Payable": [
+4720000000.0,
+5640000000.0,
+1960000000.0,
+-890000000.0,
+null
+],
+"Change In Inventory": [
+-115920000000.0,
+-90720000000.0,
+-24620000000.0,
+-29770000000.0,
+null
+],
+"Change In Receivables": [
+75060000000.0,
+23770000000.0,
+-3270000000.0,
+-2290000000.0,
+null
+],
+"Other Non Cash Items": [
+8790000000.0,
+6560000000.0,
+3420000000.0,
+1410000000.0,
+null
+],
+"Stock Based Compensation": [
+780000000.0,
+130000000.0,
+480000000.0,
+10000000.0,
+null
+],
+"Provisionand Write Offof Assets": [
+110000000.0,
+270000000.0,
+120000000.0,
+40000000.0,
+null
+],
+"Depreciation And Amortization": [
+8260000000.0,
+6930000000.0,
+5840000000.0,
+4410000000.0,
+null
+],
+"Amortization Cash Flow": [
+null,
+610000000.0,
+420000000.0,
+320000000.0,
+null
+],
+"Depreciation": [
+8260000000.0,
+6930000000.0,
+5420000000.0,
+4090000000.0,
+null
+],
+"Gain Loss On Investment Securities": [
+-1400000000.0,
+-1570000000.0,
+-2030000000.0,
+-1060000000.0,
+null
+],
+"Net Foreign Currency Exchange Gain Loss": [
+-90000000.0,
+90000000.0,
+0.0,
+70000000.0,
+null
+],
+"Gain Loss On Sale Of PPE": [
+20000000.0,
+-10000000.0,
+-10000000.0,
+30000000.0,
+null
+],
+"Gain Loss On Sale Of Business": [
+null,
+null,
+null,
+-10000000.0,
+0.0
+],
+"Net Income From Continuing Operations": [
+68010000000.0,
+45350000000.0,
+46230000000.0,
+44470000000.0,
+null
+]
+}
+},
+"quarterly_income_stmt": {
+"cols": [
+"2026-09-30",
+"2026-06-30",
+"2026-03-31",
+"2025-12-31",
+"2025-09-30",
+"2025-06-30"
+],
+"rows": {
+"Tax Effect Of Unusual Items": [
+1357656666.666667,
+0.0,
+128712745.719721,
+-368547008.547009,
+null,
+0.0
+],
+"Tax Rate For Calcs": [
+0.202333,
+0.268423,
+0.252378,
+0.242465,
+null,
+0.262838
+],
+"Normalized EBITDA": [
+31280000000.0,
+30380000000.0,
+21220000000.0,
+28640000000.0,
+null,
+19350000000.0
+],
+"Total Unusual Items": [
+6710000000.0,
+0.0,
+510000000.0,
+-1520000000.0,
+0.0,
+null
+],
+"Total Unusual Items Excluding Goodwill": [
+6710000000.0,
+0.0,
+510000000.0,
+-1520000000.0,
+0.0,
+null
+],
+"Net Income From Continuing Operation Net Minority Interest": [
+23930000000.0,
+17770000000.0,
+11790000000.0,
+16840000000.0,
+null,
+10910000000.0
+],
+"Reconciled Depreciation": [
+2630000000.0,
+2560000000.0,
+2460000000.0,
+2070000000.0,
+null,
+1840000000.0
+],
+"Reconciled Cost Of Revenue": [
+150220000000.0,
+159490000000.0,
+224000000000.0,
+203870000000.0,
+null,
+128110000000.0
+],
+"EBIT": [
+35360000000.0,
+27820000000.0,
+null,
+null,
+null,
+null
+],
+"Net Interest Income": [
+-5360000000.0,
+-3530000000.0,
+-3500000000.0,
+-2820000000.0,
+null,
+-2710000000.0
+],
+"Interest Expense": [
+5360000000.0,
+3530000000.0,
+3500000000.0,
+2820000000.0,
+null,
+2710000000.0
+],
+"Normalized Income": [
+18577656666.666668,
+17770000000.0,
+11408712745.71972,
+17991452991.45299,
+null,
+10910000000.0
+],
+"Net Income From Continuing And Discontinued Operation": [
+23930000000.0,
+17770000000.0,
+11790000000.0,
+16840000000.0,
+null,
+10910000000.0
+],
+"Total Expenses": [
+176160000000.0,
+181530000000.0,
+189160000000.0,
+224090000000.0,
+null,
+131680000000.0
+],
+"Diluted Average Shares": [
+887611276.0,
+887612388.0,
+888470234.0,
+887717449.0,
+887480190.0,
+null
+],
+"Basic Average Shares": [
+887611276.0,
+887169246.0,
+881165919.0,
+887249737.0,
+886777514.0,
+null
+],
+"Diluted EPS": [
+26.96,
+20.02,
+13.27,
+18.97,
+12.62,
+null
+],
+"Basic EPS": [
+26.96,
+20.03,
+13.38,
+18.98,
+12.63,
+null
+],
+"Diluted NI Availto Com Stockholders": [
+23930000000.0,
+17770000000.0,
+11790000000.0,
+16840000000.0,
+null,
+10910000000.0
+],
+"Net Income Common Stockholders": [
+23930000000.0,
+17770000000.0,
+11790000000.0,
+16840000000.0,
+null,
+10910000000.0
+],
+"Otherunder Preferred Stock Dividend": [
+0.0,
+0.0,
+0.0,
+0.0,
+null,
+0.0
+],
+"Net Income": [
+23930000000.0,
+17770000000.0,
+11790000000.0,
+16840000000.0,
+null,
+10910000000.0
+],
+"Minority Interests": [
+0.0,
+0.0,
+0.0,
+0.0,
+null,
+0.0
+],
+"Net Income Including Noncontrolling Interests": [
+23930000000.0,
+17770000000.0,
+11790000000.0,
+16840000000.0,
+null,
+10910000000.0
+],
+"Net Income Continuous Operations": [
+23930000000.0,
+17770000000.0,
+11790000000.0,
+16840000000.0,
+null,
+10910000000.0
+],
+"Tax Provision": [
+6070000000.0,
+6520000000.0,
+3980000000.0,
+5390000000.0,
+null,
+3890000000.0
+],
+"Pretax Income": [
+30000000000.0,
+24290000000.0,
+15770000000.0,
+22230000000.0,
+null,
+14800000000.0
+],
+"Other Non Operating Income Expenses": [
+1450000000.0,
+1460000000.0,
+1840000000.0,
+1510000000.0,
+null,
+1050000000.0
+],
+"Special Income Charges": [
+0.0,
+0.0,
+510000000.0,
+-1520000000.0,
+0.0,
+null
+],
+"Net Non Operating Interest Income Expense": [
+-5360000000.0,
+-3530000000.0,
+-3500000000.0,
+-2820000000.0,
+null,
+-2710000000.0
+],
+"Interest Expense Non Operating": [
+5360000000.0,
+3530000000.0,
+3500000000.0,
+2820000000.0,
+null,
+2710000000.0
+],
+"Operating Income": [
+27210000000.0,
+26340000000.0,
+16910000000.0,
+25060000000.0,
+null,
+16460000000.0
+],
+"Operating Expense": [
+25940000000.0,
+22040000000.0,
+-34840000000.0,
+20220000000.0,
+null,
+3570000000.0
+],
+"Other Operating Expenses": [
+13880000000.0,
+12770000000.0,
+13610000000.0,
+12650000000.0,
+null,
+9630000000.0
+],
+"Depreciation And Amortization In Income Statement": [
+2630000000.0,
+2560000000.0,
+2460000000.0,
+2070000000.0,
+null,
+1840000000.0
+],
+"Depreciation Income Statement": [
+2630000000.0,
+2560000000.0,
+2460000000.0,
+2070000000.0,
+null,
+1840000000.0
+],
+"Selling General And Administration": [
+4710000000.0,
+4360000000.0,
+3940000000.0,
+4050000000.0,
+null,
+3280000000.0
+],
+"Selling And Marketing Expense": [
+4710000000.0,
+4360000000.0,
+3940000000.0,
+4050000000.0,
+null,
+3280000000.0
+],
+"Gross Profit": [
+53150000000.0,
+48380000000.0,
+-17930000000.0,
+45280000000.0,
+null,
+20030000000.0
+],
+"Cost Of Revenue": [
+150220000000.0,
+159490000000.0,
+224000000000.0,
+203870000000.0,
+null,
+128110000000.0
+],
+"Total Revenue": [
+203370000000.0,
+207870000000.0,
+206070000000.0,
+249150000000.0,
+164610000000.0,
+null
+],
+"Operating Revenue": [
+203370000000.0,
+207870000000.0,
+206070000000.0,
+249150000000.0,
+null,
+148140000000.0
+]
+}
+}
+}
+}
