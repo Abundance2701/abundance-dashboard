@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-25T09:32:15Z",
+ "updated": "2026-12-25T17:15:36Z",
  "items": [
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64256",
+   "date": "2026-12-25",
+   "important": false
+  },
   {
    "src": "RBI",
    "title": "RBI Bulletin – December 2026",
@@ -324,7 +331,7 @@
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   2
+   3
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
