@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T17:15:42Z",
+ "updated": "2026-12-26T09:07:13Z",
  "days": [
   {
    "date": "2026-11-02",
@@ -2373,16 +2373,6 @@
   }
  ],
  "events": [
-  {
-   "date": "2026-11-10",
-   "note": "NSE and BSE closed (Tuesday). Laxmi Pujan falls on Sunday 08/11.",
-   "title": "Market holiday: Diwali-Balipratipada"
-  },
-  {
-   "date": "2026-11-10",
-   "note": "8:30 am ET (about 7:00 pm IST). The Fed held rates at 3.75–4.00% on 28/10/2026.",
-   "title": "US CPI (October 2026 data)"
-  },
   {
    "date": "2026-11-11",
    "note": "Effective 01/12/2026, per MSCI's review-dates calendar. Inclusions and exclusions can move FII passive flows in Indian large caps.",
