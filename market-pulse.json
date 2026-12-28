@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T09:07:13Z",
+ "updated": "2026-12-28T10:25:45Z",
  "days": [
   {
    "date": "2026-11-02",
@@ -2373,16 +2373,6 @@
   }
  ],
  "events": [
-  {
-   "date": "2026-11-11",
-   "note": "Effective 01/12/2026, per MSCI's review-dates calendar. Inclusions and exclusions can move FII passive flows in Indian large caps.",
-   "title": "MSCI November 2026 index review announcement"
-  },
-  {
-   "date": "2026-11-12",
-   "note": "MOSPI release at 4:00 pm. September CPI was 5.54%.",
-   "title": "India CPI for October 2026"
-  },
   {
    "date": "2026-11-16",
    "note": "Per the Office of the Economic Adviser's advance release calendar. September WPI was 11.39%.",
