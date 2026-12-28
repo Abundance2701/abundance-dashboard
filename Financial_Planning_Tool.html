@@ -2120,7 +2120,10 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
   /* Money kept for spending = what isn't available to invest (never less than actual spending) */
   const keepOf = S => Math.max(S.cf.inc - S.avail, S.cf.spend);
   const target = S => FP.rSip(keepOf(S) + S.req);
-  const sum = S => { const G = S.goals.filter(g => !g.job); return { gap: S.short, spare: Math.max(FP.rDown(S.avail - S.alloc), 0), t: target(S), sip: S.short > 1 ? S.req : S.alloc, avail: S.avail, now: S.nowShort, ok: G.filter(g => g.funded > .995).length, n: G.length }; };
+  /* monthly shortfall: goals not reached, or SIPs already fixed to goals that add up to more than can be invested */
+  const needOf = S => S.future.reduce((t, g) => t + (g.fixed ?? g.req), 0) + S.resTot;   /* a goal with a fixed SIP takes exactly that SIP */
+  const shortOf = S => Math.max(S.short, needOf(S) - S.avail, 0);
+  const sum = S => { const G = S.goals.filter(g => !g.job); return { gap: shortOf(S), t: target(S), sip: shortOf(S) > 1 ? needOf(S) : S.alloc, used: shortOf(S) > 1 ? needOf(S) : S.alloc, avail: S.avail, now: S.nowShort, ok: G.filter(g => g.funded > .995).length, n: G.length }; };
 
   FP.scenApply = (d, st, sc) => {
     const G = sc.goals || {}, ro = G.Retirement || {};
@@ -2144,10 +2147,10 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
     if (J) {
       dd.inflows = d.inflows.map(x => J.perm && J.mine(x) ? { ...x, m: 0, y: 0 } : x);
       if (J.sev > 0) dd.assets = [...dd.assets, { label: 'Severance and gratuity received', m: J.sev, note: '' }];
-      if (sc.avail == null) ss.sipAvail = J.availAfter;
+      if (sc.avail == null || !J.perm) ss.sipAvail = J.availAfter;
       ss.epfStop = J.who;
       if (J.perm) {
-        const L = FP.jobNeed(d, st, J);
+        const L = jobNeedSc(d, st, sc, J);
         ss.goals = { ...ss.goals, Retirement: { ...(ss.goals.Retirement || {}), include: false }, ...(SPL ? { [FP.SPR]: { ...(ss.goals[FP.SPR] || {}), include: false } } : {}) };
         /* Every investment is freed for living costs (property kept aside stays out). The emergency fund stays as a reserve (funded first).
            With "keep", each goal keeps exactly the lumpsum the plan gives it: that money is taken out of what's available
@@ -2191,11 +2194,14 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
     const cut = Math.min(Math.max(+j.cut || 0, 0), 90) / 100, health = Math.max(+j.health || 0, 0), sev = Math.max(+j.sev || 0, 0), pct = j.newPct == null || j.newPct === '' ? 100 : Math.max(+j.newPct, 0);
     const spend = t.living * (1 - cut) + t.emi + t.ins + health / 12, deficit = Math.max(spend - other, 0);
     const P = j.who === 'Self' ? d.self : d.spouse, first = P?.first || (j.who === 'Self' ? 'You' : 'Spouse'), age = P?.dob ? FP.planDate().getFullYear() - P.dob.getFullYear() : null;
-    const avail0 = t.sav + Math.max(t.surplus, 0), availAfter = perm ? Math.max(other - spend, 0) : Math.max(avail0 - lost * (1 - pct / 100), 0);
+    const avail0 = sc.avail ?? st.sipAvail ?? t.sav + Math.max(t.surplus, 0), availAfter = perm ? Math.max(other - spend, 0) : Math.max(avail0 - lost * (1 - pct / 100), 0);
     return { who: j.who, first, perm, months, lost, other, otherSal, otherFix, spend, spend0: t.spend, deficit, cut, health, sev, pct, age, mine, total: perm ? 0 : deficit * months, sip0: t.sav, avail0, availAfter, epf: FP.epfContrib(d, st).amt }; };
   /* Permanent job loss: what living costs need from now to life expectancy. Until the planned retirement: today's spending (after cuts, plus
      new health cover; household costs rise with inflation, EMIs end as loans close) less the income left (other salaries rise with increments).
      After it: the planned retirement expense (less income that continues). Money is drawn monthly and earns the post-retirement return. */
+  const jobNeedSc = (d, st, sc, J) => { const G = sc.goals || {}, ro = G.Retirement || {}, so = G[FP.SPR] || {}, SPL = FP.retSplitOn(d, st);   /* with the scenario's own retirement year and spending */
+    return FP.jobNeed({ ...d, ...(ro.year != null ? { retireYear: ro.year } : {}), ...(ro.amt != null && !SPL ? { other: { ...d.other, retireMonthly: ro.amt } } : {}) },
+      SPL ? { ...st, retSplit: { ...st.retSplit, ...(ro.amt != null ? { selfM: ro.amt } : {}), ...(so.year != null ? { spYear: so.year } : {}), ...(so.amt != null ? { spM: so.amt } : {}) } } : st, J); };
   FP.jobNeed = (d, st, J) => {
     const R = FP.calc.retire(d, st), pd = FP.planDate(), y0 = pd.getFullYear(), p0 = y0 * 12 + pd.getMonth(), C = FP.calc.cf(d, st).t, inf = FP.rate('infl'), si = FP.rate('salaryInc'), lifeE = FP.rate('lifeExp');
     const P = J.who === 'Self' ? d.self : d.spouse, endY = R ? R.endYear : P?.dob ? P.dob.getFullYear() + lifeE : y0 + 40, rm = (st.goals || {}).Retirement?.month ?? 3;
@@ -2210,16 +2216,34 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
   };
   FP.scenRun = (d, st, sc) => run(...(sc ? FP.scenApply(d, st, sc) : [d, st]));
 
-  /* Earliest year this retirement can start, everything else in the scenario unchanged, with every goal funded as far as the scenario
-     plans it and nothing extra due now. If the current year works it moves back a year at a time until one fails; if not, it looks for the
-     first later year that works, up to age 70. null = no such year (or this retirement is left unfunded, or already due). */
-  FP.scenFit = (d, st, sc, name) => { if (FP.scenOff(sc, name)) return null; const G = sc.goals || {}, y0 = FP.planDate().getFullYear();
-    const at = y => FP.scenRun(d, st, { ...sc, goals: { ...G, [name]: { ...(G[name] || {}), year: y } } }).S, cur = G[name]?.year ?? FP.calc.goals(d, st).find(g => g.name === name)?.year; if (!cur) return null;
-    const S0 = at(cur), now0 = S0.nowShort, own = S0.goals.find(x => x.name === name); if (!own || own.due) return null;
-    const born = (name === FP.SPR ? d.spouse : d.self)?.dob?.getFullYear(), cap = Math.max(born ? born + 70 : cur + 15, cur), goal = n => Math.min(.995, (G[n]?.pct ?? 100) / 100 - .005);
-    const ok = S => { const g = S.goals.find(x => x.name === name); return S.short <= 1 && S.nowShort <= now0 + 1 && g && !g.due && S.goals.every(x => x.due || FP.scenOff(sc, x.name) || (x.name !== name && G[x.name]?.how === 'lump') || x.funded >= goal(x.name)); };
-    let y = null, S = null; if (ok(S0)) { y = cur; S = S0; for (let k = cur - 1; k >= y0; k--) { const Z = at(k); if (!ok(Z)) break; y = k; S = Z; } } else for (let k = cur + 1; k <= cap && y == null; k++) { const Z = at(k); if (ok(Z)) { y = k; S = Z; } }
-    return y == null ? null : { year: y, spare: sum(S).spare }; };
+  /* ---------- What the SIP can do beyond the plan ----------
+     okOf: does a run fund every goal as the scenario plans it, with nothing extra due now?
+     scenFit: the earliest year a retirement can start (back a year at a time while it works; else the first later year that works, up to age 70).
+     scenAmt: the highest (up) or least-reduced (down) cost of one goal, in today's money, that still fits.
+     scenExtra: SIP left after every goal is funded goes to one goal (sc.extraTo, else retirement), so nothing shows as unused. */
+  const okOf = (d, st, sc, name) => { const G = sc.goals || {}, S0 = FP.scenRun(d, st, sc).S, now0 = S0.nowShort, goal = n => Math.min(.995, (G[n]?.pct ?? 100) / 100 - .005);
+    return { S0, ok: S => { const g = name && S.goals.find(x => x.name === name); return shortOf(S) <= 1 && S.nowShort <= now0 + 1 && (!name || (g && !g.due)) && S.goals.every(x => x.due || FP.scenOff(sc, x.name) || (x.name !== name && G[x.name]?.how === 'lump') || x.funded >= goal(x.name)); } }; };
+  const withG = (sc, name, o) => ({ ...sc, goals: { ...(sc.goals || {}), [name]: { ...((sc.goals || {})[name] || {}), ...o } } });
+  FP.scenFit = (d, st, sc, name) => { if (FP.scenOff(sc, name)) return null; const G = sc.goals || {}, y0 = FP.planDate().getFullYear(), at = y => FP.scenRun(d, st, withG(sc, name, { year: y })).S;
+    const cur = G[name]?.year ?? FP.calc.goals(d, st).find(g => g.name === name)?.year; if (!cur) return null;
+    const { S0, ok } = okOf(d, st, sc, name), own = S0.goals.find(x => x.name === name); if (!own || own.due) return null;
+    const born = (name === FP.SPR ? d.spouse : d.self)?.dob?.getFullYear(), cap = Math.max(born ? born + 70 : cur + 15, cur);
+    let y = null; if (ok(S0)) { y = cur; for (let k = cur - 1; k >= y0 && ok(at(k)); k--) y = k; } else for (let k = cur + 1; k <= cap && y == null; k++) if (ok(at(k))) y = k;
+    return y == null ? null : { year: y }; };
+  FP.scenAmt = (d, st, sc, name) => { const g = FP.calc.goals(d, st).find(x => x.name === name), ret = g?.type === 'retirement'; if (!g || g.members || FP.scenOff(sc, name)) return null;
+    const cur = (sc.goals || {})[name]?.amt ?? (ret ? FP.retMonthly(d, st, name) : g.amt); if (!(cur > 0)) return null;
+    const { S0, ok } = okOf(d, st, sc, name), own = S0.goals.find(x => x.name === name); if (!own || own.due) return null;
+    const step = ret ? 1000 : cur >= 1e6 ? 50000 : 10000, test = v => ok(FP.scenRun(d, st, withG(sc, name, { amt: v })).S), up = ok(S0);
+    let lo = up ? Math.floor(cur / step) : Math.ceil(cur * .4 / step), hi = up ? Math.ceil(cur * 4 / step) : Math.ceil(cur / step); if (!up && !test(lo * step)) return null;
+    if (up) while (test(hi * step) && hi * step < cur * 200) { lo = hi; hi *= 2; }
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (test(m * step)) lo = m; else hi = m; }
+    return { cur, amt: up ? Math.max(lo * step, cur) : lo * step }; };
+  const extraOK = (sc, S) => S.goals.filter(g => !g.due && !g.job && !g.members && g.n > (sc.job?.type === 'temp' ? +sc.job.months || 0 : 0) && !S.nowGap.includes(g) && !FP.scenOff(sc, g.name) && (sc.goals || {})[g.name]?.how !== 'lump' && !S.future.some(f => f.name === g.name && f.fixed != null));
+  FP.scenExtra = (d, st, sc, S) => { const amt = Math.max(FP.rDown(S.avail - S.alloc), 0); if (shortOf(S) > 1 || amt < 1) return null; const L = extraOK(sc, S); if (!L.length) return null;
+    const g = L.find(x => x.name === sc.extraTo) || L.find(x => x.name === 'Retirement') || L.find(x => x.type === 'retirement') || [...L].sort((a, b) => b.n - a.n)[0], v = FP.scenAmt(d, st, sc, g.name);
+    return { amt, name: g.name, ret: g.type === 'retirement', list: L, plan: g.type === 'retirement' ? FP.retMonthly(d, st, g.name) : FP.calc.goals(d, st).find(z => z.name === g.name)?.amt, cur: v?.cur, to: v?.amt, big: amt >= S.avail * .05, more: !!v && amt >= S.avail * .05 && v.amt >= v.cur * 1.02 }; };
+  const extraTxt = x => x.ret ? `${FP.inrx(x.to)} a month in retirement (plan: ${FP.inrx(x.plan)}, today's money)` : `${FP.short(x.to)} (plan: ${FP.short(x.plan)}, today's money)`;
+  FP.scenExtraTxt = extraTxt;
   /* A current SIP tagged to a goal is smaller than the goal needs, while other money is still free: more retirement years can't fix that */
   const fixShort = S => S.future.filter(g => g.fixed != null && g.short > 1);
 
@@ -2237,13 +2261,13 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
     const src = liv ? [...liv.src.reduce((m, [l, v]) => m.set(l, (m.get(l) || 0) + v), new Map())].map(([l, v]) => [l, v]).sort((a, b) => b[1] - a[1]) : [];
     const out = { J, S0, S, liv, cov, needAmt, ef, goals, kept, src, keep };
     if (J.perm) {
-      const L = FP.jobNeed(d, st, J), k = L.pv ? Math.min(cov / L.pv, 9) : 1, run = L.lasts(cov), yr = m => L.y0 + Math.floor((L.m0 + m) / 12), lastOf = c => (m => m == null ? L.endY : yr(m))(L.lasts(c));
+      const L = jobNeedSc(d, st, sc, J), k = L.pv ? Math.min(cov / L.pv, 9) : 1, run = L.lasts(cov), yr = m => L.y0 + Math.floor((L.m0 + m) / 12), lastOf = c => (m => m == null ? L.endY : yr(m))(L.lasts(c));
       /* money still going to other future goals (not the emergency reserve): what the runway would be if it went to living costs too */
       const goalMoney = goals.filter(x => !x.folded && x.g.type !== 'emergency' && !x.g.due && x.j).reduce((t, x) => t + x.j.gotRs, 0);
       Object.assign(out, { L, k, runOut: run, lastY: run == null ? L.endY : yr(run), forLife: run == null, sustain: k * J.deficit, spendOK: J.other + Math.min(k, 1) * J.deficit, earn: Math.max((1 - k) * J.deficit, 0),
         keptExtra: kept.length ? lastOf(cov + kept.reduce((t, a) => t + a.free, 0)) : null, goalMoney, goalExtra: goalMoney > 1 ? lastOf(cov + goalMoney) : null });
       out.lastAge = J.age != null ? J.age + (out.lastY - L.y0) : null; out.endAge = J.age != null ? J.age + (L.endY - L.y0) : FP.rate('lifeExp');
-    } else Object.assign(out, { efMonths: J.deficit ? ef / J.deficit : Infinity, livGap: liv ? liv.gap : 0 });
+    } else Object.assign(out, { efMonths: J.deficit ? ef / J.deficit : Infinity, livGap: liv ? Math.max(liv.gap - (S.goals.find(g => g.type === 'emergency')?.got || 0), 0) : 0, useEf: !!liv && liv.gap > 1 });   /* the emergency fund is there for this */
     return out;
   };
 
@@ -2367,23 +2391,37 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
   /* Money that is outside the plan today and could be brought in: kept-aside investments and gold jewellery */
   const sources = (d, st) => { const A = FP.calc.alloc(d, st); return [...A.assets.filter(a => a.to === 'none' && a.use === 'Investable' && a.free > 0).map(a => [a.label, a.free, 'kept aside']), ...FP.calc.nw(d, st).rows.filter(r => r.use === 'Personal' && r.cls === 'Gold').map(r => [r.label, r.m, 'personal'])]; };
 
-  /* Ready-made starting points for "+ New scenario": each opens in the editor, nothing is added until it is saved.
-     { t, h: title and one line, open: the section to show first, sc: the scenario } */
+  /* "+ New scenario" choices, worked out for this plan. [group, [{ t: name in the list, open: table to show first, sc }]]
+     1. every goal funded with today's money (tested), 2. things to change, 3. things that can go wrong. */
+  const bulkable = g => !g.members && g.year && !g.due && !['emergency', 'retirement'].includes(g.type);
+  const bulkGoals = (plan, B) => Object.fromEntries(plan.filter(g => bulkable(g) && (B.pri === 'All' || g.pri === B.pri)).map(g => [g.name, { ...(+B.yrs ? { year: g.year + +B.yrs } : {}), ...(+B.cut ? { amt: Math.round(g.amt * (1 - B.cut / 100)) } : {}) }]));
   const presets = (d, st, plan, S) => {
-    const out = [], y0 = FP.planDate().getFullYear(), mode = st.sipMode === 'flat' ? 'flat' : 'step', rets = plan.filter(g => g.type === 'retirement'), mk = (t, h, open, o) => out.push({ t, h, open, sc: { name: '', auto: 1, goals: {}, inflows: [], note: '', ...o } });
-    const first = n => (n === FP.SPR ? d.spouse : d.self)?.first || 'Spouse';
-    if (!fixShort(S).length) rets.forEach(g => { const f = FP.scenFit(d, st, { goals: {}, inflows: [] }, g.name); if (f && f.year !== g.year) mk(rets.length > 1 ? `Best date for ${first(g.name)} to retire` : 'Best retirement date', `${f.year} instead of ${g.year}: the earliest with ${S.nowShort > 1 ? 'every later goal' : 'every goal'} funded`, 'ret', { goals: { [g.name]: { year: f.year } } }); });
-    if (rets.length) mk('Retire later', 'Starts at 2 years later; change it to 5, 10 or any year', 'ret', { goals: Object.fromEntries(rets.map(g => [g.name, { year: g.year + 2 }])) });
-    if (plan.some(g => g.pri === 'Low' && g.year && !g.members && !g.due && !['emergency', 'retirement'].includes(g.type))) mk('Move low-priority goals', 'Starts at 2 years later and 20% smaller', 'goals', { bulk: { pri: 'Low', yrs: 2, cut: 20 } });
-    else if (plan.some(g => g.year && !g.members && !g.due && !['emergency', 'retirement'].includes(g.type))) mk('Move other goals', 'Pick a priority, years later and how much smaller', 'goals', { bulk: { pri: plan.some(g => g.pri === 'Medium' && g.year && !g.members && !g.due && !['emergency', 'retirement'].includes(g.type)) ? 'Medium' : 'All', yrs: 2, cut: 0 } });
-    if (S.short > 1 && !fixShort(S).length) mk('Invest more each month', `Starts at ${FP.inr(S.req)}, enough for every goal`, 'sip', { avail: FP.up(S.req) }); else mk('Invest a different amount', 'Type what they can invest a month', 'sip', {});
-    mk(mode === 'step' ? 'Flat SIP' : 'Step-up SIP', mode === 'step' ? 'The same SIP every year, no step-up' : `SIP rises ${FP.pct(FP.rate('stepUp'), 0)} a year`, 'sip', { sipMode: mode === 'step' ? 'flat' : 'step' });
-    const src = sources(d, st).filter(x => x[2] === 'kept aside');
-    mk(src.length ? 'Sell kept-aside assets' : 'Money coming in later', src.length ? "Starts at 3 years from now, at today's value" : 'A property sale, bonus or gift', 'in', { inflows: src.length ? src.map(([l, v]) => ({ src: l, amt: v, month: 3, year: y0 + 3, to: 'pool' })) : [{ src: '', amt: 0, month: 3, year: y0 + 1, to: 'pool' }] });
-    if (d.inflows.some(x => /\((Self|Spouse)\)/.test(x.label))) { const w = d.inflows.some(x => x.label.includes('(Self)')) ? 'Self' : 'Spouse', n = (w === 'Self' ? d.self : d.spouse)?.first || w;
-      mk('Out of work for some months', `Starts with ${n}, 6 months`, 'job', { job: { who: w, type: 'temp', months: 6, newPct: 100 } }); mk('Job stops for good', `Starts with ${n}, spending cut by 10%`, 'job', { job: { who: w, type: 'perm', cut: 10 } }); }
-    mk('Start from blank', 'Same as the plan; change anything', null, {});
-    return out;
+    const y0 = FP.planDate().getFullYear(), step = st.sipMode !== 'flat', rets = plan.filter(g => g.type === 'retirement' && !g.due), base = { goals: {}, inflows: [] }, two = rets.length > 1, short = shortOf(S) > 1, fixed = fixShort(S).length;
+    const mk = (t, open, o) => ({ t, open, sc: { name: '', auto: 1, goals: {}, inflows: [], note: '', ...o } }), first = n => (n === FP.SPR ? d.spouse : d.self)?.first || 'Spouse', yrs = n => `${n} year${n > 1 ? 's' : ''}`;
+    const { ok } = okOf(d, st, base), works = o => ok(FP.scenRun(d, st, { ...base, ...o }).S), A = [], B = [], C = [];
+    const src = sources(d, st).filter(x => x[2] === 'kept aside'), sell = src.map(([l, v]) => ({ src: l, amt: v, month: 3, year: y0 + 3, to: 'pool' })), pr = ['Low', 'Medium', 'All'].find(p => plan.some(g => bulkable(g) && (p === 'All' || g.pri === p))), pn = pr === 'All' ? 'All' : pr + '-priority';
+    if (!fixed) {
+      rets.forEach(g => { const f = FP.scenFit(d, st, base, g.name); if (f && f.year !== g.year) A.push(mk(`${two ? first(g.name) + ' retires' : 'Retire'} in ${f.year} instead of ${g.year}`, 'goals', { goals: { [g.name]: { year: f.year } } })); });
+      if (two) { const at = k => Object.fromEntries(rets.map(g => [g.name, { year: g.year + k }])), dir = short ? 1 : -1; let k = 0; for (let i = 1; i <= 15; i++) { if (rets.some(g => g.year + dir * i < y0)) break; const w = works({ goals: at(dir * i) }); if (short && w) { k = i; break; } if (!short && !w) break; if (!short) k = i; }
+        if (k) A.push(mk(`Both retire ${yrs(k)} ${short ? 'later' : 'earlier'}`, 'goals', { goals: at(dir * k) })); }
+      rets.forEach(g => { const v = FP.scenAmt(d, st, base, g.name); if (v && (short ? v.amt < v.cur : v.amt >= v.cur * 1.02)) A.push(mk(`${two ? first(g.name) + ' retires' : 'Retire'} on ${FP.inrx(v.amt)} a month instead of ${FP.inrx(v.cur)}`, 'goals', { goals: { [g.name]: { amt: v.amt } } })); });
+      if (short && pr) { for (let y = 1; y <= 10; y++) { const b = { pri: pr, yrs: y, cut: 0 }, G = bulkGoals(plan, b); if (works({ goals: G })) { A.push(mk(`${pn} goals ${yrs(y)} later`, 'goals', { goals: G, bulk: b })); break; } }
+        for (let c = 5; c <= 60; c += 5) { const b = { pri: pr, yrs: 0, cut: c }, G = bulkGoals(plan, b); if (works({ goals: G })) { A.push(mk(`${pn} goals ${c}% smaller`, 'goals', { goals: G, bulk: b })); break; } } }
+      if (short && sell.length && works({ inflows: sell })) A.push(mk('Sell kept-aside assets in 3 years', 'in', { inflows: sell }));
+      /* no single change is enough: the smallest mix of a later retirement and later goals that works */
+      if (short && !A.length && pr && rets.length) mix: for (const p of [...new Set([pr, 'All'])]) for (let n = 2; n <= 16; n++) for (let y = 1; y < n; y++) { const k = n - y; if (k > 10 || y > 10 || rets.some(g => { const b = (g.name === FP.SPR ? d.spouse : d.self)?.dob?.getFullYear(); return b && g.year + k - b > 70; })) continue;
+        const b = { pri: p, yrs: y, cut: 0 }, G = { ...bulkGoals(plan, b), ...Object.fromEntries(rets.map(g => [g.name, { year: g.year + k }])) };
+        if (works({ goals: G })) { A.push(mk(`${two ? 'Both retire' : 'Retire'} ${yrs(k)} later, ${p === 'All' ? 'all other' : pn.toLowerCase()} goals ${yrs(y)} later`, 'goals', { goals: G, bulk: b })); break mix; } } }
+    if (short && !fixed) B.push(mk(`Invest ${FP.inrx(FP.up(needOf(S)))} a month instead of ${FP.inrx(S.avail)}`, 'sip', { avail: FP.up(needOf(S)) })); else B.push(mk('Invest a different amount', 'sip', {}));
+    B.push(mk(step ? 'Flat SIP, no step-up' : `Step-up SIP, ${FP.pct(FP.rate('stepUp'), 0)} more each year`, 'sip', { sipMode: step ? 'flat' : 'step' }));
+    if (rets.length) B.push(mk('Retire 2 years later', 'goals', { goals: Object.fromEntries(rets.map(g => [g.name, { year: g.year + 2 }])) }));
+    if (pr) { const b = { pri: pr, yrs: 2, cut: 20 }; B.push(mk(`${pn} goals 2 years later and 20% smaller`, 'goals', { goals: bulkGoals(plan, b), bulk: b })); }
+    if (sell.length && !A.some(x => x.open === 'in')) B.push(mk('Sell kept-aside assets in 3 years', 'in', { inflows: sell }));
+    B.push(mk('Bonus, gift or property sale', 'in', { inflows: [{ src: '', amt: 0, month: 3, year: y0 + 1, to: 'pool' }] }));
+    const earn = ['Self', 'Spouse'].filter(w => d.inflows.some(x => x.label.includes(`(${w})`) && (x.m > 0 || x.y > 0))), nm = w => (w === 'Self' ? d.self : d.spouse)?.first || w;
+    earn.forEach(w => C.push(mk(`${nm(w)} out of work for 6 months`, 'job', { job: { who: w, type: 'temp', months: 6, newPct: 100 } }))); earn.forEach(w => C.push(mk(`${nm(w)}'s job stops for good`, 'job', { job: { who: w, type: 'perm', cut: 10 } })));
+    if (S.avail > 1) C.push(mk('SIP falls by 25%', 'sip', { avail: FP.rDown(S.avail * .75) }));
+    return [[`Best options: every ${S.nowShort > 1 ? 'later ' : ''}goal funded with today's SIP`, A], ['Things you can change', B], ['If something goes wrong', C], ['Your own', [mk('Start from the plan as it is', 'goals', {})]]].filter(x => x[1].length);
   };
 
   /* Plain-English list of what a scenario changes, overall and per goal */
@@ -2445,26 +2483,19 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
 .scard.sc2 .acts{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end;gap:4px}
 .scard.sc2 .ib{border:0;background:none;cursor:pointer;font-size:14px;padding:3px 7px;border-radius:6px;color:var(--muted)}.scard.sc2 .ib:hover{background:#eef4f0;color:#005826}
 .scard.sc2.base{background:#f4faf6;border-color:#cfe5d6}
-.scmenu{margin:8px 0 12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,40,20,.10);padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px}
-.scmenu button{text-align:left;border:0;background:none;border-radius:8px;padding:9px 11px;cursor:pointer;color:var(--ink);font:14px var(--fb)}.scmenu button:hover,.scmenu button:focus-visible{background:var(--tint);outline:none}.scmenu b{display:block;font:700 13.5px var(--fh);color:var(--dark)}.scmenu small{color:var(--muted);font-size:12.5px}
 .scempty{border:1px dashed #b9cfc2;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px;justify-content:center;color:var(--muted);font-size:14px;grid-column:span 2}.scempty b{font:700 15px var(--fh);color:var(--dark)}
-.mbox.sem{width:min(920px,100%);background:#f7fafc}.sem>header{background:#fff}.seh{flex:1;min-width:0}.seh small{color:var(--muted);font-size:12.5px;display:block}.seh input{width:100%;border:0;border-bottom:1px dashed #b9cfc2;background:none;font:700 20px var(--fh);color:var(--dark);padding:2px 0}.seh input:hover,.seh input:focus{border-bottom-color:var(--green);outline:none}
-.ser{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px 14px}.srk{display:flex;flex-wrap:wrap;gap:8px 34px}.srk small{display:block;color:var(--muted);font-size:12.5px}.srk b{font:700 21px var(--fh);color:var(--dark);font-variant-numeric:tabular-nums}.srk .good b{color:var(--good)}.srk .bad b{color:var(--brown)}
-.sq{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.rb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#e6edf0;margin-top:10px}.rb i{display:block;height:100%}.rb .u{background:#005826}.rb .l{background:#F9B738}.rb .s{background:#934E32}
-.fit{margin:12px 20px 0;background:#fff8e6;border:1px solid #f3d68b;border-radius:12px;padding:10px 14px}.fit>b{font:700 14.5px var(--fh);color:var(--dark)}.fit.bad{background:#fbf1ec;border-color:#e3c3b4}.fit p{margin:4px 0 0;color:var(--muted);font-size:13.5px}.fr{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:7px;font-size:15px}.fr .bt{white-space:nowrap}
-.sew{padding:12px 20px 16px}.ses{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.ses>summary{cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:11px 14px;list-style:none}.ses>summary::-webkit-details-marker{display:none}.ses>summary b{font:700 15px var(--fh);color:var(--dark)}.ses>summary b::before{content:'▸';display:inline-block;width:18px;color:var(--green)}.ses[open]>summary b::before{content:'▾'}
-.ses .now{color:var(--muted);font-size:14px;text-align:right}.ses .now.chg{background:var(--goldtint);color:#6b4b00;font-weight:700;border-radius:10px;padding:1px 9px}.seb{padding:2px 14px 12px}
-.serow{border-top:1px solid #edf2f4;padding:9px 0}.serow:first-child{border-top:0}.set{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.set .fu{width:74px}.set .fu .ring b{font-size:14px}.set .gn{flex:1;min-width:150px}.gn b{font:700 14.5px var(--fh);color:var(--dark)}.gn small{display:block;color:var(--muted);font-size:13px}.set .si{min-width:92px;text-align:right;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}.si small{font-weight:400;color:var(--muted)}.set .tag:not(:empty){background:var(--goldtint);color:#6b4b00;font-size:12.5px;font-weight:700;border-radius:10px;padding:1px 8px}.set .mr{min-width:54px;text-align:right}
-.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}.stp button{border:0;background:var(--tint);color:var(--green);font:700 19px var(--fh);width:36px;height:42px;cursor:pointer}.stp button:hover{background:#d3e8dc}.stp span{min-width:96px;text-align:center;line-height:1.15}.stp b{font:700 17px var(--fh);color:var(--dark)}.stp small{display:block;color:var(--muted);font-size:12px}
-.chips{display:flex;gap:5px}.chips button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font:600 12.5px var(--fh);color:var(--muted);cursor:pointer}.chips button:hover{border-color:var(--green)}.chips .on{background:var(--green);border-color:var(--green);color:#fff}
-.sem label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}.sem .seb input:not([type=checkbox]),.sem .seb select,.sem textarea{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:14.5px var(--fb);color:var(--ink);background-color:#fff;min-height:36px;width:100%}.sem .seb select{padding-right:28px}
-.sef{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px 12px;align-items:end;padding:8px 0 4px}.sef .w2{grid-column:span 2}.sef .ch input,.sef .ch select{background-color:var(--goldtint)!important}.sef .pc{display:flex;align-items:center;gap:6px;color:var(--ink)}.sef .pc input{width:70px!important}.sef .us{min-height:36px;display:flex;align-items:center;gap:6px;color:var(--ink)}.sef>button{height:36px}
-.sef.sei{grid-template-columns:1.7fr 1.05fr .85fr .75fr 1.6fr .8fr auto}@media (max-width:760px){.sef.sei{grid-template-columns:1fr 1fr}}
-.sebk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#f4f8f6;border-radius:9px;padding:9px 12px;margin-bottom:6px;font-size:14.5px}.sem .sebk select{width:auto!important}.sem .sebk input{width:62px!important;text-align:center}.sebk small{flex-basis:100%;color:var(--muted)}
-.sem .jobg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}.sem .jk span{color:var(--ink)}
-.sem .bt.go{background:var(--green);border-color:var(--green);color:#fff}.fr .bt{padding:6px 14px;font-size:13.5px}
-.sefoot{position:sticky;bottom:0;background:#fff;z-index:5}.sem label.sepdf{flex-direction:row;align-items:center;gap:7px;font-size:14px;color:var(--ink);cursor:pointer}.sepdf input{width:16px;height:16px;accent-color:#005826}
-@media (max-width:640px){.scempty{grid-column:auto}.fr{flex-direction:column;align-items:flex-start}}
+.mbox.sem{width:min(1080px,100%)}.seh{flex:1;min-width:0}.seh small{color:var(--muted);font-size:12.5px;display:block}.seh input{width:100%;border:0;border-bottom:1px dashed #b9cfc2;background:none;font:700 20px var(--fh);color:var(--dark);padding:2px 0}.seh input:focus{border-bottom-color:var(--green);outline:none}
+.sepk{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--tint)}.sepk label{font:700 14.5px var(--fh);color:var(--dark);white-space:nowrap}.sepk select{flex:1;min-width:0;border:1px solid var(--green);border-radius:8px;padding:8px 34px 8px 12px;font:16px var(--fb);color:var(--ink);background-color:#fff;height:42px}
+.ser{padding:14px 20px 12px;border-bottom:1px solid var(--line)}.vh{display:block;font:700 19px/1.3 var(--fh)}.vh.good{color:var(--good)}.vh.bad{color:var(--brown)}.ser p{margin:5px 0 0;font-size:15.5px;line-height:1.45;color:var(--ink)}.ser p select{border:1px solid var(--line);border-radius:6px;padding:3px 28px 3px 8px;font:700 15px var(--fb);color:var(--ink);background-color:#fff}
+.chipr{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px;font-size:15px}.chipb{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:16px;padding:5px 13px;font:700 13.5px var(--fh);cursor:pointer}.chipb:hover{background:var(--tint)}
+.sew{padding:4px 20px 16px}.ses{margin-top:14px}.ses h3{margin:0 0 7px;font:700 16px var(--fh);color:var(--dark)}.setw{overflow-x:auto}
+.setb{width:100%;border-collapse:collapse;font-size:14.5px}.setb.s{width:auto}.setb.s td{min-width:220px}.setb th{text-align:left;font:700 12.5px var(--fh);color:var(--muted);background:#f1f6f4;padding:7px 8px;border:1px solid var(--line);white-space:nowrap}.setb.j th{white-space:normal}.setb td{padding:6px 8px;border:1px solid var(--line);vertical-align:middle}.setb td small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap}
+.setb input,.setb select,.sem textarea,.sebk input,.sebk select{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:14.5px var(--fb);color:var(--ink);background-color:#fff;height:34px;width:100%;min-width:0}.setb td select,.sebk select{max-width:none;padding-right:26px;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23005826' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 9px center}.setb.i select[data-f=to]{min-width:180px}.sem textarea{height:auto}.setb .ch,.setb .ch input{background-color:var(--goldtint)}
+.setb.g td.l{min-width:130px}.setb.g .money{width:104px}.setb.g [data-f=pct]{width:58px}.setb.g td select{min-width:98px}.setb.g select[data-f=how]{min-width:140px}.setb .fu .ring{white-space:nowrap}.setb .si{text-align:right;font-weight:700;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}.setb.i .money{min-width:104px}.setb.i td.l input{min-width:150px}.setb.i select{min-width:76px}.setb.i input[type=number]{min-width:72px}.setb.i .us{white-space:nowrap}.setb+.addgoal,.setw+.addgoal{margin-top:8px}
+.stp{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}.stp button{border:0;background:var(--tint);color:var(--green);font:700 17px var(--fh);width:28px;height:32px;cursor:pointer}.stp button:hover{background:#d3e8dc}.stp input{border:0!important;border-radius:0!important;width:54px!important;height:32px!important;text-align:center;font-weight:700!important;padding:0!important;-moz-appearance:textfield;appearance:textfield}.stp input::-webkit-inner-spin-button{display:none}
+.sebk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px;font-size:14.5px}.sebk select{width:auto}.sebk input{width:58px;text-align:center}
+.sem .bt.go{background:var(--green);border-color:var(--green);color:#fff}.sefoot{position:sticky;bottom:0;background:#fff;z-index:5}.sem label.sepdf{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);cursor:pointer}.sepdf input{width:16px;height:16px;accent-color:#005826}
+@media (max-width:640px){.scempty{grid-column:auto}.sepk{flex-direction:column;align-items:stretch}}
 </style>`);
   FP.sec.income = {
     get kref() { return { 'Target monthly income': T().row('income', 0, 'TOTAL', 'Per month'), 'Current take-home': T().kpi('cashflow', 'Monthly income'), 'Extra income needed': T().kpi('income', 'Target monthly income'), 'Spare each month': T().kpi('income', 'Target monthly income'), 'Due now, not covered': T().row('lumpsum', 0, 'TOTAL', 'Shortfall') }; },
@@ -2482,15 +2513,17 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
       const P = run(d, st), S = P.S, cf = S.cf, tgt = target(S), ext = tgt - FP.up(cf.inc),   /* take-home as shown (rounded), so target − take-home = extra on screen */ keep = keepOf(S), sp = FP.pct(FP.rate('stepUp'), 1);
       const proj = FP.calc.proj(d, S, P.R), cross = proj.find(p => p.spend + p.sip > p.inc + 1);
       const plan = FP.calc.goals(d, st).filter(g => g.on), list = st.scen ?? [];
-      const res = list.map(sc => ({ sc, ...FP.scenRun(d, st, sc), nt: notes(d, st, sc, plan) })).map(r => ({ ...r, m: sum(r.S) })), pm = sum(S);
+      const res = list.map(sc => ({ sc, ...FP.scenRun(d, st, sc), nt: notes(d, st, sc, plan) })).map(r => ({ ...r, m: sum(r.S), x: r.sc.job?.type === 'perm' ? null : FP.scenExtra(d, st, r.sc, r.S) })), pm = sum(S), px = FP.scenExtra(d, st, {}, S);
       const X = res.find(r => r.sc.id === st.scSel) || res[0];
       const gapTxt = g => g > 1 ? `<span style="color:var(--brown)">${FP.inr(g)}</span>` : '<span style="color:var(--good)">None</span>';
-      const headTxt = m => m.gap > 1 ? `<span class="g"><span style="color:var(--brown)">${FP.inr(m.gap)}</span><small> short a month</small></span>` : m.spare >= 1 ? `<span class="g"><span style="color:var(--good)">${FP.inrx(m.spare)}</span><small> left over a month</small></span>` : !(m.sip > 0) ? '<span class="g"><small>No SIP in this option</small></span>' : '<span class="g"><span style="color:var(--good)">Fits</span><small> the SIP exactly</small></span>';
-      const jobLine = r => { const Y = FP.jobResult(d, st, r.sc); if (!Y) return ''; return Y.J.perm ? `<span class="m">Money for living costs lasts</span><span class="g" style="color:${Y.forLife ? 'var(--good)' : 'var(--brown)'}">Till ${Y.lastY}${Y.forLife ? ' (plan end)' : ''}</span>` : `<span class="m">From savings</span><span class="g">${FP.short(Y.J.total)}</span>`; };
+      const headTxt = ({ m, x }) => (m.gap > 1 ? `<span class="g"><span style="color:var(--brown)">${FP.inr(m.gap)}</span><small> short a month</small></span>` : `<span class="g"><span style="color:${m.ok === m.n ? 'var(--good)' : 'var(--dark)'}">${m.ok === m.n ? 'All goals funded' : `${m.ok} of ${m.n} goals funded`}</span></span>`)
+        + `<span class="m">${m.gap > 1 ? `${m.ok} of ${m.n} goals funded · needs ${FP.inr(m.sip)} a month` : `SIP ${FP.inr(x ? m.avail : m.sip)} a month`}</span>${x?.more ? `<span class="m">${FP.inr(x.amt)} of it adds to ${FP.esc(FP.gname(x.name))}: enough for ${extraTxt(x)}</span>` : ''}`;
+      const gl = x => { const g = plan.find(z => x.startsWith(z.name + ': ')); return g ? FP.gname(g.name) + x.slice(g.name.length) : x; };
+      const jobLine = r => { const Y = FP.jobResult(d, st, r.sc); if (!Y) return ''; const gs = Y.goals.filter(x => !x.folded), cnt = `<span class="m">${gs.filter(x => x.job > .995).length} of ${gs.length} goals still funded</span>`; return (Y.J.perm ? `<span class="m">Money for living costs lasts</span><span class="g" style="color:${Y.forLife ? 'var(--good)' : 'var(--brown)'}">Till ${Y.lastY}${Y.forLife ? ' (plan end)' : ''}</span>` : `<span class="m">From savings</span><span class="g">${FP.short(Y.J.total)}</span>`) + cnt; };
       const card = (r, base) => `<div class="scard sc2${!base && !r.sc.cmp ? ' noprint' : ''}${base ? ' base' : ''}" role="button" tabindex="0" ${base ? '' : `data-pick="${r.sc.id}" aria-pressed="${r === X}"`}>
           <span class="t"><span class="nm">${base ? 'As planned' : FP.esc(r.sc.name)}</span>${base ? '' : `<label class="pdf noprint" title="Compare below and include in the PDF"><input type="checkbox" class="sctick" data-scpdf="${r.sc.id}" ${r.sc.cmp ? 'checked' : ''} aria-label="Include ${FP.esc(r.sc.name)} in the PDF"> PDF</label>`}</span>
-          ${!base && r.sc.job ? jobLine(r) + `<span class="m">${r.m.ok} of ${r.m.n} goals still funded</span>` : `${headTxt(r.m)}<span class="m">${r.m.ok} of ${r.m.n} goals funded · SIP ${FP.inr(r.m.sip)}</span>`}
-          ${base ? '' : `<ul>${r.nt.out.map((x, i) => `<li${i > 1 ? ' class="x"' : ''} title="${FP.esc(x)}">${FP.esc(x)}</li>`).join('')}${r.nt.out.length > 2 ? `<li class="more"><button class="link" data-scmore="${r.nt.out.length - 2}">+${r.nt.out.length - 2} more</button></li>` : ''}${r.nt.out.length ? '' : '<li>No changes yet</li>'}</ul>
+          ${!base && r.sc.job ? jobLine(r) : `${headTxt(r)}`}
+          ${base ? '' : `<ul>${r.nt.out.map((x, i) => `<li${i > 1 ? ' class="x"' : ''} title="${FP.esc(gl(x))}">${FP.esc(gl(x))}</li>`).join('')}${r.nt.out.length > 2 ? `<li class="more"><button class="link" data-scmore="${r.nt.out.length - 2}">+${r.nt.out.length - 2} more</button></li>` : ''}${r.nt.out.length ? '' : '<li>No changes yet</li>'}</ul>
           <span class="acts noprint"><button class="ib" data-sced="${r.sc.id}" title="Edit">✎</button><button class="ib" data-scdup="${r.sc.id}" title="Copy">⧉</button><button class="ib" data-scdel="${r.sc.id}" title="Delete">🗑</button></span>`}</div>`;
       const G = FP.goalOrder(st, S.goals), CR = res.filter(r => r.sc.cmp && !r.sc.job), JR = res.filter(r => r.sc.job && FP.jobLoss(d, st, r.sc)), cls = r => (r === X ? 'colsel' : '');
       el.innerHTML = `
@@ -2507,15 +2540,16 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
           </div>
         
       </div>
-      <div><div class="secbar"><h3>Scenarios</h3><button class="addgoal noprint" data-scnew aria-haspopup="true" aria-expanded="false">+ New scenario ▾</button></div><div class="scmenu noprint" hidden></div>
-        <div class="scgrp">Plan options</div><div class="sccards">${card({ m: pm }, 1)}${res.filter(r => !r.sc.job).map(r => card(r)).join('')}${res.length ? '' : '<div class="scempty noprint"><b>No scenarios yet</b><span>Use "+ New scenario" and pick a starting point, such as a later retirement or a job loss. You can change every number before saving.</span></div>'}</div>
+      <div><div class="secbar"><h3>Scenarios</h3><button class="addgoal noprint" data-scnew>+ New scenario</button></div>
+        <div class="scgrp">Plan options</div><div class="sccards">${card({ m: pm, x: px }, 1)}${res.filter(r => !r.sc.job).map(r => card(r)).join('')}${res.length ? '' : '<div class="scempty noprint"><b>No scenarios yet</b><span>Click "+ New scenario". The best options for this plan come first.</span></div>'}</div>
         ${res.some(r => r.sc.job) ? `<div class="scgrp">If income stops</div><div class="sccards">${res.filter(r => r.sc.job).map(r => card(r)).join('')}</div>` : ''}</div>
       ${!CR.length && res.some(r => !r.sc.job) ? '' : ''}${CR.length ? `<div><h3>Scenarios compared</h3>
         <div class="tbl"><table class="sccmp"><thead><tr><th data-nosort>Measure</th><th class="n colbase" data-nosort data-h="As planned">As planned<span class="note">The plan</span></th>${CR.map(r => `<th class="n${r === X ? ' colsel' : ''}${r.sc.hide ? ' noprint' : ''}" data-nosort data-h="${FP.esc(r.sc.name)}" data-pick="${r.sc.id}" title="Highlight this scenario">${FP.esc(r.sc.name)}${r === X ? '<span class="note">★ Highlighted</span>' : ''}</th>`).join('')}</tr></thead><tbody>
           <tr data-k="chg" class="chg"><td>What changes</td><td class="colbase"><span class="hint">Goals and SIPs as in Sections 3–5</span></td>${CR.map(r => `<td class="${cls(r)}">${r.nt.out.length ? `<ul>${r.nt.out.map(x => `<li>${FP.esc(x)}</li>`).join('')}</ul>` : '<span class="hint">No changes yet</span>'}</td>`).join('')}</tr>
-          ${[['sip', 'SIP needed / month', 'sip', 1], ['avail', 'Can invest / month', 'avail', 0], ['gap', '<b>Monthly gap</b>', 'gap', 1], ['spare', 'Left over / month', 'spare', 0], ['target', 'Target monthly income', 't', 1], ['now', 'Due now, not covered', 'now', 1]].map(([k, l, f, low]) =>
+          ${[['sip', 'SIP needed / month', 'sip', 1], ['avail', 'Can invest / month', 'avail', 0], ['gap', '<b>Monthly gap</b>', 'gap', 1], ['target', 'Target monthly income', 't', 1], ['now', 'Due now, not covered', 'now', 1]].map(([k, l, f, low]) =>
             `<tr data-k="${k}"><td>${l}</td><td class="n colbase">${k === 'gap' ? `<b>${gapTxt(pm[f])}</b>` : FP.inr(pm[f])}</td>${CR.map(r => `<td class="n ${cls(r)}">${k === 'gap' ? `<b>${gapTxt(r.m[f])}</b>` : FP.inr(r.m[f])}<span class="note">${Math.abs(r.m[f] - pm[f]) >= 1 ? diff(pm[f], r.m[f], low) + ' vs plan' : '&nbsp;'}</span></td>`).join('')}</tr>`).join('')}
           <tr data-k="ok"><td>Goals fully funded</td><td class="n colbase">${pm.ok} of ${pm.n}</td>${CR.map(r => `<td class="n ${cls(r)}">${r.m.ok} of ${r.m.n}</td>`).join('')}</tr>
+          ${[px, ...CR.map(r => r.x)].some(x => x?.more) ? `<tr data-k="extra"><td>Rest of the SIP adds to</td>${[px, ...CR.map(r => r.x)].map((x, i) => `<td class="n ${i ? cls(CR[i - 1]) : 'colbase'}">${x?.more ? `${FP.esc(FP.gname(x.name))}<span class="note">${FP.inr(x.amt)} a month: enough for ${extraTxt(x)}</span>` : '—'}</td>`).join('')}</tr>` : ''}
           <tr class="grp"><td colspan="${CR.length + 2}">How much of each goal is funded</td></tr>
           ${G.map(g => `<tr class="gl" data-k="${FP.esc(g.name)}"><td>${FP.esc(FP.gname(g.name))}<span class="note">${g.pri} priority</span></td><td class="n colbase">${fbar(g.funded)}</td>${CR.map(r => { const x = Object.fromEntries(r.S.goals.map(z => [z.name, z]))[g.name]; return `<td class="n ${cls(r)}">${x ? fbar(x.funded) : '—'}${r.nt.per[g.name] ? `<span class="note">${FP.esc(r.nt.per[g.name])}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}
         </tbody></table></div>
@@ -2539,153 +2573,142 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
       el.querySelectorAll('[data-scmore]').forEach(b => b.onclick = e => { e.stopPropagation(); const c = b.closest('.scard'), o = c.classList.toggle('open'); b.textContent = o ? 'Show less' : `+${b.dataset.scmore} more`; });
       el.querySelectorAll('[data-scdup]').forEach(b => b.onclick = () => { const c = clone(list.find(x => x.id === b.dataset.scdup)); c.id = 's' + Date.now(); c.name += ' (copy)'; delete c.auto; save(s => { s.scen.push(c); s.scSel = c.id; }); });
       el.querySelectorAll('[data-scdel]').forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure?'; return; } save(s => { s.scen = s.scen.filter(x => x.id !== b.dataset.scdel); }); });
-      const addB = el.querySelector('[data-scnew]'), menu = el.querySelector('.scmenu'), shut = () => { menu.hidden = true; addB.setAttribute('aria-expanded', 'false'); };
-      addB.onclick = e => { e.stopPropagation(); if (!menu.hidden) return shut(); const PR = presets(d, st, plan, S);
-        menu.innerHTML = PR.map((x, i) => `<button data-pr="${i}"><b>${FP.esc(x.t)}</b><small>${FP.esc(x.h)}</small></button>`).join(''); menu.hidden = false; addB.setAttribute('aria-expanded', 'true');
-        menu.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { const x = PR[+b.dataset.pr]; shut(); openEd({ ...clone(x.sc), id: 's' + Date.now() }, x.open); }); menu.querySelector('button').focus(); };
-      menu.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); shut(); addB.focus(); } };
-      if (FP._scShut) document.removeEventListener('click', FP._scShut); FP._scShut = e => { if (!menu.contains(e.target)) shut(); }; document.addEventListener('click', FP._scShut);
+      el.querySelector('[data-scnew]').onclick = () => openEd(null);
       const ax = { grid: { color: '#e8eef1' }, ticks: { callback: v => FP.short(v) } };
       
 
-      /* ---------- Scenario editor (pop-up): the result on top, then only the parts you want to change ---------- */
-      function openEd(sc, first) {
-        const isNew = !list.some(x => sc && x.id === sc.id), dr = clone(sc || { id: 's' + Date.now(), name: '', auto: 1, goals: {}, inflows: [], note: '' }); dr.goals = dr.goals || {}; dr.inflows = dr.inflows || [];
-        const srcs = sources(d, st), y0 = FP.planDate().getFullYear(), E = FP.esc, nm = g => E(FP.gname(g.name)), rets = plan.filter(g => g.type === 'retirement'), others = plan.filter(g => g.type !== 'retirement');
+      /* ---------- Scenario editor (pop-up): pick a scenario, read the result, change it in the tables ---------- */
+      function openEd(sc) {
+        const isNew = !sc, PR = isNew ? presets(d, st, plan, S) : [], flat = PR.flatMap(x => x[1]); let pk = 0, first = 'goals';
+        const dr = isNew ? {} : clone(sc), load = i => { const id = dr.id || 's' + Date.now(), cmp = dr.cmp; Object.keys(dr).forEach(k => delete dr[k]); Object.assign(dr, clone(flat[i].sc), { id }, cmp ? { cmp } : {}); pk = i; first = flat[i].open; };
+        if (isNew) load(0); else { dr.goals = dr.goals || {}; dr.inflows = dr.inflows || []; first = dr.job ? 'job' : dr.inflows.length ? 'in' : !Object.keys(dr.goals).length && (dr.avail != null || dr.sipMode) ? 'sip' : 'goals'; }
+        const srcs = sources(d, st), y0 = FP.planDate().getFullYear(), E = FP.esc, nm = g => E(FP.gname(g.name)), rets = plan.filter(g => g.type === 'retirement'), others = plan.filter(g => g.type !== 'retirement'), rowsG = [...rets, ...others];
         const sel = (attr, opts, v) => `<select ${attr}>${opts.map(([a, l]) => `<option value="${E(a)}"${String(a) === String(v ?? '') ? ' selected' : ''}>${E(l)}</option>`).join('')}</select>`;
-        const PRI = [['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low']];
-        const base = g => ({ pri: g.pri, amt: g.type === 'retirement' ? FP.retMonthly(d, st, g.name) : g.amt, year: g.year, how: 'both', pct: 100 });
+        const PRI = [['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low']], isR = g => g.type === 'retirement';
+        const base = g => ({ pri: g.pri, amt: isR(g) ? FP.retMonthly(d, st, g.name) : g.amt, year: g.year, how: 'both', pct: 100 });
         const val = (g, k) => (dr.goals[g.name] || {})[k] ?? base(g)[k];
         const setG = (g, k, v) => { const b = base(g), o = dr.goals[g.name] = dr.goals[g.name] || {}; if (v == null || v === b[k] || (k === 'amt' && Math.abs(v - b[k]) < 1)) delete o[k]; else o[k] = v; if (!Object.keys(o).length) delete dr.goals[g.name]; };
-        const person = g => { const p = g.name === FP.SPR ? d.spouse : d.self; return { n: rets.length > 1 || !d.spouse ? E(String(p?.first || '').trim() || FP.pFirst(p) || 'You') : 'You both', by: p?.dob ? p.dob.getFullYear() : null, age: y => { const a = [p, ...(rets.length > 1 || !d.spouse ? [] : [d.spouse])].filter(z => z?.dob).map(z => y - z.dob.getFullYear()); return a.length ? ` (age ${a.join(' and ')})` : ''; } }; };
-        const yr = v => Math.min(Math.max(Math.round(v), y0), y0 + 70);
-        const canBulk = g => !g.members && g.type !== 'emergency' && g.year && !g.due;
-        const bulkSet = L => (dr.bulk?.pri === 'All' ? L : L.filter(g => g.pri === dr.bulk?.pri)).filter(canBulk);
-        const bY = (g, B) => g.year + (+B.yrs || 0), bA = (g, B) => Math.round(g.amt * (1 - (+B.cut || 0) / 100));
-        const bulkApply = (old, now) => { if (old) { dr.bulk = old; bulkSet(others).forEach(g => { if (val(g, 'year') === bY(g, old)) setG(g, 'year', null); if (Math.abs(val(g, 'amt') - bA(g, old)) < 1) setG(g, 'amt', null); }); }   /* a value you typed for one goal is kept */
-          dr.bulk = now; if (now) bulkSet(others).forEach(g => { const o = dr.goals[g.name] || {}; if (o.year == null) setG(g, 'year', bY(g, now)); if (o.amt == null) setG(g, 'amt', bA(g, now)); }); else delete dr.bulk; };
-        if (dr.bulk && isNew) bulkApply(null, dr.bulk);
+        const yr = v => Math.min(Math.max(Math.round(v), y0), y0 + 70), who = n => (n === FP.SPR ? d.spouse : d.self)?.first || 'You', ageAt = (g, y) => { const a = (rets.length > 1 || !d.spouse ? [g.name === FP.SPR ? d.spouse : d.self] : [d.self, d.spouse]).filter(z => z?.dob).map(z => y - z.dob.getFullYear()); return a.length ? `age ${a.join(' and ')}` : ''; };
+        const rname = g => rets.length > 1 ? `Retirement - ${E(who(g.name))}` : 'Retirement', gn = n => { const g = plan.find(x => x.name === n); return g && isR(g) ? rname(g) : E(FP.gname(n)); };
+        const bulkSet = () => plan.filter(g => bulkable(g) && (dr.bulk?.pri === 'All' || g.pri === dr.bulk?.pri)), bY = (g, B) => g.year + (+B.yrs || 0), bA = (g, B) => Math.round(g.amt * (1 - (+B.cut || 0) / 100));
+        const bulkApply = (old, now) => { if (old) { dr.bulk = old; bulkSet().forEach(g => { if (val(g, 'year') === bY(g, old)) setG(g, 'year', null); if (Math.abs(val(g, 'amt') - bA(g, old)) < 1) setG(g, 'amt', null); }); }   /* a value you typed for one goal is kept */
+          dr.bulk = now; if (now) bulkSet().forEach(g => { const o = dr.goals[g.name] || {}; if (o.year == null) setG(g, 'year', bY(g, now)); if (o.amt == null) setG(g, 'amt', bA(g, now)); }); else delete dr.bulk; };
         /* names follow what you change until you type your own */
-        const autoName = () => { const yrs = rets.map(g => val(g, 'year') - g.year), ch = yrs.filter(Boolean), J = dr.job, p = J && (J.who === 'Self' ? d.self : d.spouse), jn = p?.first || J?.who;
+        const autoName = () => { const J = dr.job, jn = J && who(J.who === 'Spouse' ? FP.SPR : 'x'), ry = rets.filter(g => val(g, 'year') !== g.year), ra = rets.filter(g => dr.goals[g.name]?.amt != null), gc = others.filter(g => dr.goals[g.name]);
           if (J) return J.type === 'perm' ? `If ${jn}'s job stops for good` : `If ${jn} is out of work for ${J.months} month${J.months === 1 ? '' : 's'}`;
-          if (ch.length && ch.length === rets.length && new Set(yrs).size === 1) { if (new Set(rets.map(g => val(g, 'year'))).size === 1) return `Retire in ${val(rets[0], 'year')}`; }
-          if (ch.length === 1) { const g = rets[yrs.findIndex(Boolean)]; return `${rets.length > 1 ? (g.name === FP.SPR ? d.spouse : d.self)?.first || 'Spouse' : 'Retire'}${rets.length > 1 ? ' retires' : ''} in ${val(g, 'year')}`; }
-          if (ch.length) return rets.map((g, i) => yrs[i] ? `${(g.name === FP.SPR ? d.spouse : d.self)?.first || 'Spouse'} ${val(g, 'year')}` : '').filter(Boolean).join(', ').replace(/^/, 'Retire: ');
+          if (ry.length) return rets.length === 1 ? `Retire in ${val(ry[0], 'year')}` : ry.length === rets.length && new Set(ry.map(g => val(g, 'year') - g.year)).size === 1 ? `Both retire: ${ry.map(g => `${who(g.name)} ${val(g, 'year')}`).join(', ')}` : ry.map(g => `${who(g.name)} retires in ${val(g, 'year')}`).join(', ');
+          if (ra.length) return ra.map(g => `${rets.length > 1 ? who(g.name) + ' retires' : 'Retire'} on ${FP.inrx(val(g, 'amt'))} a month`).join(', ');
           if (dr.bulk) return `${dr.bulk.pri === 'All' ? 'All' : dr.bulk.pri + '-priority'} goals ${[+dr.bulk.yrs ? 'later' : '', +dr.bulk.cut ? 'smaller' : ''].filter(Boolean).join(' and ')}`;
+          if (gc.length) return gc.length === 1 ? `${FP.gname(gc[0].name)} changed` : `${gc.length} goals changed`;
           if (dr.avail != null) return `Invest ${FP.inrx(dr.avail)} a month`;
           if (dr.sipMode) return dr.sipMode === 'flat' ? 'Flat SIP' : 'Step-up SIP';
           if (dr.inflows.length) return dr.inflows.length === 1 && dr.inflows[0].src ? `${dr.inflows[0].src} in ${dr.inflows[0].year}` : 'Money coming in later';
           return 'New scenario'; };
-        const open = new Set(first ? [first] : []); if (!first) { if (rets.some(g => dr.goals[g.name])) open.add('ret'); if (others.some(g => dr.goals[g.name])) open.add('goals'); if (dr.avail != null || dr.sipMode) open.add('sip'); if (dr.job) open.add('job'); if (dr.inflows.length) open.add('in'); if (!open.size) open.add(rets.length ? 'ret' : 'goals'); }
-        const more = new Set();
 
-        const fields = g => { const fixed = !!g.members, em = g.type === 'emergency', ret = g.type === 'retirement', ch = k => (dr.goals[g.name] || {})[k] != null ? ' class="ch"' : '';
-          return `<div class="sef">${fixed ? '' : `<label${ch('amt')}>${ret ? 'Spends a month today' : 'Cost today'}<input data-f="amt" class="money" type="text" inputmode="decimal" data-raw="${val(g, 'amt') || 0}" value="${FP.inrx(val(g, 'amt') || 0)}"></label>`}
-            ${fixed || em || ret ? '' : `<label${ch('year')}>Year<input data-f="year" type="number" value="${val(g, 'year') ?? ''}"></label>`}
-            ${fixed ? '' : `<label${ch('pri')}>Priority${sel('data-f="pri"', PRI, val(g, 'pri'))}</label>`}
-            <label${ch('how')}>Fund with${sel('data-f="how"', Object.entries(HOW), val(g, 'how'))}</label>
-            <label${ch('pct')}>Plan for<span class="pc"><input data-f="pct" type="number" min="0" max="100" value="${val(g, 'pct')}">% of it</span></label>
-            <button class="link" data-rs>Reset to plan</button></div>`; };
-        const retRow = g => { const p = person(g), y = val(g, 'year'), dy = y - g.year;
-          return `<div class="serow" data-g="${E(g.name)}"><div class="set"><span class="fu"></span><div class="gn"><b>${p.n}</b><small>${rets.length > 1 || !d.spouse ? 'Plan: ' : 'Plan: '}${g.year}${p.by ? `, age ${g.year - p.by}` : ''}</small></div>
-              <div class="stp" role="group" aria-label="Retirement year"><button data-step="-1" aria-label="One year earlier">−</button><span><b>${y}</b><small>${p.by ? `age ${y - p.by}` : ''}${dy ? `${p.by ? ' · ' : ''}${dy > 0 ? '+' : '−'}${Math.abs(dy)} yr${Math.abs(dy) > 1 ? 's' : ''}` : ''}</small></span><button data-step="1" aria-label="One year later">+</button></div>
-              <div class="chips">${[2, 5, 10].map(k => `<button data-ry="${k}" class="${dy === k ? 'on' : ''}">+${k} yrs</button>`).join('')}</div>
-              <span class="tag"></span>
-              <span class="si"></span><button class="link mr" data-more>${more.has(g.name) ? 'Done' : 'More'}</button></div>${more.has(g.name) ? fields(g) : ''}</div>`; };
-        const gRow = g => `<div class="serow" data-g="${E(g.name)}"><div class="set"><span class="fu"></span><div class="gn"><b>${nm(g)}</b><small class="gsub"></small></div><span class="tag"></span><span class="si"></span><button class="link mr" data-more>${more.has(g.name) ? 'Done' : 'Change'}</button></div>${more.has(g.name) ? fields(g) : ''}</div>`;
-        const iRow = (x, i) => `<div class="serow" data-i="${i}"><div class="sef sei"><label>From<input data-f="src" type="text" list="scSrc" value="${E(x.src || '')}" placeholder="e.g. Land, bonus"></label>
-            <label>Amount<input data-f="amt" class="money" type="text" inputmode="decimal" data-raw="${+x.amt || 0}" value="${FP.inrx(+x.amt || 0)}"></label>
-            <label>Month${sel('data-f="month"', MON.map((m, k) => [k + 1, m]), x.month || 3)}</label><label>Year<input data-f="year" type="number" value="${x.year || y0}"></label>
-            <label>Use for${sel('data-f="to"', [['pool', 'Any goal, by priority'], ...plan.map(g => [g.name, FP.gname(g.name)])], x.to || 'pool')}</label><label>Used<span class="us"></span></label><button class="link" data-xi="${i}">Remove</button></div></div>`;
-        const sect = (k, t, body) => `<details class="ses" data-s="${k}"${open.has(k) ? ' open' : ''}><summary><b>${t}</b><span class="now" data-now="${k}"></span></summary><div class="seb">${body}</div></details>`;
+        const box = $('#mbox'), stepper = g => `<span class="stp"><button data-step="-1" aria-label="One year earlier">−</button><input data-f="year" type="number" value="${val(g, 'year')}" aria-label="Year"><button data-step="1" aria-label="One year later">+</button></span><small data-n="year"></small>`;
+        const gRow = g => { const ret = isR(g), fx = !!g.members, em = g.type === 'emergency';
+          return `<tr data-g="${E(g.name)}"><td class="l"><b>${ret ? rname(g) : nm(g)}</b></td>
+            <td>${fx ? `${E(FP.when(g))}<small>${g.members.length} yearly fees</small>` : em || !g.year ? 'Now' : stepper(g)}</td>
+            <td>${fx ? FP.short(g.amt) : `<input data-f="amt" class="money" type="text" inputmode="decimal" aria-label="Cost today" data-raw="${val(g, 'amt') || 0}" value="${FP.inrx(val(g, 'amt') || 0)}"><small data-n="amt"></small>`}</td>
+            <td>${fx ? E(g.pri) : sel('data-f="pri" aria-label="Priority"', PRI, val(g, 'pri'))}<small data-n="pri"></small></td>
+            <td>${sel('data-f="how" aria-label="Fund with"', Object.entries(HOW), val(g, 'how'))}<small data-n="how"></small></td>
+            <td><input data-f="pct" type="number" min="0" max="100" value="${val(g, 'pct')}" aria-label="Percent of the goal to plan for"></td>
+            <td class="fu"></td><td class="si"></td><td><button class="link" data-rs title="Back to the plan" aria-label="Back to the plan">↺</button></td></tr>`; };
+        const iRow = (x, i) => `<tr data-i="${i}"><td class="l"><input data-f="src" type="text" list="scSrc" value="${E(x.src || '')}" placeholder="e.g. Land, bonus" aria-label="From"></td>
+            <td><input data-f="amt" class="money" type="text" inputmode="decimal" aria-label="Amount" data-raw="${+x.amt || 0}" value="${FP.inrx(+x.amt || 0)}"></td>
+            <td>${sel('data-f="month" aria-label="Month"', MON.map((m, k) => [k + 1, m]), x.month || 3)}</td><td><input data-f="year" type="number" aria-label="Year" value="${x.year || y0}"></td>
+            <td>${sel('data-f="to" aria-label="Use for"', [['pool', 'Any goal, by priority'], ...plan.map(g => [g.name, FP.gname(g.name)])], x.to || 'pool')}</td><td class="us"></td><td><button class="link" data-xi="${i}">Remove</button></td></tr>`;
+        const tbl = (h, rows, c) => `<div class="setw"><table class="setb ${c || ''}"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+
+        const secs = {
+          goals: () => { const B = dr.bulk || { pri: ['Low', 'Medium', 'High'].find(p => plan.some(g => bulkable(g) && g.pri === p)) || 'All', yrs: '', cut: '' };
+            return `<h3>Goals</h3>${plan.some(bulkable) ? `<div class="sebk">Move ${sel('id="bkP" aria-label="Which goals"', [['Low', 'low-priority'], ['Medium', 'medium-priority'], ['High', 'high-priority'], ['All', 'all']].filter(o => o[0] === 'All' || plan.some(g => bulkable(g) && g.pri === o[0])), B.pri)} goals <input id="bkY" type="number" min="0" max="30" value="${B.yrs || ''}" placeholder="0" aria-label="Years later"> years later and make them <input id="bkC" type="number" min="0" max="90" value="${B.cut || ''}" placeholder="0" aria-label="Percent smaller">% smaller${dr.bulk ? ' <button class="link" id="bkX">Undo</button>' : ''}</div>` : ''}
+              ${tbl(['Goal', 'Year', 'Cost today', 'Priority', 'Fund with', 'Plan for %', 'Funded', 'SIP a month', ''], rowsG.map(gRow).join('') + S.reserved.map(x => `<tr><td class="l"><b>${E(FP.gname(x.name))}</b></td><td colspan="6"><small>Current SIP kept for this</small></td><td class="si">${FP.inr(x.amt)}</td><td></td></tr>`).join(''), 'g')}`; },
+          sip: () => `<h3>Monthly SIP</h3>${tbl(['Can invest a month', 'SIP type'], `<tr><td><input id="se_avail" type="text" inputmode="decimal" class="money" aria-label="Can invest a month" ${dr.avail != null ? `data-raw="${dr.avail}" value="${FP.inrx(dr.avail)}"` : ''} placeholder="${FP.inrx(S.avail)}"><small>Plan: ${FP.inrx(S.avail)}</small></td>
+              <td>${sel('id="se_sipMode" aria-label="SIP type"', [['step', `Step-up, ${sp} more each year`], ['flat', 'Flat, same every year']], dr.sipMode || (st.sipMode === 'flat' ? 'flat' : 'step'))}<small>Plan: ${st.sipMode === 'flat' ? 'flat' : 'step-up'}</small></td></tr>`, 's')}`,
+          in: () => `<h3>Money coming in later</h3><datalist id="scSrc">${srcs.map(([l, v, k]) => `<option value="${E(l)}">${k}, ${FP.short(v)} today</option>`).join('')}</datalist>
+              ${dr.inflows.length ? tbl(['From', 'Amount', 'Month', 'Year', 'Use for', 'Used', ''], dr.inflows.map(iRow).join(''), 'i') : ''}<button class="addgoal" id="seAddI">+ Add a sale, bonus or gift</button>`,
+          job: () => { const j = dr.job, perm = j?.type === 'perm', W = sel('id="se_jobWho" aria-label="Whose job"', [['', 'No job loss'], ...(d.self ? [['Self', d.self.first || 'Self']] : []), ...(d.spouse ? [['Spouse', d.spouse.first || 'Spouse']] : [])], j?.who || '');
+            const n = (id, v, a, l) => `<input id="${id}" type="number" ${a} value="${v}" aria-label="${l}">`, m = (id, v, l) => `<input id="${id}" type="text" inputmode="decimal" class="money" data-raw="${v || 0}" value="${FP.inrx(v || 0)}" aria-label="${l}">`;
+            return `<h3>Job loss</h3>${!j ? tbl(['Whose job'], `<tr><td>${W}</td></tr>`, 's') : tbl(['Whose job', 'For how long', ...(perm ? [] : ['Months without pay', 'New salary, % of old']), 'Severance received', 'New health premium a year', 'Cut spending by %'],
+              `<tr><td>${W}</td><td>${sel('id="se_jobT" aria-label="For how long"', [['temp', 'Some months'], ['perm', 'For good']], j.type || 'temp')}</td>${perm ? '' : `<td>${n('se_jobM', j.months ?? 6, 'min="1" max="60"', 'Months without pay')}</td><td>${n('se_jobP', j.newPct ?? 100, 'min="0" max="200"', 'New salary')}</td>`}<td>${m('se_jobS', j.sev, 'Severance')}</td><td>${m('se_jobH', j.health, 'Health premium')}</td><td>${n('se_jobC', j.cut ?? 0, 'min="0" max="90"', 'Cut spending')}</td></tr>`, 'j')}
+              ${perm ? `<label class="sepdf" style="margin-top:8px"><input type="checkbox" id="se_jobK" ${j.keep ? 'checked' : ''}> Keep the money already set aside for other goals, such as a child's education</label>` : ''}`; } };
 
         const show = () => {
-          const box = $('#mbox'), top = box.scrollTop; box.classList.remove('wide'); box.classList.add('sem');
-          const nLow = others.filter(g => canBulk(g)).length, B = dr.bulk || { pri: 'Low', yrs: '', cut: '' };
-          box.innerHTML = `<header><div class="seh"><small>${isNew ? 'New scenario' : 'Edit scenario'} · click the name to change it</small><input id="se_name" type="text" aria-label="Scenario name" value=""></div><button class="x" id="seX" aria-label="Close">✕</button></header>
-            <div class="ser" id="scSum"></div><div id="scFit"></div>
-            <div class="sew"><p class="hint" style="margin:0 0 8px">Open only what you want to change. The result above updates as you go.</p>
-              ${rets.length ? sect('ret', 'Retirement', rets.map(retRow).join('')) : ''}
-              ${sect('goals', 'Goals', `${nLow ? `<div class="sebk">Move ${sel('id="bkP"', [['Low', 'low-priority'], ['Medium', 'medium-priority'], ['High', 'high-priority'], ['All', 'all']], B.pri)} goals <input id="bkY" type="number" min="0" max="30" value="${B.yrs}" placeholder="0"> years later, and make them <input id="bkC" type="number" min="0" max="90" value="${B.cut}" placeholder="0">% smaller ${dr.bulk ? '<button class="link" id="bkX">Undo</button>' : ''}<small id="bkN"></small></div>` : ''}${others.map(gRow).join('')}`)}
-              ${sect('sip', 'Monthly SIP', `<div class="sef"><label class="w2">Can invest a month<input id="se_avail" type="text" inputmode="decimal" class="money" ${dr.avail != null ? `data-raw="${dr.avail}" value="${FP.inrx(dr.avail)}"` : ''} placeholder="Plan: ${FP.inrx(S.avail)}"></label>
-                <label class="w2">SIP type${sel('id="se_sipMode"', [['', `Same as plan (${st.sipMode === 'flat' ? 'flat' : 'step-up'})`], ['step', `Step-up (${sp} a year)`], ['flat', 'Flat']], dr.sipMode || '')}</label></div>`)}
-              ${sect('in', 'Money coming in later', `<datalist id="scSrc">${srcs.map(([l, v, k]) => `<option value="${E(l)}">${k}, ${FP.short(v)} today</option>`).join('')}</datalist><div id="seI">${dr.inflows.map(iRow).join('')}</div>
-                <button class="addgoal" id="seAddI">+ Add a sale, bonus or gift</button><p class="hint" style="margin:6px 0 0">It arrives at the end of its month and pays only for goals due after that.</p>`)}
-              ${sect('job', 'Job loss', `<div class="jobg"><label>Whose job${sel('id="se_jobWho"', [['', 'No job loss'], ...(d.self ? [['Self', `${d.self.first || 'Self'}`]] : []), ...(d.spouse ? [['Spouse', `${d.spouse.first || 'Spouse'}`]] : [])], dr.job?.who || '')}</label>
-                <label>For how long${sel('id="se_jobT"', [['temp', 'A few months, then a new job'], ['perm', 'For good (no new job)']], dr.job?.type || 'temp')}</label>
-                <label class="jt">Months without income<input id="se_jobM" type="number" min="1" max="60" value="${dr.job?.months ?? 6}"></label>
-                <label class="jt">New job pays (% of old salary)<input id="se_jobP" type="number" min="0" max="200" value="${dr.job?.newPct ?? 100}"></label>
-                <label>Severance, gratuity, leave encashment<input id="se_jobS" type="text" inputmode="decimal" class="money" data-raw="${dr.job?.sev || 0}" value="${FP.inrx(dr.job?.sev || 0)}"></label>
-                <label>New health cover premium a year<input id="se_jobH" type="text" inputmode="decimal" class="money" data-raw="${dr.job?.health || 0}" value="${FP.inrx(dr.job?.health || 0)}" title="If health cover came with the job"></label>
-                <label>Cut household spending by %<input id="se_jobC" type="number" min="0" max="90" value="${dr.job?.cut ?? 0}"></label>
-                <label class="jp jk"><span><input type="checkbox" id="se_jobK" ${dr.job?.keep ? 'checked' : ''}> Keep money already going to other goals (e.g. a child's education)</span><small>Only the rest pays living costs</small></label></div>
-                <p class="hint" id="se_jobTxt" style="margin:8px 0 0"></p>`)}
-              ${sect('note', 'Note', `<textarea id="se_note" rows="2" aria-label="Note" placeholder="e.g. Client open to selling the plot in 2029">${E(dr.note || '')}</textarea>`)}</div>
+          const top = box.scrollTop; let q = 0; box.classList.remove('wide'); box.classList.add('sem');
+          box.innerHTML = `<header><div class="seh"><small>Scenario name</small><input id="se_name" type="text" aria-label="Scenario name" value=""></div><button class="x" id="seX" aria-label="Close">✕</button></header>
+            ${isNew ? `<div class="sepk"><label for="sePick">Choose a scenario</label><select id="sePick">${PR.map(([h, L]) => `<optgroup label="${E(h)}">${L.map(x => { const i = q++; return `<option value="${i}"${i === pk ? ' selected' : ''}>${E(x.t)}</option>`; }).join('')}</optgroup>`).join('')}</select></div>` : ''}
+            <div class="ser" id="scSum" aria-live="polite"></div>
+            <div class="sew">${[first, ...['goals', 'sip', 'in', 'job'].filter(k => k !== first)].map(k => `<section class="ses" data-s="${k}">${secs[k]()}</section>`).join('')}
+              <section class="ses"><h3>Note</h3><textarea id="se_note" rows="2" aria-label="Note" placeholder="e.g. Client open to selling the plot in 2029">${E(dr.note || '')}</textarea></section></div>
             <div class="mfoot sefoot"><span style="display:flex;gap:14px;align-items:center"><label class="sepdf"><input type="checkbox" id="seCmp"${dr.cmp ? ' checked' : ''}> Show in the client PDF</label>${isNew ? '' : '<button class="bt del" id="seDel">Delete</button>'}</span><span style="display:flex;gap:10px"><button class="bt" id="seCancel">Cancel</button><button class="bt go" id="seSave">Save scenario</button></span></div>`;
           $('#modal').hidden = false; calc(); box.scrollTop = top;
-          box.querySelectorAll('.ses').forEach(x => x.ontoggle = () => x.open ? open.add(x.dataset.s) : open.delete(x.dataset.s));
           const G0 = n => plan.find(g => g.name === n), row = e => G0(e.target.closest('[data-g]').dataset.g);
-          box.querySelectorAll('[data-step]').forEach(b => b.onclick = e => { const g = row(e); setG(g, 'year', yr(val(g, 'year') + +b.dataset.step)); show(); [...box.querySelectorAll('[data-g]')].find(z => z.dataset.g === g.name)?.querySelector(`[data-step="${b.dataset.step}"]`)?.focus(); });
-          box.querySelectorAll('[data-ry]').forEach(b => b.onclick = e => { const g = row(e); setG(g, 'year', g.year + +b.dataset.ry); show(); });
-          box.querySelectorAll('[data-more]').forEach(b => b.onclick = e => { const n = row(e).name; more.has(n) ? more.delete(n) : more.add(n); show(); });
+          if ($('#sePick')) $('#sePick').onchange = e => { load(+e.target.value); show(); box.scrollTop = 0; $('#sePick').focus(); };
+          box.querySelectorAll('[data-step]').forEach(b => b.onclick = e => { const g = row(e); setG(g, 'year', yr(val(g, 'year') + +b.dataset.step)); b.parentElement.querySelector('input').value = val(g, 'year'); calc(); });
           box.querySelectorAll('[data-rs]').forEach(b => b.onclick = e => { delete dr.goals[row(e).name]; show(); });
-          box.querySelectorAll('[data-g] [data-f]').forEach(x => x.onchange = e => { const g = row(e), f = x.dataset.f; let v = x.classList.contains('money') ? FP.num(x.value) : x.type === 'number' ? (x.value === '' ? null : +x.value) : x.value;
-            if (f === 'pct' && v != null) v = Math.min(100, Math.max(0, v)); if (f === 'year' && v != null) v = yr(v); if (f === 'amt') v = x.value.trim() === '' ? null : Math.max(v, 0); setG(g, f, v);
-            if (f === 'amt') { x.dataset.raw = val(g, 'amt') || 0; x.value = FP.inrx(x.dataset.raw); } else if (x.type === 'number') x.value = val(g, f) ?? ''; x.closest('label').classList.toggle('ch', (dr.goals[g.name] || {})[f] != null); calc(); });
-          const bk = () => { const n = { pri: $('#bkP').value, yrs: Math.min(Math.max(Math.round(+$('#bkY').value || 0), 0), 30), cut: Math.min(Math.max(+$('#bkC').value || 0, 0), 90) }; bulkApply(dr.bulk || null, n.yrs || n.cut ? n : null); show(); };
-          ['#bkP', '#bkY', '#bkC'].forEach(k => { if ($(k)) $(k).onchange = () => { if (k === '#bkP' && !dr.bulk && !+$('#bkY').value && !+$('#bkC').value) return calc(); bk(); }; }); if ($('#bkX')) $('#bkX').onclick = () => { bulkApply(dr.bulk, null); show(); };
-          $('#seI').querySelectorAll('[data-f]').forEach(x => x.onchange = () => { const f = x.dataset.f, it = dr.inflows[+x.closest('[data-i]').dataset.i]; it[f] = x.classList.contains('money') ? Math.max(FP.num(x.value), 0) : f === 'year' ? (x.value = yr(+x.value || y0 + 1), +x.value) : f === 'month' ? +x.value : x.value;
-            if (f === 'src') { const s0 = srcs.find(z => z[0] === x.value); if (s0 && !+it.amt) { it.amt = s0[1]; return show(); } } calc(); });
-          $('#seI').querySelectorAll('[data-xi]').forEach(b => b.onclick = () => { dr.inflows.splice(+b.dataset.xi, 1); show(); });
-          $('#seAddI').onclick = () => { const s0 = srcs.find(z => !dr.inflows.some(x => x.src === z[0])); dr.inflows.push({ src: s0 ? s0[0] : '', amt: s0 ? s0[1] : 0, month: 3, year: y0 + 1, to: 'pool' }); open.add('in'); show(); };
+          box.querySelectorAll('[data-g] [data-f]').forEach(x => x.onchange = e => { const g = row(e), f = x.dataset.f; let v = f === 'amt' ? (x.value.trim() === '' ? null : Math.max(FP.num(x.value), 0)) : f === 'year' ? (x.value === '' ? null : yr(+x.value)) : f === 'pct' ? (x.value === '' ? null : Math.min(Math.max(Math.round(+x.value), 0), 100)) : x.value;
+            setG(g, f, v); if (f === 'amt') { x.dataset.raw = val(g, 'amt') || 0; x.value = FP.inrx(x.dataset.raw); } else x.value = val(g, f); calc(); });
+          const bk = () => { const n = { pri: $('#bkP').value, yrs: Math.min(Math.max(Math.round(+$('#bkY').value || 0), 0), 30), cut: Math.min(Math.max(+$('#bkC').value || 0, 0), 90) }; if (!dr.bulk && !n.yrs && !n.cut) return; bulkApply(dr.bulk || null, n.yrs || n.cut ? n : null); show(); };
+          ['#bkP', '#bkY', '#bkC'].forEach(k => { if ($(k)) $(k).onchange = bk; }); if ($('#bkX')) $('#bkX').onclick = () => { bulkApply(dr.bulk, null); show(); };
+          box.querySelectorAll('[data-i] [data-f]').forEach(x => x.onchange = () => { const f = x.dataset.f, it = dr.inflows[+x.closest('[data-i]').dataset.i]; it[f] = f === 'amt' ? Math.max(FP.num(x.value), 0) : f === 'year' ? (x.value = yr(+x.value || y0 + 1), +x.value) : f === 'month' ? +x.value : x.value;
+            if (f === 'src') { const s0 = srcs.find(z => z[0] === x.value); if (s0 && !+it.amt) { it.amt = s0[1]; const a = x.closest('tr').querySelector('[data-f=amt]'); a.dataset.raw = it.amt; a.value = FP.inrx(it.amt); } } calc(); });
+          box.querySelectorAll('[data-xi]').forEach(b => b.onclick = () => { dr.inflows.splice(+b.dataset.xi, 1); show(); });
+          $('#seAddI').onclick = () => { const s0 = srcs.find(z => !dr.inflows.some(x => x.src === z[0])); dr.inflows.push({ src: s0 ? s0[0] : '', amt: s0 ? s0[1] : 0, month: 3, year: y0 + 1, to: 'pool' }); show(); };
           $('#se_name').onchange = e => { const v = e.target.value.trim(); if (v) { dr.name = v; delete dr.auto; } else { dr.auto = 1; calc(); } };
           $('#se_note').onchange = e => { dr.note = e.target.value; };
-          $('#se_avail').onchange = e => { if (e.target.value.trim() === '') delete dr.avail; else if (!/\d/.test(e.target.value)) { e.target.value = dr.avail != null ? dr.avail : ''; if (dr.avail == null) delete e.target.dataset.raw; } else { const v = Math.max(FP.num(e.target.value), 0); if (Math.abs(v - S.avail) < 1) delete dr.avail; else dr.avail = v; } calc(); };
-          $('#se_sipMode').onchange = e => { if (e.target.value) dr.sipMode = e.target.value; else delete dr.sipMode; calc(); };
+          $('#se_avail').onchange = e => { const x = e.target; if (!/\d/.test(x.value)) { delete dr.avail; x.value = ''; delete x.dataset.raw; } else { const v = Math.max(FP.num(x.value), 0); if (Math.abs(v - S.avail) < 1) delete dr.avail; else dr.avail = v; } calc(); };
+          $('#se_sipMode').onchange = e => { if (e.target.value !== (st.sipMode === 'flat' ? 'flat' : 'step')) dr.sipMode = e.target.value; else delete dr.sipMode; calc(); };
           $('#seCmp').onchange = e => { dr.cmp = e.target.checked; };
-          const jobTxt = () => { const J = FP.jobLoss(d, st, dr), perm = $('#se_jobT').value === 'perm';
-            const on = !!$('#se_jobWho').value; box.querySelectorAll('.jobg>label').forEach((x, i) => x.style.display = i && !on ? 'none' : '');
-            if (on) { box.querySelectorAll('.jt').forEach(x => x.style.display = perm ? 'none' : ''); box.querySelectorAll('.jp').forEach(x => x.style.display = perm ? '' : 'none'); }
-            $('#se_jobTxt').innerHTML = !J ? '' : J.perm ? `Income left ${FP.inr(J.other)}, spending ${FP.inr(J.spend)}: <b>${FP.inr(J.deficit)} a month</b> from investments, till the plan's end. Retirement and the emergency fund become part of this.`
-              : `Income left ${FP.inr(J.other)}, spending ${FP.inr(J.spend)}: ${FP.inr(J.deficit)} a month × ${J.months} = <b>${FP.short(J.total)}</b> from savings; SIPs pause ${J.months} months.`; };
-          const jobUpd = () => { const w = $('#se_jobWho').value; if (!w) delete dr.job; else dr.job = { who: w, type: $('#se_jobT').value, months: Math.min(Math.max(Math.round(+$('#se_jobM').value) || 6, 1), 60), newPct: $('#se_jobP').value === '' ? 100 : +$('#se_jobP').value, sev: FP.num($('#se_jobS').value) || 0, health: FP.num($('#se_jobH').value) || 0, cut: +$('#se_jobC').value || 0, keep: $('#se_jobK').checked }; jobTxt(); calc(); };
-          ['#se_jobWho', '#se_jobT', '#se_jobM', '#se_jobP', '#se_jobS', '#se_jobH', '#se_jobC', '#se_jobK'].forEach(k => $(k).addEventListener('change', jobUpd)); jobTxt();
+          $('#se_jobWho').onchange = e => { if (e.target.value) dr.job = { type: 'temp', months: 6, newPct: 100, ...(dr.job || {}), who: e.target.value }; else delete dr.job; show(); };
+          if (dr.job) { $('#se_jobT').onchange = e => { dr.job.type = e.target.value; dr.job.months = dr.job.months || 6; show(); };
+            const J = (id, k, f) => { const x = $(id); if (x) x.onchange = () => { dr.job[k] = f(x); if (x.type === 'number') x.value = dr.job[k]; calc(); }; }, lim = (a, b, z) => x => x.value === '' ? z : Math.min(Math.max(Math.round(+x.value) || 0, a), b);
+            J('#se_jobM', 'months', lim(1, 60, 6)); J('#se_jobP', 'newPct', lim(0, 200, 100)); J('#se_jobS', 'sev', x => Math.max(FP.num(x.value), 0)); J('#se_jobH', 'health', x => Math.max(FP.num(x.value), 0)); J('#se_jobC', 'cut', lim(0, 90, 0)); J('#se_jobK', 'keep', x => x.checked); }
           $('#seX').onclick = $('#seCancel').onclick = FP.closeModal;
-          $('#seSave').onclick = () => { const nmv = $('#se_name').value.trim(); FP.set(s => { const L = clone(list), i = L.findIndex(x => x.id === dr.id); dr.name = nmv || autoName(); if (i < 0) L.push(dr); else L[i] = dr; s.scen = L; s.scSel = dr.id; }); FP.closeModal(); };
+          $('#seSave').onclick = () => { const v = $('#se_name').value.trim(); FP.set(s => { const L = clone(list), i = L.findIndex(x => x.id === dr.id); dr.name = v || autoName(); if (i < 0) L.push(dr); else L[i] = dr; s.scen = L; s.scSel = dr.id; }); FP.closeModal(); };
           $('#seDel')?.addEventListener('click', e => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Click again to delete'; return; } FP.set(s => { s.scen = list.filter(x => x.id !== dr.id); }); FP.closeModal(); });
         };
+
         const calc = () => {
-          const r = FP.scenRun(d, st, dr), m = sum(r.S), byN = Object.fromEntries(r.S.goals.map(g => [g.name, g])), JL = FP.jobLoss(d, st, dr), JX = JL ? FP.jobResult(d, st, dr) : null, jb = JX ? Object.fromEntries(JX.goals.map(x => [x.g.name, x])) : {}, nt = FP.scenNotes(d, st, dr);
+          const r = FP.scenRun(d, st, dr), m = sum(r.S), byN = Object.fromEntries(r.S.goals.map(g => [g.name, g])), JX = FP.jobLoss(d, st, dr) ? FP.jobResult(d, st, dr) : null, jb = JX ? Object.fromEntries(JX.goals.map(x => [x.g.name, x])) : {}, X = JX?.J.perm ? null : FP.scenExtra(d, st, dr, r.S);
           if (dr.auto) dr.name = autoName(); if (document.activeElement !== $('#se_name')) $('#se_name').value = dr.name;
-          /* result: what can be invested, what it is used for, what is left or short */
-          const can = m.avail, need = m.sip, scale = Math.max(can, need, 1), w = v => (v / scale * 100).toFixed(1) + '%', short = m.gap > 1;
-          $('#scSum').innerHTML = `<div class="srk"><div><small>Can invest a month</small><b>${FP.inr(can)}</b></div><div><small><i class="sq" style="background:#005826"></i>${short ? 'SIP needed' : 'SIP used'}</small><b>${FP.inr(need)}</b></div>
-              <div class="${short ? 'bad' : 'good'}"><small><i class="sq" style="background:${short ? '#934E32' : '#F9B738'}"></i>${short ? 'Short by' : 'Left over'}</small><b>${short ? FP.inr(m.gap) : m.spare >= 1 ? FP.inrx(m.spare) : '₹0'}</b></div><div><small>Goals fully funded</small><b>${m.ok} of ${m.n}</b></div>
-              ${JX ? JX.J.perm ? `<div class="${JX.forLife ? 'good' : 'bad'}"><small>Money for living costs lasts</small><b>till ${JX.lastY}</b></div>` : `<div><small>Living costs from savings</small><b>${FP.short(JX.J.total)}</b></div>` : ''}${m.now > 1 ? `<div class="bad"><small>Due now, not covered</small><b>${FP.short(m.now)}</b></div>` : ''}</div>
-            <div class="rb" role="img" aria-label="${short ? `SIP needed is ${FP.inr(m.gap)} more than can be invested` : `${FP.inr(m.spare)} a month left over`}"><i class="u" style="width:${w(Math.min(need, can))}"></i>${short && need > can ? `<i class="s" style="width:${w(need - can)}"></i>` : m.spare >= 1 ? `<i class="l" style="width:${w(m.spare)}"></i>` : ''}</div>`;
-          fitBox(m, r);
-          /* each goal */
-          $('#mbox').querySelectorAll('[data-g]').forEach(tr => { const n = tr.dataset.g, g = byN[n], x = jb[n], p = plan.find(z => z.name === n), t = nt.per[n];
-            tr.querySelector('.fu').innerHTML = x ? (x.folded ? '<small>In living costs</small>' : fbar(x.job)) : FP.scenOff(dr, n) ? fbar(0) : g ? fbar(g.funded) : '—';
-            tr.querySelector('.si').innerHTML = g?.sipAlloc ? `${FP.inr(g.sipAlloc)}<small> SIP</small>` : '';
-            const sb = tr.querySelector('.gsub'); if (sb) sb.textContent = `${p.type === 'emergency' ? 'Now' : FP.when({ ...p, year: val(p, 'year') ?? p.year })} · ${FP.short(p.members ? p.amt : val(p, 'amt'))} today · ${val(p, 'pri')}${p.members ? ` · ${p.members.length} yearly fees` : ''}`;
-            const tg = tr.querySelector('.tag'); if (tg) { tg.textContent = t && !(p.type === 'retirement' && Object.keys(dr.goals[n] || {}).join() === 'year') ? 'Changed' : ''; tg.title = t || ''; } });
-          /* one line per section: what it says now */
-          const nw = (k, t, ch) => { const x = $('#mbox').querySelector(`[data-now="${k}"]`); if (x) { x.textContent = t; x.classList.toggle('chg', !!ch); } }, rc = rets.filter(g => dr.goals[g.name]), gc = others.filter(g => dr.goals[g.name]);
-          nw('ret', rets.map(g => `${rets.length > 1 ? ((g.name === FP.SPR ? d.spouse : d.self)?.first || 'You') + ' ' : ''}${val(g, 'year')}`).join(' · '), rc.length); nw('goals', gc.length ? `${gc.length} changed` : 'As planned', gc.length);
-          nw('sip', `${FP.inrx(dr.avail ?? S.avail)} a month, ${(dr.sipMode || (st.sipMode === 'flat' ? 'flat' : 'step')) === 'flat' ? 'flat' : 'step-up'}`, dr.avail != null || dr.sipMode); nw('in', dr.inflows.filter(x => +x.amt > 0).length ? FP.short(dr.inflows.reduce((t, x) => t + (+x.amt || 0), 0)) : 'None', dr.inflows.length); nw('job', JL ? (JL.perm ? `${JL.first}, for good` : `${JL.first}, ${JL.months} months`) : 'None', JL); nw('note', dr.note ? dr.note.slice(0, 60) : 'None', 0);
-          if ($('#bkN')) { const B = dr.bulk; $('#bkN').textContent = B ? (bulkSet(others).map(g => FP.gname(g.name)).join(', ') || 'No goals with this priority to move') : ''; }
-          const used = r.S.inflows || [], live = dr.inflows.filter(x => +x.amt > 0);
-          $('#seI').querySelectorAll('[data-i]').forEach(tr => { const it = dr.inflows[+tr.dataset.i]; let u; tr.querySelector('.us').innerHTML = (u = used[(st.inflows || []).filter(x => +x.amt > 0).length + live.indexOf(it)]) ? `<b>${FP.short(u.used)}</b>${u.left > 1 ? ` <small>${FP.short(u.left)} not needed</small>` : ''}` : '—'; });
+          const fund = n => jb[n] ? jb[n].job : FP.scenOff(dr, n) ? 0 : byN[n]?.funded ?? 0;
+          verdict(r, m, JX, X, fund);
+          box.querySelectorAll('[data-g]').forEach(tr => { const n = tr.dataset.g, g = byN[n], x = jb[n], p = plan.find(z => z.name === n), o = dr.goals[n] || {}, sip = (FP.scenOff(dr, n) ? 0 : g?.sipAlloc || 0) + (X?.name === n ? X.amt : 0);
+            tr.querySelector('.fu').innerHTML = x?.folded ? '<small>Part of living costs</small>' : fbar(fund(n));
+            tr.querySelector('.si').innerHTML = sip > 0 ? FP.inr(sip) : '—';
+            tr.querySelectorAll('[data-n]').forEach(s => { const k = s.dataset.n, ch = o[k] != null, b = base(p)[k]; s.textContent = ch ? `Plan: ${k === 'amt' ? FP.inrx(b) : k === 'how' ? HOW[b] : b}` : k === 'amt' && isR(p) ? 'a month' : ''; if (k === 'year' && isR(p) && ageAt(p, val(p, 'year'))) s.textContent = [ageAt(p, val(p, 'year')), s.textContent].filter(Boolean).join(' · '); s.previousElementSibling?.classList.toggle('ch', ch); });
+            tr.querySelector('[data-f=pct]').classList.toggle('ch', o.pct != null); tr.querySelector('[data-rs]').style.visibility = dr.goals[n] ? '' : 'hidden'; });
+          const used = r.S.inflows || [], live = dr.inflows.filter(x => +x.amt > 0), n0 = (st.inflows || []).filter(x => +x.amt > 0).length;
+          box.querySelectorAll('[data-i]').forEach(tr => { const it = dr.inflows[+tr.dataset.i], u = live.includes(it) && used[n0 + live.indexOf(it)]; tr.querySelector('.us').innerHTML = u ? `${FP.short(u.used)}${u.left > 1 ? `<small>${FP.short(u.left)} not needed</small>` : ''}` : '—'; });
         };
-        /* Best use of the money: the earliest year each person can retire with every goal still funded */
-        const fitBox = (m, r) => { const el2 = $('#scFit'); if (dr.job || !rets.length) { el2.innerHTML = ''; return; }
-          const L = rets.map(g => ({ g, p: person(g), cur: val(g, 'year'), f: FP.scenFit(d, st, dr, g.name) })), bad = m.gap > 1, fixed = fixShort(r.S), kept = plan.some(g => FP.scenOff(dr, g.name) || val(g, 'pct') < 100 || val(g, 'how') === 'lump'), all = kept ? 'every goal as set here' : m.now > 1 ? 'every later goal' : 'every goal', who = up0 => up0.some(x => plan.some(g => g !== x.g && val(g, 'year') > x.f.year)), up = L.filter(x => x.f && (bad ? x.f.year > x.cur : x.f.year < x.cur)), row = x => `<div class="fr"><span><b>${x.p.n}</b> can retire in <b>${x.f.year}</b>${x.p.age(x.f.year)} instead of ${x.cur}, with ${all} funded${x.f.spare >= 1 ? ` and ${FP.inrx(x.f.spare)} a month left over` : ''}.</span><button class="bt go" data-fit="${E(x.g.name)}" data-y="${x.f.year}">Use ${x.f.year}</button></div>`;
-          const none = !up.length;
-          el2.innerHTML = bad && fixed.length ? `<div class="fit bad"><b>${fixed.map(g => `The current SIP tagged to ${E(FP.gname(g.name))} is ${FP.inr(g.short)} a month too small`).join('; ')}</b><p>${m.spare >= 1 ? `${FP.inrx(m.spare)} a month is free. ` : ''}Raise that SIP, or remove its goal tag in Section 5.</p></div>` : bad ? `<div class="fit bad"><b>${up.length ? `How to fund ${all}` : `A later retirement alone, up to age 70, can't fund ${all}`}</b>${up.length ? up.map(row).join('') : '<p>Move or trim other goals, or invest more each month.</p>'}</div>`
-            : none && L.some(x => x.f && x.f.year === x.cur && x.cur < x.g.year) ? `<div class="fit"><b>${L.filter(x => x.f && x.f.year === x.cur && x.cur < x.g.year).map(x => `${x.cur} is the earliest ${x.p.n === 'You both' ? 'you' : x.p.n} can retire with ${all} funded`).join('; ')}</b>${m.spare >= 1 ? `<p>${FP.inrx(m.spare)} a month is left over, not enough for one more year.</p>` : ''}${L.some(x => x.cur < x.g.year && plan.some(g => g !== x.g && val(g, 'year') > x.cur)) ? '<p>SIPs for goals after that date must continue from the income that remains. Check that it is enough.</p>' : ''}</div>`
-            : m.spare >= 1 || !none ? `<div class="fit"><b>${m.spare >= 1 ? `${FP.inrx(m.spare)} a month is not used yet` : 'Best use of this SIP'}</b>${up.map(row).join('')}${none ? `<p>${L.some(x => x.f && x.f.year === x.cur) ? 'It isn\'t enough to bring retirement forward by a year. ' : ''}It can go to a new goal, or stay as a cushion.</p>` : up.length > 1 ? '<p>Each line uses the same money, so pick one.</p>' : ''}${who(up) ? '<p>SIPs for goals after that date must continue from the income that remains. Check that it is enough.</p>' : ''}</div>` : '';
-          el2.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => { setG(plan.find(g => g.name === b.dataset.fit), 'year', +b.dataset.y); open.add('ret'); show(); }); };
+
+        /* The result in words: one headline, then only the lines that matter */
+        const verdict = (r, m, JX, X, fund) => { const S1 = r.S, I = FP.inr, Sh = v => v < 1e5 ? FP.inr(v) : FP.short(v), pc = f => FP.pct(Math.min(Math.max(f, 0), 1), 0), short = m.gap > 1, L = []; let head, tone = 'good';
+          const now = S1.nowGap.filter(g => !g.job && g.gap > 1), nowT = now.length ? `Needed now: ${now.map(g => `${FP.short(g.gap)} more for ${gn(g.name)}`).join(', ')}. A SIP can't build this in time.` : '';
+          const offG = plan.filter(g => FP.scenOff(dr, g.name)), kept = offG.length ? 'every goal you kept' : now.length ? 'every later goal' : 'every goal';
+          const part = plan.filter(g => { if (offG.includes(g)) return false; const x = JX?.goals.find(z => z.g.name === g.name); return !x?.folded && !now.some(z => z.name === g.name) && fund(g.name) <= .995; }), partT = part.length ? `Not fully funded: ${part.map(g => `${gn(g.name)} ${pc(fund(g.name))}`).join(', ')}.` : '';
+          if (JX?.J.perm) { const J = JX.J, liv = JX.liv?.gap || 0; tone = JX.forLife ? 'good' : 'bad';
+            head = J.deficit <= 0 && JX.forLife ? `The income left covers the family's living costs` : JX.forLife ? `Investments can cover the family's living costs for life` : `Investments can cover the family's living costs only till ${JX.lastY}${JX.lastAge != null ? `, when ${E(J.first)} is ${JX.lastAge}` : ''}`;
+            L.push(`After ${E(J.first)}'s job stops, the family earns ${I(J.other)} and spends ${I(J.spend)} a month.${J.deficit > 0 ? ` The other ${I(J.deficit)} comes from investments and rises with inflation.` : ' Investments are needed from retirement onwards.'}`);
+            if (!JX.forLife && liv > 1) L.push(`To last till ${JX.L.endY}, they need ${FP.short(liv)} more in investments today.`);
+            const oth = JX.goals.filter(x => !x.folded && !x.off), yes = oth.filter(x => x.job > .995), no = oth.filter(x => x.job <= .995); if (yes.length) L.push(`Goals still funded: ${yes.map(x => gn(x.g.name)).join(', ')}.`); if (no.length) L.push(`Goals not fully funded: ${no.map(x => `${gn(x.g.name)} ${pc(x.job)}`).join(', ')}.`); }
+          else { const all = !part.length, sip = X ? m.avail : S1.alloc;
+            head = short ? `${I(m.gap)} a month more is needed to fund ${kept}` : all ? `${kept[0].toUpperCase() + kept.slice(1)} is funded${sip > 0 ? ` with a SIP of ${I(sip)} a month` : ''}` : 'Some goals are only part funded'; if (short || !all) tone = 'bad';
+            if (JX) { const g = JX.livGap || 0, T = Sh(JX.J.total); if (g > 1) tone = 'bad'; L.push(`Living costs for ${JX.J.months} month${JX.J.months > 1 ? 's' : ''} without ${E(JX.J.first)}'s salary: ${!(JX.J.total > 1) ? 'the other income covers them' : g > 1 ? `${T}. Savings and the emergency fund are <b>${Sh(g)} short</b>` : JX.useEf ? `${T}. Use the emergency fund and rebuild it later` : `${T}, which savings can cover`}. SIPs pause, then restart.`); }
+            if (short && m.sip > m.avail) L.push(`The goals need ${I(m.sip)}. ${JX ? 'After the new job, the family can invest' : 'The family can invest'} ${I(m.avail)}.`); if (partT) L.push(partT); if (offG.length) L.push(`Left out: ${offG.map(g => gn(g.name)).join(', ')}.`); }
+          if (nowT && !JX?.J.perm) L.push(nowT);
+          if (X?.big) L.push(`The goals need ${I(m.sip)} of this. The other ${I(X.amt)} goes to ${X.list.length > 1 ? sel('id="seExtra" aria-label="Goal that gets the extra SIP"', X.list.map(g => [g.name, isR(g) ? (rets.length > 1 ? `Retirement - ${who(g.name)}` : 'Retirement') : FP.gname(g.name)]), X.name) : gn(X.name)}${X.more ? `, enough for <b>${extraTxt(X)}</b>` : ''}.`);
+          /* better or needed retirement years, one click each */
+          let fix = ''; if (!JX) { const fx = fixShort(S1); if (short && fx.length) fix = `<p>${fx.map(g => `The current SIP tagged to ${gn(g.name)} is ${I(g.short)} a month too small. Raise it, or remove its goal tag in Section 5.`).join(' ')}</p>`;
+            else { const F = rets.map(g => ({ g, cur: val(g, 'year'), f: FP.scenFit(d, st, dr, g.name) })).filter(x => x.f && (short ? x.f.year > x.cur : x.f.year < x.cur));
+              const b = [...(short ? [`<button class="chipb" data-av="${FP.up(needOf(S1))}">Invest ${FP.inrx(FP.up(needOf(S1)))} a month</button>`] : []), ...F.map(x => `<button class="chipb" data-fit="${E(x.g.name)}" data-y="${x.f.year}">${rets.length > 1 ? `${E(who(x.g.name))} retires` : 'Retire'} in ${x.f.year}, not ${x.cur}</button>`)];
+              if (b.length) fix = `<div class="chipr"><span>${short ? `Any one of these funds ${kept}:` : `This SIP can also fund an earlier retirement${b.length > 1 ? ' (one of these)' : ''}:`}</span>${b.join('')}</div>`; }
+            if (rets.some(g => val(g, 'year') < g.year && plan.some(z => z !== g && val(z, 'year') > val(g, 'year')))) L.push('SIPs for goals after the earlier retirement must come from the income that remains.'); }
+          $('#scSum').innerHTML = `<b class="vh ${tone}">${head}</b>${L.map(x => `<p>${x}</p>`).join('')}${fix}`;
+          if ($('#seExtra')) $('#seExtra').onchange = e => { dr.extraTo = e.target.value; calc(); $('#seExtra')?.focus(); };
+          $('#scSum').querySelectorAll('[data-fit]').forEach(b => b.onclick = () => { setG(plan.find(g => g.name === b.dataset.fit), 'year', +b.dataset.y); show(); });
+          const av = $('#scSum').querySelector('[data-av]'); if (av) av.onclick = () => { dr.avail = +av.dataset.av; show(); }; };
         show();
       }
     }
@@ -4233,7 +4256,7 @@ th.cr{position:relative}
       rows.push({ h, html: `<tr><td style="vertical-align:top">${i ? '<span style="color:#8b7f8e">What changes, continued</span>' : 'What changes'}</td><td class="base ctd">${i ? '' : '<div class="ch"><span class="one">All goals as is</span></div>'}</td>
         ${R.map((r, k) => `<td class="${cls(r)} ctd">${(cols[k][i] || []).map(b => b.html).join('') || (i ? '' : '<div class="ch"><span class="one" style="color:#8b7f8e">No changes</span></div>')}</td>`).join('')}</tr>` }); }
     const row = (l, f, low, keep) => rows.push({ h: 42, keep, html: `<tr><td>${l}</td><td class="base">${FP.inr(pm[f])}</td>${R.map(r => `<td class="${cls(r)}">${FP.inr(r.m[f])}${diff(pm[f], r.m[f], low)}</td>`).join('')}</tr>` });
-    row('SIP needed a month', 'sip', 1, 5 * 42); row('You can invest a month', 'avail', 0); row('Gap a month', 'gap', 1); if (pm.spare >= 1 || R.some(r => r.m.spare >= 1)) row('Left over a month', 'spare', 0);   /* the result rows stay together */
+    row('SIP needed a month', 'sip', 1, 5 * 42); row('You can invest a month', 'avail', 0); row('Gap a month', 'gap', 1); const XT = [FP.scenExtra(d, st, {}, base), ...R.map(r => FP.scenExtra(d, st, r.sc, r.S))]; if (XT.some(x => x?.more)) rows.push({ h: 90, html: `<tr><td>Rest of the SIP adds to</td>${XT.map((x, i) => `<td class="${i ? cls(R[i - 1]) : 'base'}">${x?.more ? `${FP.cp.goalName({ name: x.name })}<span class="df">${FP.inr(x.amt)} a month: enough for ${E(FP.scenExtraTxt(x))}</span>` : '—'}</td>`).join('')}</tr>` });   /* the result rows stay together */
     rows.push({ h: 30, html: `<tr><td>Goals fully funded</td><td class="base">${pm.ok} of ${pm.n}</td>${R.map(r => `<td class="${cls(r)}">${r.m.ok} of ${r.m.n}</td>`).join('')}</tr>` });
     grp('How much of each goal is funded');
     G.forEach(g => rows.push({ h: 29, html: `<tr><td>${FP.cp.goalName(g)}</td><td class="base">${fp(g.funded)}</td>${R.map(r => `<td class="${cls(r)}">${r.by[g.name] ? fp(r.by[g.name].funded) : '—'}</td>`).join('')}</tr>` }));
