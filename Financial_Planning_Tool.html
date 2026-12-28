@@ -2969,39 +2969,41 @@ Move              = target − today; every change is shown (under ₹1,000 coun
     add('review', 'Every year', 'Review', `Review this plan once a year (next: ${FP.dmy(nx)}) or after any big change.`, 'action');
     const nChk = FP.PLAN.reduce((n, p) => n + (p.id === 'action' ? 0 : (FP.sec[p.id]?.checks?.(d, st) || []).filter(c => !(st.dismiss || {})[FP.checkKey({ ...c, sec: p.title })]).length), 0);
     if (nChk) add('chk', 'Now', 'Data', `Confirm ${nChk} data points with the client (see Data checks).`, null, true);
-    (st.act?.custom || []).forEach(c => out.push({ ...c, area: 'Added', custom: true }));
+    (st.act?.custom || []).forEach(c => out.push({ area: '', ...c, custom: true }));
     /* who does each step: Abundance (SIPs, switches, rebalancing, insurance, the yearly review) or You (money, goals, nominations, Will); changeable per step */
     const BY = { SIP: 'Abundance', Investments: 'Abundance', Protection: 'Abundance', Review: 'Abundance', Data: 'Abundance' }, SET = st.act?.by || {};
     out.forEach(x => { x.by = SET[x.id] || x.by || BY[x.area] || 'You'; });
+    const AR = st.act?.area || {}; out.forEach(x => { if (AR[x.id] != null) x.area = AR[x.id]; });   /* area chosen by you */
     /* wording you typed over a step (st.act.text) replaces the tool's; the tool's wording stays in x.auto to go back to */
-    const TX = st.act?.text || {}; out.forEach(x => { if (TX[x.id] != null) { x.auto = x.text; x.text = TX[x.id]; x.edited = true; } });
+    const TX = st.act?.text || {}; out.forEach(x => { if (TX[x.id] != null) { x.auto = x.text; x.text = TX[x.id]; x.edited = !x.custom; } });
     /* moved by you: which table (st.act.when), client or only-for-me (st.act.mine; data checks start in only-for-me), and the order (st.act.ord) */
     const WH = st.act?.when || {}, MINE = st.act?.mine || {}, ORD = st.act?.ord || [], pos = id => { const k = ORD.indexOf(id); return k < 0 ? 1e6 : k; };
     out.forEach((x, i) => { if (WHEN.includes(WH[x.id])) x.when = WH[x.id]; x.mine = !!(MINE[x.id] ?? x.mine ?? x.internal); x.internal = x.mine; x.i0 = i; });
     return out.sort((a, b) => pos(a.id) - pos(b.id) || a.i0 - b.i0);
   };
 
+  document.head.insertAdjacentHTML('beforeend', `<style>.acadd{margin-top:7px}select.rts.ar{width:122px}table.acts .arin{width:122px;height:30px;border:1px solid var(--green);border-radius:5px;padding:3px 6px;font:14px var(--fb)}
+table.acts .acnew{width:100%;height:34px;border:1px solid var(--green);border-radius:6px;padding:4px 9px;font:15px var(--fb);color:var(--ink);background:#fff}@media print{select.rts.ar{border:0;background:none;padding:0}}</style>`);
   FP.sec.action = {
     render(el, d, st) {
       const a = st.act || {}, done = a.done || {}, hide = a.hide || {}, all = FP.calc.act(d, st), L = all.filter(x => !hide[x.id]), nHid = all.length - L.length;
       const secNo = id => FP.PLAN.find(p => p.id === id)?.no;
       const mvOpt = x => `<select class="mv" data-mv="${FP.esc(x.id)}" title="Move to another table" aria-label="Move to">${[['c', 'For the client'], ['m', 'Only for me']].map(([k, l]) => `<optgroup label="${l}">${WHEN.map(w => `<option value="${k}|${w}"${(x.mine ? 'm' : 'c') === k && x.when === w ? ' selected' : ''}>${w}</option>`).join('')}</optgroup>`).join('')}</select>`;
+      const areas = [...new Set(['SIP', 'Investments', 'Goals', 'Safety', 'Protection', 'Loans', 'Estate', 'Tax', 'Review', 'Data', ...all.map(x => x.area)])].filter(Boolean);
+      const arOpt = (v, at) => `<select class="rts ar" ${at} aria-label="Area" title="Change the area">${v ? '' : '<option value="" selected>Choose</option>'}${areas.map(k => `<option${k === v ? ' selected' : ''}>${FP.esc(k)}</option>`).join('')}<option value="+">Type your own…</option></select>`;
       const row = x => `<tr class="${done[x.id] ? 'done' : ''}" data-k="${FP.esc(x.id)}"><td class="noprint drag" draggable="true" title="Drag to reorder, or into another table">⠿</td><td class="c"><input type="checkbox" data-done="${FP.esc(x.id)}" ${done[x.id] ? 'checked' : ''} aria-label="Done"></td>
-          <td><div class="actx" contenteditable="true" spellcheck="false" data-ed="${FP.esc(x.id)}" title="Click to edit this step">${FP.esc(x.text)}</div>${x.edited ? `<span class="note noprint">Edited · <button class="link" data-unedit="${FP.esc(x.id)}">use the tool's wording</button> (it updates when the numbers change)</span>` : ''}</td><td><select class="rts" data-by="${FP.esc(x.id)}" aria-label="Who does this">${['Abundance', 'You'].map(b => `<option${x.by === b ? ' selected' : ''}>${b}</option>`).join('')}</select></td><td style="white-space:nowrap">${x.area}${x.sec && secNo(x.sec) && x.sec !== 'action' ? `<span class="note noprint"><a href="#${x.sec}">Section&nbsp;${secNo(x.sec)}</a></span>` : ''}</td>
+          <td><div class="actx" contenteditable="true" spellcheck="false" data-ed="${FP.esc(x.id)}" title="Click to edit this step">${FP.esc(x.text)}</div>${x.edited ? `<span class="note noprint">Edited · <button class="link" data-unedit="${FP.esc(x.id)}">use the tool's wording</button> (it updates when the numbers change)</span>` : ''}</td><td><select class="rts" data-by="${FP.esc(x.id)}" aria-label="Who does this">${['Abundance', 'You'].map(b => `<option${x.by === b ? ' selected' : ''}>${b}</option>`).join('')}</select></td><td style="white-space:nowrap">${arOpt(x.area, `data-ar="${FP.esc(x.id)}"`)}${x.sec && secNo(x.sec) && x.sec !== 'action' ? `<span class="note noprint"><a href="#${x.sec}">Section&nbsp;${secNo(x.sec)}</a></span>` : ''}</td>
           <td class="noprint" style="white-space:nowrap">${mvOpt(x)}<button class="link" data-hide="${FP.esc(x.id)}" title="${x.custom ? 'Delete step' : 'Hide step'}" style="text-decoration:none;margin-left:6px">✕</button></td></tr>`;
       const tables = mine => WHEN.map(w => { const R = L.filter(x => x.when === w && x.mine === mine);
         return `<div class="actg${R.length ? '' : ' empty noprint'}"><h3>${w}</h3><div class="tbl"><table class="acts" data-when="${w}" data-mine="${mine ? 1 : 0}"><thead><tr><th class="w1 noprint" data-nosort></th><th class="w1" data-nosort>Done</th><th data-nosort>What to do</th><th class="w1" data-nosort>By</th><th class="w1" data-nosort>Area</th><th class="w1 noprint" data-nosort>Move</th></tr></thead><tbody>
-        ${R.map(row).join('') || `<tr class="ph"><td colspan="6">Drag a step here</td></tr>`}</tbody></table></div></div>`; }).join('');
+        ${R.map(row).join('') || `<tr class="ph"><td colspan="6">No steps yet</td></tr>`}</tbody></table></div><button class="addgoal acadd noprint" data-addst>+ Add step</button></div>`; }).join('');
       const nMine = L.filter(x => x.mine).length;
       el.innerHTML = `
       <div class="kpis">${FP.kpi('Steps', `${L.filter(x => !x.internal).length}`, `${L.filter(x => done[x.id] && !x.internal).length} done`, 1)}${WHEN.slice(0, 3).map(w => FP.kpi(w, String(L.filter(x => x.when === w && !x.internal).length), 'steps')).join('')}</div>
       
       <div class="actsec">${tables(false)}</div>
       <div class="actmine noprint"><div class="amh"><b>🔒 Only for me</b><span>${nMine} step${nMine === 1 ? '' : 's'} · for your follow-up; not shown to the client or in the PDF</span></div>${tables(true)}</div>
-      <div class="noprint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px">
-        <select id="acFor" aria-label="Who sees this"><option value="c">For the client</option><option value="m">Only for me</option></select><select id="acWhen">${WHEN.map(w => `<option>${w}</option>`).join('')}</select><select id="acBy" aria-label="Who does this"><option>You</option><option>Abundance</option></select>
-        <input id="acText" type="text" placeholder="Add your own step, e.g. Close the old ULIP after Mar 2027" style="flex:1;min-width:240px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:15px var(--fb)">
-        <button class="bt" id="acAdd">Add step</button>${nHid ? `<button class="link" id="acShow">Show ${nHid} hidden</button>` : ''}</div>
+      ${nHid ? `<div class="noprint" style="margin-top:12px"><button class="link" id="acShow">Show ${nHid} hidden</button></div>` : ''}
       <div class="disc"><h3>Important</h3>
         <p>This plan is based on the information you shared with us and on assumed returns and inflation, which are not guaranteed. Actual results will differ. Figures are rounded. Please review the plan at least once a year, or whenever your income, family or goals change.</p>
         ${a.amfi ? '<p><b>Mutual Fund investments are subject to market risks, read all scheme related documents carefully.</b></p>' : ''}
@@ -3009,7 +3011,23 @@ Move              = target − today; every change is shown (under ₹1,000 coun
       const upd = fn => FP.set(s => { s.act = { done: {}, hide: {}, custom: [], ...(s.act || {}) }; fn(s.act); });
       el.querySelectorAll('[data-done]').forEach(c => c.onchange = () => upd(x => { x.done = { ...x.done, [c.dataset.done]: c.checked }; }));
       el.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => upd(x => { const id = b.dataset.hide; if (x.custom.some(c => c.id === id)) x.custom = x.custom.filter(c => c.id !== id); else x.hide = { ...x.hide, [id]: true }; }));
-      el.querySelector('#acAdd').onclick = () => { const t = el.querySelector('#acText').value.trim(); if (!t) return el.querySelector('#acText').focus(); upd(x => { x.custom = [...x.custom, { id: 'c' + Date.now(), when: el.querySelector('#acWhen').value, by: el.querySelector('#acBy').value, text: t, mine: el.querySelector('#acFor').value === 'm' }]; }); };
+      /* area list: "Type your own" swaps the list for a box */
+      const areaPick = (s, done) => { s.onchange = () => { if (s.value !== '+') return done(s.value); const i = document.createElement('input'); i.type = 'text'; i.className = 'arin'; i.maxLength = 24; i.placeholder = 'Area'; i.setAttribute('aria-label', 'Area');
+        let off = false; const fin = () => { if (off) return; off = true; const v = i.value.trim(); if (v) done(v, i); else { s.selectedIndex = Math.max([...s.options].findIndex(o => o.defaultSelected), 0); i.replaceWith(s); } };
+        i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); fin(); } else if (e.key === 'Escape') { e.stopPropagation(); i.value = ''; fin(); } }; i.onblur = fin; s.replaceWith(i); i.focus(); }; };
+      el.querySelectorAll('[data-ar]').forEach(s => { const id = s.dataset.ar; areaPick(s, v => upd(x => { if (x.custom.some(z => z.id === id)) x.custom = x.custom.map(z => z.id === id ? { ...z, area: v } : z); else x.area = { ...(x.area || {}), [id]: v }; })); });
+      /* "+ Add step" under a table opens a new row in it. Enter saves and opens the next one; leaving the row saves it; empty = cancelled */
+      const addRow = b => { const tb = b.closest('.actg').querySelector('table.acts'), when = tb.dataset.when, mine = tb.dataset.mine === '1', body = tb.tBodies[0]; if (body.querySelector('tr.nw')) return body.querySelector('.acnew').focus();
+        body.querySelector('tr.ph')?.remove(); const r = document.createElement('tr'); r.className = 'nw noprint';
+        r.innerHTML = `<td></td><td></td><td><input class="acnew" type="text" placeholder="Type the step, then press Enter" aria-label="New step"></td><td><select class="rts nby" aria-label="Who does this"><option>You</option><option>Abundance</option></select></td><td>${arOpt('', '')}</td><td><button class="link" data-cx title="Cancel" style="text-decoration:none">✕</button></td>`;
+        body.appendChild(r); const t = r.querySelector('.acnew'); let area = '', over = false; const close = () => { over = true; r.remove(); if (!body.rows.length) body.innerHTML = '<tr class="ph"><td colspan="6">No steps yet</td></tr>'; };
+        const save = again => { if (over) return; const v = t.value.trim(); if (!v) return close(); over = true; FP._acNext = again ? `${when}|${mine ? 1 : 0}` : null; const by = r.querySelector('.nby').value; upd(x => { x.custom = [...x.custom, { id: 'c' + Date.now(), when, by, text: v, area, mine }]; }); };
+        areaPick(r.querySelector('.ar'), (v, i) => { area = v; if (i) { const s = document.createElement('span'); s.textContent = v; i.replaceWith(s); } t.focus(); });
+        t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); save(true); } else if (e.key === 'Escape') close(); };
+        r.querySelector('[data-cx]').onmousedown = e => { e.preventDefault(); close(); };
+        r.addEventListener('focusout', () => setTimeout(() => { if (!over && r.isConnected && !r.contains(document.activeElement)) save(false); }, 0)); t.focus(); };
+      el.querySelectorAll('[data-addst]').forEach(b => b.onclick = () => addRow(b));
+      if (FP._acNext) { const [w, m] = FP._acNext.split('|'); FP._acNext = null; const tb = el.querySelector(`table.acts[data-when="${w}"][data-mine="${m}"]`); setTimeout(() => { if (tb?.isConnected) addRow(tb.closest('.actg').querySelector('[data-addst]')); }, 0); }
       /* moving steps: save every table's rows (order, table, client / only-for-me) */
       const saveOrder = () => upd(x => { const ord = [], when = { ...(x.when || {}) }, mine = { ...(x.mine || {}) };
         el.querySelectorAll('table.acts').forEach(tb => tb.querySelectorAll('tr[data-k]').forEach(r => { const id = r.dataset.k; ord.push(id); when[id] = tb.dataset.when; mine[id] = tb.dataset.mine === '1'; }));
@@ -3026,10 +3044,9 @@ Move              = target − today; every change is shown (under ₹1,000 coun
         tb.addEventListener('drop', e => { if (!dr) return; e.preventDefault(); dr.classList.remove('dg'); dr = null; saveOrder(); }); });
       el.querySelectorAll('[data-ed]').forEach(c => { c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); c.blur(); } });
         c.addEventListener('blur', () => { const id = c.dataset.ed, t = c.innerText.replace(/\s+/g, ' ').trim(), it = all.find(x => x.id === id), auto = it?.auto ?? it?.text;
-          if (t === (it?.text || '')) return; upd(x => { x.text = { ...(x.text || {}) }; if (!t || t === auto) delete x.text[id]; else x.text[id] = t; }); }); });
+          if (t === (it?.text || '')) return; upd(x => { if (it?.custom) { if (t) { x.custom = x.custom.map(z => z.id === id ? { ...z, text: t } : z); if (x.text) { x.text = { ...x.text }; delete x.text[id]; } } return; } x.text = { ...(x.text || {}) }; if (!t || t === auto) delete x.text[id]; else x.text[id] = t; }); }); });
       el.querySelectorAll('[data-unedit]').forEach(b => b.onclick = () => upd(x => { x.text = { ...(x.text || {}) }; delete x.text[b.dataset.unedit]; }));
       el.querySelectorAll('[data-by]').forEach(c => c.onchange = () => upd(x => { x.by = { ...(x.by || {}), [c.dataset.by]: c.value }; }));
-      el.querySelector('#acText').onkeydown = e => { if (e.key === 'Enter') el.querySelector('#acAdd').click(); };
       el.querySelector('#acShow')?.addEventListener('click', () => upd(x => { x.hide = {}; }));
       el.querySelector('#acAmfi').onchange = e => upd(x => { x.amfi = e.target.checked; });
     }
