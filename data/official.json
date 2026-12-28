@@ -1,10 +1,129 @@
 {
- "updated": "2026-12-28T10:25:39Z",
+ "updated": "2026-12-28T20:53:45Z",
  "items": [
   {
    "src": "RBI",
-   "title": "Overseas Direct Investment for October 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64258",
+   "title": "RBI releases ‘Statistical Tables Relating to Banks in India: 2025-26’",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64264",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Report on Trend and Progress of Banking in India 2025-26",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64263",
+   "date": "2026-12-28",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 - Innovative Co-operative Urban Bank Limited, New Delhi - Extension of Period",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64262",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Corrigendum to Circular on Listing of further issue of Solara Active Pharma Sciences Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78248.pdf",
+   "date": "2026-12-28",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Revised list of Cross Margin Eligible Exchange Traded Funds (ETFs)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78247.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78245.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011.",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78244.zip",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Mandatory DOB/DOI Validation for UCC/FATCA in Non-Demat transactions",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78243.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Introduction of Futures & Options Contracts on Seven Individual Securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78242.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78239.zip",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78238.zip",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78237.pdf",
+   "date": "2026-12-28",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Eco Fuel Systems (India) Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78236.zip",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability ISIF Sector Rotation Long Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78234.pdf",
+   "date": "2026-12-28",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78233.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78232.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issue of Solara Active Pharma Sciences Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78230.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "List of Securities Moving to Stage I of Graded Surveillance Measure (GSM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78227.pdf",
    "date": "2026-12-28",
    "important": false
   },
@@ -16,18 +135,32 @@
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64256",
-   "date": "2026-12-25",
+   "src": "NSE",
+   "title": "Revised ratios for conversion of USDINR 1 million equivalent",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78225.pdf",
+   "date": "2026-12-28",
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "RBI Bulletin – December 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64254",
-   "date": "2026-12-24",
-   "important": true
+   "src": "NSE",
+   "title": "Availability of Shriram Large & Mid Cap Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78224.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Face Value Split - Stylam Industries Limited (STYLAMIND)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78208.pdf",
+   "date": "2026-12-28",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Change in the Expiry date and Maturity date of Contracts",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CD78193.pdf",
+   "date": "2026-12-28",
+   "important": false
   },
   {
    "src": "RBI",
@@ -149,8 +282,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   1,
-   1
+   24,
+   21
   ]
  },
  "errors": []
