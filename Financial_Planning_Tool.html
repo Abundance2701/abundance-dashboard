@@ -364,10 +364,12 @@ FP.evalExpr = t => { let i = 0; const pk = () => t[i];
   const mul = () => { let v = atom(); while (pk() === '*' || pk() === '/') { const o = t[i++], r = atom(); v = o === '*' ? v * r : v / r; } return v; };
   const add = () => { let v = mul(); while (pk() === '+' || pk() === '-') { const o = t[i++], r = mul(); v = o === '+' ? v + r : v - r; } return v; };
   const v = add(); if (i < t.length) throw 0; return v; };
+/* Health cover can be "Unlimited" instead of an amount (typed in Client data or in the Excel) */
+FP.isUnl = v => typeof v === 'string' && /unlimited|no\s*limit/i.test(v);
 FP.num = s => { const t = String(s ?? '').replace(/[₹,\s]/g, '').replace(/^=/, ''); if (!t) return 0; try { const v = FP.evalExpr(t); if (isFinite(v)) return v; } catch (e) { } const v = parseFloat(t.replace(/[^\d.-]/g, '')); return isFinite(v) ? v : 0; };
 /* Money inputs anywhere: plain number while editing, ₹ Indian format otherwise */
 document.addEventListener('focusin', e => { const x = e.target; if (x.classList?.contains('money')) { x.value = x.dataset.raw ?? FP.num(x.value); setTimeout(() => x.select(), 0); } });
-document.addEventListener('focusout', e => { const x = e.target; if (x.classList?.contains('money')) { x.dataset.raw = FP.num(x.value); x.value = FP.inrx(x.dataset.raw); } });
+document.addEventListener('focusout', e => { const x = e.target; if (x.classList?.contains('money')) { if (x.dataset.k === 'health' && FP.isUnl(x.value)) { x.value = 'Unlimited'; return; } x.dataset.raw = FP.num(x.value); x.value = FP.inrx(x.dataset.raw); } });
 FP.pct = (v, d = 1) => isFinite(v) ? (v * 100).toFixed(d) + '%' : '—';
 FP.dmy = dt => dt ? [dt.getDate(), dt.getMonth() + 1, dt.getFullYear()].map((x, i) => i < 2 ? String(x).padStart(2, '0') : x).join('/') : '—';
 FP.COLORS = ['#1E7A46', '#D99A1A', '#2F86BC', '#A3502F', '#7D8F3A', '#8A5FA0', '#2A8C82'];
@@ -418,7 +420,7 @@ FP.parse = wb => {
   const items = (s, a, b, cL, cM, cY, cN) => rows(a, b).map(r => ({ row: r, label: t(s, cL + r), m: n(s, cM + r), y: cY ? n(s, cY + r) : 0, note: [t(s, cN[0] + r), cN[1] ? t(s, cN[1] + r) : ''].filter(x => x && isNaN(+x)).join(' · ') }))
     .filter(x => x.label || x.m || x.y).map(x => ({ ...x, label: x.label || 'Other' }));
   const life = rows(10, 30).filter(r => t(IN, 'C' + r)).map(r => ({ row: r, type: r < 19 ? 'Traditional' : r < 27 ? 'ULIP' : 'Term', company: t(IN, 'C' + r), insured: t(IN, 'D' + r), sa: n(IN, 'I' + r), prem: n(IN, 'J' + r), mode: t(IN, 'K' + r), annual: n(IN, 'T' + r) || n(IN, 'J' + r), maturity: n(IN, 'Q' + r) || null, note: t(IN, 'R' + r) }));
-  const pol = (rs, kind) => rs.filter(r => t(IN, 'C' + r)).map(r => ({ row: r, kind, company: t(IN, 'C' + r), type: t(IN, 'E' + r), prem: n(IN, 'L' + r) || n(IN, 'I' + r), cover: n(IN, 'N' + r), note: t(IN, 'K' + r) }));
+  const pol = (rs, kind) => rs.filter(r => t(IN, 'C' + r)).map(r => ({ row: r, kind, company: t(IN, 'C' + r), type: t(IN, 'E' + r), prem: n(IN, 'L' + r) || n(IN, 'I' + r), cover: kind === 'Health' && FP.isUnl(t(IN, 'N' + r)) ? 'Unlimited' : n(IN, 'N' + r), note: t(IN, 'K' + r) }));
   const loans = rows(10, 35).filter(r => n(LD, 'H' + r) || n(LD, 'I' + r)).map(r => { const rate = n(LD, 'J' + r); return { row: r, desc: t(LD, 'B' + r), inst: t(LD, 'C' + r), startYear: n(LD, 'F' + r) || null, initial: n(LD, 'G' + r), out: n(LD, 'H' + r), emi: n(LD, 'I' + r), rate: rate > 1 ? rate / 100 : rate, closeYear: n(LD, 'M' + r) || null }; });
   const self = person('C', 'C', 'D', 'E');
   /* "Target Retirement Year" row: found by its label (self's year under the self column, spouse's under the spouse column); C39 as before if the label isn't found */
@@ -1430,6 +1432,17 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     return { goals, inflows, future, nowGap, avail, availCalc, epfIn, step, reserved, resTot, cur: CS, curTot: sum(CS, 'amt'), curBy, req: sum(future, 'req') + resTot, alloc: sum(future, 'alloc') + resTot, short: sum(future, 'short'), nowShort: sum(nowGap, 'gap'), left: Math.max(left, 0), cf };
   };
 
+  /* Who invests: the monthly SIP split between husband and wife. Default = in proportion to each one's take-home income
+     (all rows tagged (Self) and (Spouse) in Cash flow); st.sipShare = Self's % when typed in. The two amounts are in
+     ₹1,000s and always add up to the total. null = only one of them invests, or a single client. */
+  FP.sipInc = d => { const own = w => d.inflows.filter(x => new RegExp(`\\(${w}\\)`, 'i').test(x.label)).reduce((t, x) => t + (x.y > 0 ? x.y / 12 : x.m || 0), 0); return { self: own('Self'), spouse: own('Spouse') }; };
+  FP.sipSplit = (d, st, S) => { if (!d.self || !d.spouse) return null; const inc = FP.sipInc(d), tv = parseFloat(st.sipShare), typed = isFinite(tv), all = inc.self + inc.spouse;
+    const sh = typed ? Math.min(Math.max(tv / 100, 0), 1) : all > 0 ? inc.self / all : null; if (sh == null) return null;
+    const total = FP.up(S.alloc), stp = total < 1e4 ? 100 : 1000, a = Math.min(Math.round(total * sh / stp) * stp, total), b = total - a;
+    let pa = total ? Math.round(a / total * 100) : 0; if (a > 0 && b > 0) pa = Math.min(Math.max(pa, 1), 99);
+    const f = p => String(p.first || '').trim() || FP.pFirst(p); let n1 = f(d.self) || 'Self', n2 = f(d.spouse) || 'Spouse'; if (n1.toLowerCase() === n2.toLowerCase()) { const l1 = String(d.self.name || '').trim(), l2 = String(d.spouse.name || '').trim(); [n1, n2] = l1 && l2 && l1.toLowerCase() !== l2.toLowerCase() ? [l1, l2] : [n1 + ' (Self)', n2 + ' (Spouse)']; }
+    return { typed, sh, inc, total, both: a > 0 && b > 0, people: [{ who: 'Self', name: n1, amt: a, pct: pa }, { who: 'Spouse', name: n2, amt: b, pct: 100 - pa }] }; };
+
   /* ---------- "How is this worked out?" Click a number with a dotted underline: a plain statement of the inputs, rates and formula.
      FP.WHY[key] holds the text; cells carry data-why="key". ---------- */
   /* ---------- Current SIPs: one or more BSE StAR MF XSIP registration reports (XISIPREGRPT*.xlsx) ---------- */
@@ -1581,7 +1594,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
   FP.sec.sip = {
     render(el, d, st) {
       const S = FP.calc.sip(d, st), F = S.future, PR = { High: 0, Medium: 1, Low: 2 }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const sp = FP.pct(FP.rate('stepUp'), 1);
+      const sp = FP.pct(FP.rate('stepUp'), 1), SS = FP.sipSplit(d, st, S), couple = d.self && d.spouse, n1 = couple ? FP.esc(SS ? SS.people[0].name : FP.pFirst(d.self) || 'Self') : '';
       el.innerHTML = `
       <div class="noprint" style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end">
         <label class="switch">SIP type <span class="segbtn">${[['step', `Step-up (${sp} a year)`], ['flat', 'Flat']].map(([k, l]) => `<button data-sm="${k}" aria-pressed="${(st.sipMode || 'step') === k}">${l}</button>`).join('')}</span></label>
@@ -1592,6 +1605,10 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
         ${FP.kpi('Can invest now', FP.inr(S.avail), 'Per month, from current SIPs and surplus')}
         ${FP.kpi(S.short > 0 ? 'Monthly shortfall' : 'Left over each month', FP.inr(S.short > 0 ? S.short : S.left), S.short > 0 ? 'Section 6 shows the income needed to close it' : 'Can go to new goals or step up faster')}
         ${FP.kpi('Goals fully on track', `${F.filter(g => g.short < 1).length} of ${F.length}`)}</div>
+      ${couple ? `<div id="sipWho" style="display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px">
+        <b>Who invests</b>${SS && !SS.total ? '<span class="hint">Nothing to invest yet.</span>' : SS ? `<span>Total SIP <b>${FP.inrx(SS.total)}</b></span>${SS.people.map(p => `<span>${FP.esc(p.name)} <b>${FP.inrx(p.amt)}</b> <span class="hint">${p.pct}%</span></span>`).join('')}` : '<span class="hint">Neither income is marked (Self) or (Spouse) in Cash flow. Type a share to split the SIP.</span>'}
+        <label class="noprint" style="font-size:13px;color:var(--muted)">${n1}'s share % <input id="sipShare" type="text" inputmode="decimal" style="border:1px solid var(--line);border-radius:6px;padding:5px 7px;width:64px" value="${SS ? +(SS.sh * 100).toFixed(1) : ''}"></label>
+        <span class="hint noprint">${SS ? SS.typed ? 'Share typed in. <button class="link" id="sipShareReset">Use take-home incomes</button>' : `In proportion to take-home income: ${FP.inrx(SS.inc.self)} and ${FP.inrx(SS.inc.spouse)} a month.` : ''}</span></div>` : ''}
       ${S.nowGap.length ? `<div class="callout"><b>${FP.short(S.nowShort)} is needed now and isn't covered by existing investments.</b> A SIP can't build this in time; use the bonus or surplus, or move the goal:<ul style="margin:6px 0 0;padding-left:18px">${S.nowGap.map(g => `<li>${FP.esc(FP.gname(g.name))}: ${FP.short(g.gap)}${g.feeNow ? ' (for the first fees; the SIP pays the rest)' : ''}</li>`).join('')}</ul></div>` : ''}
       
       ${FP.curSipPanel(S, d, st)}
@@ -1605,6 +1622,8 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
         <tr class="tot"><td class="noprint"></td><td colspan="5">Total</td><td class="n">${FP.inr(S.req)}</td><td class="n">${FP.inr(S.alloc)}</td><td class="n">${FP.inr(S.short)}</td><td class="n">${FP.pct(S.req ? S.alloc / S.req : 1, 0)}</td></tr></tbody></table></div>
         </div>`;
       el.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => FP.set(s => s.sipMode = b.dataset.sm));
+      const shI = el.querySelector('#sipShare'); if (shI) shI.onchange = e => { const t = e.target.value.trim().replace(/\s*%$/, ''); if (t !== '' && !(/^\d+(\.\d+)?$/.test(t) && +t <= 100)) { FP.toast('Type a share from 0 to 100, such as 60'); e.target.value = e.target.defaultValue; return; } FP.set(s => { if (t === '') delete s.sipShare; else s.sipShare = +t; }); };
+      el.querySelector('#sipShareReset')?.addEventListener('click', () => FP.set(s => { delete s.sipShare; }));
       el.querySelector('#sipAvail').onchange = e => FP.set(s => s.sipAvail = FP.num(e.target.value));
       /* rows are in the order SIPs are given out: sorting by a column, or dragging ⠿, sets that order */
       const sT = el.querySelector('#sipTbl'); FP.clearSort?.(sT);
@@ -1698,9 +1717,9 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       ${rows.map((r, i) => { const o = orig(k, r, i); return `<tr class="${flash === k + ':' + i ? 'flash' : ''}${o ? '' : ' new'}" data-row="${k}:${i}"><td class="drag" draggable="true" title="Drag to move this row" aria-label="Drag to move">⠿</td><td><input type="checkbox" class="sel" data-sel="${k}:${i}" ${SEL.has(k + ':' + i) ? 'checked' : ''} aria-label="Select row for total"></td>${L.f.map(f => {
         const v = r[f[0]], changed = o && String(o[f[0]] ?? '') !== String(v ?? ''), id = `e_${k}_${i}_${f[0]}`;
         const ctl = f[2].startsWith('s:') ? `<select id="${id}" data-k="${k}" data-i="${i}" data-f="${f[0]}">${f[2].slice(2).split('|').map(x => `<option${x === v ? ' selected' : ''}>${x}</option>`).join('')}</select>`
-          : f[2] === NUM ? `<input id="${id}" data-k="${k}" data-i="${i}" data-f="${f[0]}" type="text" inputmode="decimal" class="n money" data-raw="${v || 0}" value="${FP.inrx(v || 0)}">`
+          : f[2] === NUM ? `<input id="${id}" data-k="${k}" data-i="${i}" data-f="${f[0]}" type="text" inputmode="decimal" class="n money" data-raw="${v || 0}" value="${FP.isUnl(v) ? 'Unlimited' : FP.inrx(v || 0)}"${k === 'health' && f[0] === 'cover' ? ' title="Type an amount, or Unlimited"' : ''}>`
           : `<input id="${id}" data-k="${k}" data-i="${i}" data-f="${f[0]}" type="${f[2] === TXT ? 'text' : 'number'}" step="any" value="${FP.esc(show(f, v))}" class="${f[2] === TXT ? '' : 'n'}"${f[2] === TXT && v ? ` title="${FP.esc(v)}"` : ''}>`;
-        return `<td class="${changed ? 'chg' : ''}">${ctl}${changed ? `<span class="was">Excel: ${FP.esc(f[2] === TXT ? (o[f[0]] || '(blank)') : f[2] === PCT ? FP.pct(o[f[0]], 2) : f[2] === YR ? (o[f[0]] || '(blank)') : FP.inrx(o[f[0]]))}</span>` : ''}</td>`;
+        return `<td class="${changed ? 'chg' : ''}">${ctl}${changed ? `<span class="was">Excel: ${FP.esc(f[2] === TXT ? (o[f[0]] || '(blank)') : f[2] === PCT ? FP.pct(o[f[0]], 2) : f[2] === YR ? (o[f[0]] || '(blank)') : FP.isUnl(o[f[0]]) ? 'Unlimited' : FP.inrx(o[f[0]]))}</span>` : ''}</td>`;
       }).join('')}<td><button class="link" data-del="${k}" data-i="${i}" aria-label="Delete row">Remove</button></td></tr>`; }).join('')}
       ${['assets', 'liabs', 'inflows', 'outflows'].includes(k) ? `<tr class="tot"><td></td><td></td>${L.f.map((f, j) => `<td class="${f[2] === NUM ? 'n' : ''}">${j === 0 ? 'Total' : f[2] === NUM ? FP.inrx(rows.reduce((a, r) => a + (+r[f[0]] || 0), 0)) : ''}</td>`).join('')}<td></td></tr>` : ''}
       </tbody></table></div><button class="link" data-add="${k}">+ Add row</button>`;
@@ -1721,6 +1740,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     box.querySelectorAll('[data-f]').forEach(x => x.onchange = () => {
       const { k, i, f } = x.dataset, def = LISTS[k].f.find(z => z[0] === f);
       let v = def[2] === TXT || def[2].startsWith('s:') ? x.value : def[2] === NUM ? FP.num(x.value) : x.value === '' ? (def[2] === YR ? null : 0) : +x.value; if (def[2] === PCT) v = v / 100;
+      if (k === 'health' && f === 'cover' && FP.isUnl(x.value)) v = 'Unlimited';
       flash = k + ':' + i;
       edit(k, a => { a[i][f] = v; if (k === 'inflows' || k === 'outflows') { if (f === 'm') a[i].y = v * 12; if (f === 'y') a[i].m = v / 12; } if (k === 'goals' && f === 'name') a[i].type = FP.gtype(v); });
     });
@@ -2612,13 +2632,13 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
       const recCalc = up(Math.max(hlv, needs)), ov = +(o.recOv || {})[w] || 0, rec = ov > 0 ? ov : recCalc;
       return { recCalc, recSet: ov > 0, show: E > 0 || ov > 0, w, name: p.name, first: p.first || p.name, age: FP.age(p.dob), ry: o['ry' + w] || ry, paidUp, E, N, yrs, share, pols, have, hlv, needs, livPV, liv, rec, gap: Math.max(rec - have, 0), stated: w === 'Self' ? d.other.lifeSelf : d.other.lifeSpouse };
     });
-    const members = [d.self, d.spouse].filter(Boolean).length + kids, hCover = d.health.reduce((s, x) => s + (x.cover || 0), 0);
+    const members = [d.self, d.spouse].filter(Boolean).length + kids, hCover = d.health.reduce((s, x) => s + (+x.cover || 0), 0), hUnlP = d.health.some(x => FP.isUnl(x.cover)), hUnl = hUnlP || !!o.hUnl;   /* unlimited cover: from a policy, or ticked here */
     const hRecCalc = Math.max(o.healthMin, o.healthPer * members), hSet = +o.hRecOv > 0, hRec = hSet ? +o.hRecOv : hRecCalc, extra = d.general || [];
     const has = re => extra.filter(x => re.test(x.type + ' ' + x.kind + ' ' + x.company)).reduce((s, x) => s + (x.cover || 0), 0);
     const review = d.life.filter(x => x.type !== 'Term' && x.annual > 0 && x.sa < 10 * x.annual).map(x => ({ ...x, why: `Cover is only ${(x.sa / x.annual).toFixed(1)}× the yearly premium` }))
       .concat(d.life.filter(x => /stop/i.test(x.mode)).map(x => ({ ...x, why: 'Premiums stopped: check paid-up value and whether cover still runs' })));
     const earners = people.filter(p => p.E > 0);
-    return { o, people, earners, lifeP: people.filter(p => p.show), members, hCover, hRec, hRecCalc, hSet, hGap: Math.max(hRec - hCover, 0), pa: has(/accident|\bpa\b/i), ci: has(/critical|\bci\b/i), paRec: o.paBy === 'amt' ? up(o.paAmt) : up(earners.reduce((s, p) => s + p.E, 0) * o.pa), ciRec: o.ciBy === 'amt' ? up(o.ciAmt) : up(earners.reduce((s, p) => s + p.E, 0) * o.ci), review, parents: d.others.length, loans, goalGap, spare };
+    return { o, people, earners, lifeP: people.filter(p => p.show), members, hCover, hRec, hRecCalc, hSet, hUnl, hUnlP, hHave: hUnl ? 'Unlimited' : FP.short(hCover), hGap: hUnl ? 0 : Math.max(hRec - hCover, 0), pa: has(/accident|\bpa\b/i), ci: has(/critical|\bci\b/i), paRec: o.paBy === 'amt' ? up(o.paAmt) : up(earners.reduce((s, p) => s + p.E, 0) * o.pa), ciRec: o.ciBy === 'amt' ? up(o.ciAmt) : up(earners.reduce((s, p) => s + p.E, 0) * o.ci), review, parents: d.others.length, loans, goalGap, spare };
   };
 
   FP.sec.insurance = {
@@ -2634,7 +2654,7 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
       const ovCell = (k, v, calc, set) => `<td class="n ovc"><span class="ovv">${FP.inr(v)}</span><button class="link ovb noprint" data-ovk="${k}" title="Type your own figure" aria-label="Type your own figure">✎</button>${set ? `<span class="note ovn">Your figure<br><button class="link" data-ovr="${k}">Use calculated ${FP.short(calc)}</button></span>` : ''}</td>`;
       el.innerHTML = `
       <div class="kpis">${life.filter(p => p.show).map(p => FP.kpi(`Life cover · ${FP.esc(p.first)}`, FP.short(p.rec), p.gap > 0 ? `Has ${FP.short(p.have)} · add ${FP.short(p.gap)}` : `Has ${FP.short(p.have)} · enough`, 1)).join('')}
-        ${FP.kpi('Health cover', FP.short(C.hRec), C.hGap > 0 ? `Has ${FP.short(C.hCover)} · add ${FP.short(C.hGap)}` : `Has ${FP.short(C.hCover)} · enough`)}</div>
+        ${FP.kpi('Health cover', FP.short(C.hRec), C.hGap > 0 ? `Has ${C.hHave} · add ${FP.short(C.hGap)}` : `Has ${C.hUnl ? 'unlimited cover' : C.hHave} · enough`)}</div>
       <div class="grid2">
         <div><h3>Life cover: needed vs held</h3><div class="chartbox" style="height:${Math.max(150, life.length * 70 + 50)}px"><canvas id="insBar" role="img" aria-label="Life and health cover needed against cover held"></canvas></div>
           ${FP.legend(['Cover held', 'Cover to add'], null, ['#1E7A46', '#A3502F'])}</div>
@@ -2657,9 +2677,9 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
         <div><h3>Health cover</h3><div class="tbl"><table><tbody>
           <tr data-k="members"><td>Family members to cover</td><td class="n">${C.members}</td></tr>
           <tr data-k="hrec"><td>Recommended family floater<span class="note">${FP.short(o.healthPer)} a person, at least ${FP.short(o.healthMin)}</span></td>${ovCell('health', C.hRec, C.hRecCalc, C.hSet)}</tr>
-          <tr data-k="hhave"><td>Cover held now${d.health.length ? `<span class="note">${d.health.map(x => `${FP.esc(x.company)} · ${FP.esc(x.type)}`).join('; ')}</span>` : ''}</td><td class="n">${FP.inr(C.hCover)}</td></tr>
+          <tr data-k="hhave"><td>Cover held now${d.health.length ? `<span class="note">${d.health.map(x => `${FP.esc(x.company)} · ${FP.esc(x.type)}`).join('; ')}</span>` : ''}</td><td class="n">${C.hUnl ? '<b>Unlimited</b>' : FP.inr(C.hCover)}<label class="chk noprint" style="display:block;font-size:12.5px;margin-top:3px"${C.hUnlP ? ' title="Set in Client data, Insurance"' : ''}><input type="checkbox" data-iob="hUnl"${C.hUnl ? ' checked' : ''}${C.hUnlP ? ' disabled' : ''}> Unlimited</label></td></tr>
           <tr class="tot"><td>To add</td><td class="n">${C.hGap ? FP.inr(C.hGap) : 'None'}</td></tr></tbody></table></div>
-          <p class="hint">${C.hGap ? 'A super top-up is usually the cheapest way to add this.' : 'Cover is in line with the family size.'}${C.parents ? ' Parents are best covered by a separate policy, so their claims don\'t use up the family cover.' : ''}</p></div>
+          <p class="hint">${C.hGap ? 'A super top-up is usually the cheapest way to add this.' : C.hUnl ? 'The policy has no upper limit, so nothing to add.' : 'Cover is in line with the family size.'}${C.parents ? ' Parents are best covered by a separate policy, so their claims don\'t use up the family cover.' : ''}</p></div>
         <div><h3>Accident and critical illness</h3><div class="tbl"><table><thead><tr><th data-nosort>Cover</th><th class="n" data-nosort>Suggested</th><th class="n" data-nosort>Held</th></tr></thead><tbody>
           <tr data-k="pa"><td>Personal accident<span class="note">${o.paBy === 'amt' ? 'Amount set in Settings' : `${o.pa}× yearly earned income`}</span></td><td class="n">${FP.inr(C.paRec)}</td><td class="n">${C.pa ? FP.inr(C.pa) : '<span style="color:var(--brown)">None</span>'}</td></tr>
           <tr data-k="ci"><td>Critical illness<span class="note">${o.ciBy === 'amt' ? 'Amount set in Settings' : `${o.ci}× yearly earned income`}</span></td><td class="n">${FP.inr(C.ciRec)}</td><td class="n">${C.ci ? FP.inr(C.ci) : '<span style="color:var(--brown)">None</span>'}</td></tr></tbody></table></div>
@@ -2686,7 +2706,7 @@ Health        = MAX(minimum floater, per person × family members)</div></detail
         FP.set(s => { const cur = { ...DEF, ...(s.ins || {}) }; s.ins = { ...(s.ins || {}), [k + 'By']: x.value }; if (x.value === 'amt' && !cur[k + 'Amt']) s.ins[k + 'Amt'] = rec; }); });   /* switching to an amount starts from today's recommendation */
       el.querySelectorAll('[data-iob]').forEach(x => x.onchange = () => FP.set(s => { s.ins = { ...(s.ins || {}), [x.dataset.iob]: x.checked }; }));
       el.querySelectorAll('[data-io]').forEach(x => x.onchange = () => FP.set(s => { s.ins = { ...(s.ins || {}), [x.dataset.io]: x.classList.contains('money') ? FP.num(x.value) : +x.value }; }));
-      const L = [...life.filter(p => p.show).map(p => 'Life · ' + p.first), 'Health'], held = [...life.filter(p => p.show).map(p => Math.min(p.have, p.rec)), Math.min(C.hCover, C.hRec)], add = [...life.filter(p => p.show).map(p => p.gap), C.hGap];
+      const L = [...life.filter(p => p.show).map(p => 'Life · ' + p.first), 'Health'], held = [...life.filter(p => p.show).map(p => Math.min(p.have, p.rec)), C.hUnl ? C.hRec : Math.min(C.hCover, C.hRec)], add = [...life.filter(p => p.show).map(p => p.gap), C.hGap];
       FP.chart('insBar', { type: 'bar', data: { labels: L, datasets: [{ label: 'Cover held', data: held, backgroundColor: '#1E7A46', borderRadius: 4, barThickness: 22 }, { label: 'Cover to add', data: add, backgroundColor: '#A3502F', borderRadius: 4, barThickness: 22 }] },
         options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${FP.short(c.raw)}` } } }, scales: { x: { stacked: true, grid: { color: '#e8eef1' }, ticks: { callback: v => FP.short(v) } }, y: { stacked: true, grid: { display: false } } } } });
     }
@@ -4054,6 +4074,7 @@ th.cr{position:relative}
     L.forEach((g, i) => { if (!i || L[i - 1].pri !== g.pri) rows.push({ h: 31, grp: 1, html: `<tr class="grp"><td colspan="7"><i style="background:${PC[g.pri][0]}"></i>${g.pri} priority</td></tr>` }); rows.push({ h: (g.k < g.n || (g.fund && g.k < g.fund.lastN)) && R ? 64 : g.fund ? 52 : 34, html: row(g) }); });
     if (Sx.reserved.length) { rows.push({ h: 31, grp: 1, html: `<tr class="grp"><td colspan="7"><i style="background:#934E32"></i>Fixed SIPs</td></tr>` });
       Sx.reserved.forEach(x => rows.push({ h: 34, html: `<tr><td><div class="gn">${il(x.name === '@rec' ? 'goal' : FP.art.goalKey({ name: x.name }), 22, 0)}${E(FP.sipUse(x.name))}</div></td><td class="dt">Monthly</td><td class="n">—</td><td class="n">${FP.inrx(x.amt)}</td><td class="n">${FP.inrx(x.amt)}</td><td><small style="color:#4d4552;font-size:12.5px">${FT[x.cls] || x.cls}</small></td><td class="n"><span class="ok">Fixed</span></td></tr>` })); }
+    const SS = Sx.alloc > 1 ? FP.sipSplit(c.d, c.st, Sx) : null, who = SS && SS.both ? SS : null;   /* shown only when both invest */
     const gap = Sx.short > 1, title = 'SIP Allocation', lead = `The monthly SIP each goal needs to build what your investments don't cover.${Sx.step ? ` SIPs are for the first year and rise ${sp} every year.` : ''}`;
     const top = `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Current SIPs</span><b>${FP.inr(Sx.cf.sav)}</b><small>Already investing a month</small></div>
         ${Math.abs(Sx.avail - Sx.availCalc) > 1 ? `<div><span>Plan to invest</span><b>${FP.inr(Sx.avail)}</b><small>A month in total, as agreed with you</small></div>` : `<div><span>Investable surplus</span><b>${FP.inr(Math.max(Sx.cf.surplus, 0))}</b><small>Left over a month after expenses</small></div>`}
@@ -4066,6 +4087,8 @@ th.cr{position:relative}
         <div><span>${gap ? 'Gap' : 'Spare'}</span><b style="${gap ? 'color:var(--brown)' : ''}">${FP.inr(gap ? Sx.short : Sx.left)}</b><small>${gap ? 'A month, to fund every goal' : 'A month, after all goal SIPs'}</small></div></div>`;
     if (!L.length) return [FP.cp.page(c, 'route', title, lead, top + '<p class="note">Every goal is already covered by your investments. No new SIP is needed.</p>' + tail, 'stepup')];
     rows.push({ h: 38, html: `<tr class="tot"><td colspan="3">Total a month</td><td class="n">${FP.inr(Sx.req)}</td><td class="n">${FP.inr(Sx.alloc)}</td><td></td><td class="n">${gap ? FP.inr(Sx.short) : '—'}</td></tr>` });
+    /* husband and wife both investing: each one's share of the total SIP, kept in one block with the Total row */
+    if (who) { const T = rows[rows.length - 1]; T.h += 64; T.html += who.people.map(p => `<tr class="who2"><td colspan="4" style="padding-left:22px!important;max-width:none">${E(p.name)} invests <span style="color:#6d6470">(${p.pct}% of the total)</span></td><td class="n"><b>${FP.inrx(p.amt)}</b></td><td></td><td></td></tr>`).join(''); }
     return FP.cp.tablePages(c, 'route', title, lead, top, 115,
       `<style>.ct:has(thead.sh) td,.ct:has(thead.sh) th{padding-left:5px!important;padding-right:5px!important}.ct:has(thead.sh) .gn{gap:6px!important;white-space:normal!important;min-width:166px}.ct:has(thead.sh) td:first-child{max-width:190px;overflow-wrap:anywhere}.ct:has(thead.sh) tr:not(.grp):not(.tot) td{font-size:13px}</style><thead class="sh"><tr><th>Goal</th><th>Due</th><th class="n">To build by due date</th><th class="n">SIP needed</th><th class="n">SIP allocated</th><th>Invested in</th><th class="n">Shortfall</th></tr></thead>`, rows,
       tail, 175 + (covered.length ? 45 : 0) + (Sx.nowGap.length ? 20 : 0), 'stepup');
@@ -4153,22 +4176,22 @@ th.cr{position:relative}
   const protect = c => {
     const C = FP.calc.ins(c.d, c.st), E1 = C.earners;
     const add = (n, h) => n - h > 1 ? `<span class="gap">${S(n - h)}</span>` : '<span class="ok">Enough</span>';
-    const rows = [...C.lifeP.map(p => ['Life cover (term)', E(p.first), p.rec, p.have]), ['Health cover', `Family of ${C.members}`, C.hRec, C.hCover],
+    const rows = [...C.lifeP.map(p => ['Life cover (term)', E(p.first), p.rec, p.have]), ['Health cover', `Family of ${C.members}`, C.hRec, C.hCover, C.hUnl],
       ...(E1.length ? [['Personal accident', E1.map(p => E(p.first)).join(' & '), C.paRec, C.pa], ['Critical illness', E1.map(p => E(p.first)).join(' & '), C.ciRec, C.ci]] : [])].filter(r => r[2] > 0 || r[3] > 0);   /* nothing needed and nothing held: row left out */
     const lifeAdd = C.lifeP.reduce((s, p) => s + p.gap, 0);
     /* a summary card: the amount to add, or "Covered" (in green) with what is held against what is needed */
     const card = (short, l, add, have, need, how) => short ? `<div><span>${l} to add</span><b style="color:var(--brown)">${S(add)}</b><small>${how} · have ${S(have)} of ${S(need)}</small></div>`
-      : `<div class="hero"><span>${l}</span><b>Covered</b><small>Have ${S(have)} · need ${S(need)}</small></div>`;
+      : `<div class="hero"><span>${l}</span><b>Covered</b><small>Have ${typeof have === 'string' ? have : S(have)} · need ${S(need)}</small></div>`;
     return [FP.cp.page(c, 'protect', 'Protecting your family', 'Insurance keeps the plan going if something unexpected happens.',
       `<table class="ct gt">
         <thead><tr><th>Cover</th><th>For</th><th>Needed</th><th>You have</th><th>To add</th></tr></thead><tbody>
-        ${rows.map(([k, w, n, h]) => `<tr><td>${k}</td><td>${w}</td><td class="n">${S(n)}</td><td class="n">${h > 0 ? S(h) : '—'}</td><td class="n">${add(n, h)}</td></tr>`).join('')}</tbody></table>
+        ${rows.map(([k, w, n, h, unl]) => `<tr><td>${k}</td><td>${w}</td><td class="n">${S(n)}</td><td class="n">${unl ? 'Unlimited' : h > 0 ? S(h) : '—'}</td><td class="n">${unl ? '<span class="ok">Enough</span>' : add(n, h)}</td></tr>`).join('')}</tbody></table>
       <p class="unit" style="text-align:left;margin-top:8px">Life cover needed = the higher of the income your family would lose and what they would need (loans, goals and living costs). Term insurance is the cheapest way to add it.${C.hGap > 1 ? ' A super top-up is usually the cheapest way to add health cover.' : ''}${C.parents ? ' Parents are best covered by a separate health policy.' : ''}</p>
       ${C.review.length ? `<h3 class="st" style="margin-top:22px">Policies to review</h3><table class="ct gt"><thead><tr><th>Policy</th><th>Insured</th><th>Why</th></tr></thead><tbody>
         ${C.review.map(x => `<tr><td>${E(x.company)}</td><td>${E(/^self$/i.test(x.insured) ? (c.d.self?.first || 'You') : /^spouse$/i.test(x.insured) ? (c.d.spouse?.first || 'Spouse') : x.insured)}</td><td>${E(x.why)}</td></tr>`).join('')}</tbody></table>` : ''}
       <h3 class="st" style="margin-top:22px">Summary</h3>
       <div class="kp" style="grid-template-columns:repeat(3,1fr)">${card(lifeAdd > 1, 'Life cover', lifeAdd, C.lifeP.reduce((s, p) => s + p.have, 0), C.lifeP.reduce((s, p) => s + p.rec, 0), C.lifeP.length > 1 ? 'Term insurance, for both' : 'Term insurance')}
-        ${card(C.hGap > 1, 'Health cover', C.hGap, C.hCover, C.hRec, 'Family floater or super top-up')}
+        ${card(C.hGap > 1, 'Health cover', C.hGap, C.hUnl ? 'unlimited cover' : C.hCover, C.hRec, 'Family floater or super top-up')}
         <div><span>Policies to review</span><b>${C.review.length || 'All fine'}</b><small>${C.review.length ? 'Low cover for the premium, or stopped' : 'Nothing to change'}</small></div></div>`, 'shield')];
   };
 
@@ -4288,7 +4311,7 @@ th.cr{position:relative}
     general: { sh: IN, rows: x => /vehicle|motor|car/i.test((x.type || '') + (x.kind || '')) ? [48] : /accident|critical|disab/i.test((x.type || '') + (x.kind || '')) ? [43, 44] : [38, 39], col: { company: 'C', type: 'E', prem: 'L', cover: 'N' }, name: 'Other insurance' }
   };
   const OD = { retireMonthly: 'D9', rentContinues: 'D10', interestContinues: 'D11', otherContinues: 'D12', risk: 'D13', lifeSelf: 'D14', lifeSpouse: 'D15', medSelf: 'D16', medSpouse: 'D17' };
-  const same = (a, b) => (typeof a === 'number' || typeof b === 'number') ? Math.abs((+a || 0) - (+b || 0)) < (Math.abs(+a || 0) >= 10 ? .5 : 1e-9) : String(a ?? '').trim() === String(b ?? '').trim();
+  const same = (a, b) => FP.isUnl(a) !== FP.isUnl(b) ? false : (typeof a === 'number' || typeof b === 'number') ? Math.abs((+a || 0) - (+b || 0)) < (Math.abs(+a || 0) >= 10 ? .5 : 1e-9) : String(a ?? '').trim() === String(b ?? '').trim();
 
   /* List of cells to write: [{sh, ref, v, why}] (v = null clears the cell) */
   const plan = wb => {
