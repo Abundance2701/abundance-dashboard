@@ -1,6 +1,104 @@
 {
- "updated": "2026-12-29T10:03:05Z",
+ "updated": "2026-12-29T18:08:31Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Advertisement Code for Online Bond Platform Providers (OBPPs)",
+   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "RBI invites public comments on the Reserve Bank of India (Non-Banking Financial Companies – Branch Authorisation) Second Amendment Directions",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64278",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "RBI issues Amendment Directions for entity-wise Digital Banking Channels Authorisation, Directions, 2025",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64276",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Government Sponsored Schemes – Implementation",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64275",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "RBI issues Amendment Directions for Reserve Bank of India (Undertaking of Financial Services) Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64274",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Rural Co-operative Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13818&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Urban Co-operative Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13817&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Regional Rural Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13816&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Local Area Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13815&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Payments Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13814&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Small Finance Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13813&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Commercial Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13812&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Government Sponsored Schemes - Implementation",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13811&Mode=0",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Reserve Bank of India (Commercial Banks – Undertaking of Financial Services) Fourth Amendment Directions, 2026",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13810&Mode=0",
+   "date": "2026-12-29",
+   "important": false
+  },
   {
    "src": "RBI",
    "title": "Customer Service by Authorised Persons – Cross-border Transactions",
@@ -9,171 +107,164 @@
    "important": true
   },
   {
-   "src": "RBI",
-   "title": "RBI releases ‘Statistical Tables Relating to Banks in India: 2025-26’",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64264",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
    "src": "NSE",
-   "title": "Corrigendum to Circular on Listing of further issue of Solara Active Pharma Sciences Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78248.pdf",
-   "date": "2026-12-28",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Revised list of Cross Margin Eligible Exchange Traded Funds (ETFs)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78247.pdf",
-   "date": "2026-12-28",
+   "title": "Listing of Compulsorily Convertible Debentures of Cholamandalam Investment and Finance Company Limited issue on QIP Basis",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78278.zip",
+   "date": "2026-12-29",
    "important": false
   },
   {
    "src": "NSE",
    "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78245.pdf",
-   "date": "2026-12-28",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78277.pdf",
+   "date": "2026-12-29",
    "important": false
   },
   {
    "src": "NSE",
-   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011.",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78244.zip",
-   "date": "2026-12-28",
+   "title": "Revised List of Securities - SLBS",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78276.zip",
+   "date": "2026-12-29",
    "important": false
   },
   {
    "src": "NSE",
-   "title": "Mandatory DOB/DOI Validation for UCC/FATCA in Non-Demat transactions",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78243.pdf",
-   "date": "2026-12-28",
+   "title": "DIVIDEND: Adjustment of Futures and Options contracts in the security IOC",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78275.pdf",
+   "date": "2026-12-29",
    "important": false
   },
   {
    "src": "NSE",
-   "title": "Introduction of Futures & Options Contracts on Seven Individual Securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78242.pdf",
-   "date": "2026-12-28",
+   "title": "Listing of Equity Shares of Supreet Chemicals Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78274.zip",
+   "date": "2026-12-29",
    "important": false
   },
   {
    "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78239.zip",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78238.zip",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78237.pdf",
-   "date": "2026-12-28",
+   "title": "Conversion of NDR InvIT Trust from a Privately Listed InvIT to a Public Listed InvIT",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78273.zip",
+   "date": "2026-12-29",
    "important": true
   },
   {
    "src": "NSE",
-   "title": "Listing of Equity Shares of Eco Fuel Systems (India) Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78236.zip",
-   "date": "2026-12-28",
+   "title": "Listing of Equity Shares of Sagar Defence Engineering Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78270.zip",
+   "date": "2026-12-29",
    "important": false
   },
   {
    "src": "NSE",
-   "title": "Availability ISIF Sector Rotation Long Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78234.pdf",
-   "date": "2026-12-28",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78233.pdf",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78232.pdf",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issue of Solara Active Pharma Sciences Limited",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78230.pdf",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "List of Securities Moving to Stage I of Graded Surveillance Measure (GSM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78227.pdf",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "CBRICS - Settlement Calendar for January 2027",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78226.pdf",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Revised ratios for conversion of USDINR 1 million equivalent",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78225.pdf",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Shriram Large & Mid Cap Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78224.pdf",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Face Value Split - Stylam Industries Limited (STYLAMIND)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78208.pdf",
-   "date": "2026-12-28",
+   "title": "Listing of Equity Shares of Krishna Buildspace Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78269.zip",
+   "date": "2026-12-29",
    "important": false
   },
   {
    "src": "NSE",
    "title": "Change in the Expiry date and Maturity date of Contracts",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CD78193.pdf",
-   "date": "2026-12-28",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COM78268.pdf",
+   "date": "2026-12-29",
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Payment Systems – Miscellaneous) Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13808&Mode=0",
-   "date": "2026-12-24",
+   "src": "NSE",
+   "title": "Continuation of trading in Securities in Z Category",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78266.pdf",
+   "date": "2026-12-29",
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Digital Payments – Customer Protection) Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0",
-   "date": "2026-12-24",
+   "src": "NSE",
+   "title": "Introduction of Futures & Options Contracts on Seven Individual Securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78264.zip",
+   "date": "2026-12-29",
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Payment Systems – Operational Governance) Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13806&Mode=0",
-   "date": "2026-12-24",
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78262.pdf",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Revoke of Temporary Suspension for subscriptions in certain Fund of Fund schemes of PGIM India Mutual Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78259.zip",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78257.zip",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78256.zip",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78255.zip",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78254.pdf",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Numa SIF Equity Long-Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78252.pdf",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Mirae Asset MSCI India Capital Markets Select ETF FOF on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78251.pdf",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Kotak Nifty Infrastructure Index Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78249.pdf",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Nippon India Life Cycle Fund 2036 on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78240.pdf",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Nippon India Life Cycle Fund 2051 on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78235.pdf",
+   "date": "2026-12-29",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Eco Fuel Systems (India) Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78229.pdf",
+   "date": "2026-12-29",
    "important": false
   },
   {
@@ -191,85 +282,29 @@
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Asset Reconstruction Companies) Second Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13805&Mode=0",
-   "date": "2026-12-22",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Credit Information Companies) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13804&Mode=0",
-   "date": "2026-12-22",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Non-Banking Financial Companies - Governance) Second Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13803&Mode=0",
-   "date": "2026-12-22",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Rural Co-operative Banks - Governance) Second Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13802&Mode=0",
-   "date": "2026-12-22",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Urban Co-operative Banks - Governance) Second Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13801&Mode=0",
-   "date": "2026-12-22",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Reserve Bank of India (All India Financial Institutions - Miscellaneous) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13800&Mode=0",
-   "date": "2026-12-22",
-   "important": false
-  },
-  {
    "src": "SEBI",
    "title": "Cautionary Notice to Public regarding unregulated platforms offering fractional ownerships in real estate",
    "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/cautionary-notice-to-public-regarding-unregulated-platforms-offering-fractional-ownerships-in-real-estate_106391.html",
    "date": "2026-12-21",
-   "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "Judgment dated 18.12.2026 passed by the Hon’ble SEBI Special Court, Mumbai in SEBI Special Case No. 35 of 2015 – SEBI v Prakash Fotran Softech Ltd and Anr.",
-   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/judgment-dated-18-12-2026-passed-by-the-hon-ble-sebi-special-court-mumbai-in-sebi-special-case-no-35-of-2015-sebi-v-prakash-fotran-softech-ltd-and-anr-_106403.html",
-   "date": "2026-12-18",
-   "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "Judgment dated 18.12.2026 passed by the Hon’ble SEBI Special Court, Mumbai in SEBI Special Case No. 58 of 2016 - SEBI v. Prakash Ceramics Limited & Anr.",
-   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/judgment-dated-18-12-2026-passed-by-the-hon-ble-sebi-special-court-mumbai-in-sebi-special-case-no-58-of-2016-sebi-v-prakash-ceramics-limited-and-anr-_106390.html",
-   "date": "2026-12-18",
    "important": false
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   5
+   4
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   1
+   4
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   24,
-   21
+   29,
+   27
   ]
  },
  "errors": []
