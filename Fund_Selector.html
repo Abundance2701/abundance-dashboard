@@ -932,7 +932,7 @@ const VALIDATION_FLAGS = {
 let TRI = null, DAILY = null, M0 = null, HOLD = null;
 const NAVS = {};
 let RESULTS = {}, order = [], activeCat = null;
-let view = 'ret', sortKey = null, sortDir = -1, showLead = true;
+let view = 'ret', sortKey = null, sortDir = -1, sortView = 'ret', showLead = true;   // sortView = the tab the sorted column belongs to, so the order carries over to the other tabs
 
 function parseISO(d) { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd); }
 function idxOnOrBefore(arr, t) { let lo = 0, hi = arr.length - 1, ans = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (arr[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
@@ -1273,7 +1273,7 @@ async function runCategories(vals) {
       RESULTS[ck] = { yLabels, ck, label: ck === '__other' ? 'Other / custom' : CAT_LABEL[ck], yardLabel, isPeer, broad: !!(t1 && t1.broad), equity: EQUITY_CATS.has(ck) && !isPeer, bench: t1 ? t1.bench : null, yard, plan, W, rfA, D0, funds, dupes, yRow };
       order.push(ck);
     }
-    activeCat = order[0]; sortKey = null; render();
+    activeCat = order[0]; render();
     setStatus(`Analysed ${order.map(c => `${RESULTS[c].funds.length} ${RESULTS[c].label}`).join(' · ')} (${plan} plans).`);
   } catch (e) { console.error(e); setStatus('Could not complete: ' + e.message + '. Nothing has been estimated; please retry.', true); }
 }
@@ -1423,13 +1423,22 @@ const INTRO = {
   cost: '<b>Expense ratio</b> = the fund\'s yearly cost (total TER incl. GST, AMFI). For overnight, liquid, money market, ultra short, low duration and short duration funds: <b>YTM</b> = what the papers the fund holds would earn a year if held to maturity, as an average weighted by each paper\'s share of the fund (AMC monthly portfolio). <b>Net YTM</b> = YTM minus the expense ratio, roughly what an investor can expect before tax if rates stay put. <b>YTM covers</b> = how much of the fund has a YTM given in the file (TREPS often has none); below 90% the YTM is not shown.',
   score: '<b>Score</b> = rank among category peers (100 = best) on three things: <b>beats the index often</b> · <b>earns well for its risk</b> · <b>falls less</b>. It describes the past; the back-test shows it does not forecast.',
 };
-function sortFunds(list, cols) {
-  const fixed = { __name: o => o.name.toLowerCase(), __aum: o => o.aum, __cat: o => o.cat };
-  const c = cols.find(c => c.k === sortKey), get = fixed[sortKey] || (c && c.sort);
-  if (!get) return [...list].sort((a, b) => (b.aum || 0) - (a.aum || 0));
-  return [...list].sort((a, b) => { const x = get(a), y = get(b);
-    if (typeof x === 'string' || typeof y === 'string') return String(x || '').localeCompare(String(y || '')) * sortDir;
-    if (!isNum(x) && !isNum(y)) return 0; if (!isNum(x)) return 1; if (!isNum(y)) return -1; return (x - y) * sortDir; });
+// The sort stays while moving between tabs and categories (user, 29/12/2026): the column is looked up in the tab it was clicked in.
+// With no sort chosen: largest AUM first, except the Score tab, which opens by score.
+const SORT_FIXED = { __name: ['Fund', o => o.name.toLowerCase()], __aum: ['AUM', o => o.aum], __cat: ['Category', o => o.cat] };
+function activeSort(R) {
+  const k = sortKey || (view === 'score' ? 'score' : null); if (!k) return null;
+  const v = sortKey ? sortView : 'score', dir = sortKey ? sortDir : -1;
+  if (SORT_FIXED[k]) return k === '__cat' && R.ck !== '__other' ? null : { k, dir, get: SORT_FIXED[k][1], label: SORT_FIXED[k][0], here: true };
+  const c = columns(v, R).find(c => c.k === k);
+  if (!c || !c.sort || (v !== view && !R.funds.some(o => isNum(c.sort(o))))) return null;
+  return { k, dir, get: c.sort, label: c.label, here: v === view, tab: $('views').querySelector(`[data-view="${v}"]`).textContent };
+}
+function sortFunds(list, S) {
+  if (!S) return [...list].sort((a, b) => (b.aum || 0) - (a.aum || 0));
+  return [...list].sort((a, b) => { const x = S.get(a), y = S.get(b);
+    if (typeof x === 'string' || typeof y === 'string') return String(x || '').localeCompare(String(y || '')) * S.dir;
+    if (!isNum(x) && !isNum(y)) return 0; if (!isNum(x)) return 1; if (!isNum(y)) return -1; return (x - y) * S.dir; });
 }
 // views that make sense for each kind of category (market phases, style and capture need an equity index)
 const HYB_CATS = new Set(['conservative_hybrid', 'balanced_hybrid', 'aggressive_hybrid', 'dynamic_asset', 'multi_asset', 'arbitrage', 'equity_savings']);
@@ -1480,14 +1489,14 @@ function render() {
   $('resultCard').classList.remove('hide');
   const okV = viewsFor(R, activeCat);
   $('views').querySelectorAll('[data-view]').forEach(b => b.classList.toggle('hide', !okV.includes(b.dataset.view)));
-  if (!okV.includes(view)) { view = 'ret'; sortKey = null; $('views').querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === 'ret')); }
+  if (!okV.includes(view)) { view = 'ret'; $('views').querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === 'ret')); }
   $('catTabs').innerHTML = order.map(c => { const n = shownFunds(RESULTS[c]).length; return `<button class="cbtn ${c === activeCat ? 'on' : ''} ${starOnly && !n ? 'nostar' : ''}" data-cat="${c}">${esc(RESULTS[c].label)}<span>${starOnly ? '★ ' + n : n}</span></button>`; }).join('');
   $('leadWrap').classList.toggle('hide', view !== 'ret');
   $('qLegend').classList.toggle('hide', view !== 'quart');
   const hybStyle = view === 'style' && HYB_CATS.has(R.ck);
   const eqOnly = (view === 'phase' && !R.equity) || (view === 'style' && !R.equity && !hybStyle);
-  const cols = columns(view, R), funds = sortFunds(shownFunds(R), cols);
-  const ar = k => sortKey === k ? (sortDir === -1 ? ' ▼' : ' ▲') : '';
+  const cols = columns(view, R), S = activeSort(R), funds = sortFunds(shownFunds(R), S);
+  const ar = k => S && S.here && S.k === k ? (S.dir === -1 ? ' ▼' : ' ▲') : '';
   const showCat = activeCat === '__other';
   const cc = c => [c.grp ? 'grpstart' : '', c.l ? 'l' : '', c.c ? 'c' : ''].join(' ');
   const head = `<tr><th class="c sk1">#</th><th class="l sk2" data-k="__name">Fund${ar('__name')}<span class="sub">click a name for detail</span></th>${showCat ? `<th class="l" data-k="__cat">Category${ar('__cat')}<span class="sub">&nbsp;</span></th>` : ''}<th data-k="__aum">AUM ₹ Cr${ar('__aum')}<span class="sub">quarterly avg</span></th>${cols.map(c => `<th data-k="${c.k}" class="${cc(c)}" title="${esc(c.tip || 'Click to sort')}">${c.label}${ar(c.k)}<span class="sub">${c.sub || '&nbsp;'}</span></th>`).join('')}</tr>`;
@@ -1506,7 +1515,8 @@ function render() {
   else if (view === 'cost') when = `expense ratio: AMFI, <b>${TER && TER.asof ? fmtDate(Date.parse(TER.asof)) : (TER ? 'not loaded yet' : 'loading…')}</b>` + (YTM_CATS.has(R.ck) ? ` · YTM: AMC monthly portfolios, <b>${YTM && YTM.asof ? fmtDate(Date.parse(YTM.asof)) : 'not added yet'}</b> (shown when the papers with a YTM cover 90%+ of the fund)` : '');
   else if (view === 'phase') when = `<b>${fmtDate(me(120))} – ${fmtDate(M0)}</b>`;
   else when = `last ${winLabel(R.W)}, <b>${fmtDate(me(R.W))} – ${fmtDate(M0)}</b>`;
-  $('meta').innerHTML = `<b>${esc(R.label)}</b> · ${R.plan} · ${labQ || starOnly ? `${funds.length} ${starOnly ? 'starred ' : ''}${labQ ? `matching “${esc(labQ)}” ` : ''}of ${R.funds.length}` : funds.length} funds · vs <b>${esc(R.yardLabel)}</b> · ${when}`;
+  $('meta').innerHTML = `<b>${esc(R.label)}</b> · ${R.plan} · ${labQ || starOnly ? `${funds.length} ${starOnly ? 'starred ' : ''}${labQ ? `matching “${esc(labQ)}” ` : ''}of ${R.funds.length}` : funds.length} funds · vs <b>${esc(R.yardLabel)}</b> · ${when}`
+    + (S && sortKey ? ` · sorted by <b>${S.label}${S.here ? '' : ` (${esc(S.tab)} tab)`} ${S.dir === -1 ? '▼' : '▲'}</b> <button class="linkbtn" data-clearsort title="Back to largest AUM first">Clear sort</button>` : '');
   $('intro').innerHTML = (hybStyle ? (R.funds.some(o => o.hold && o.hold.mx) ? INTRO.hybMix : INTRO.hybStyle) : INTRO[view]).replace('__ASOF__', HOLD && HOLD.asof ? esc(HOLD.asof) : '—');
   const notes = [];
   if (R.plan === 'Regular') notes.push('Regular plans carry a higher expense ratio and the index has none (median gap to Direct: 1.2 pts a year, AMFI 30/10/2026).');
@@ -1516,8 +1526,9 @@ function render() {
   notes.push('“—” = not enough data. ⚠ = differs from AMFI\'s official figures (hover).');
   $('foot').innerHTML = notes.join(' · ');
 }
-$('views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; sortKey = view === 'score' ? 'score' : null; sortDir = -1; $('views').querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); if (view === 'cost' && !TER) loadCostData().then(render); render(); });
+$('views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; $('views').querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); if (view === 'cost' && !TER) loadCostData().then(render); render(); });
 $('catTabs').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; activeCat = b.dataset.cat; render(); });
+$('meta').addEventListener('click', e => { if (e.target.closest('[data-clearsort]')) { sortKey = null; render(); } });
 $('showLead').addEventListener('change', e => { showLead = e.target.checked; render(); });
 $('starOnly').addEventListener('change', e => { starOnly = e.target.checked; render(); });
 $('labSearch').addEventListener('input', e => { labQ = e.target.value.trim(); if (activeCat && RESULTS[activeCat]) render(); });
@@ -1537,7 +1548,8 @@ $('tbl').addEventListener('click', e => {
   const n = e.target.closest('.fname'); if (n) { openDetail(n.dataset.code); return; }
   const th = e.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k;
   const col = columns(view, RESULTS[activeCat]).find(c => c.k === k);
-  if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === '__name' || k === '__cat' || (col && col.asc)) ? 1 : -1; }
+  const S = activeSort(RESULTS[activeCat]);
+  if (S && S.here && S.k === k) { sortDir = -S.dir; sortKey = k; sortView = view; } else { sortKey = k; sortView = view; sortDir = (k === '__name' || k === '__cat' || (col && col.asc)) ? 1 : -1; }
   render();
 });
 function makeSortable(table) {
