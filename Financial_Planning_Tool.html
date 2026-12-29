@@ -561,7 +561,7 @@ FP.renderAssm = () => {
 };
 
 /* Workspace drawer (right side) */
-FP.PANES = { dataPanel: 'Client data', assmPanel: 'Assumptions', checksPane: 'Data checks', notesPanel: 'Discussion notes', verifyPanel: 'Verify calculations' };
+FP.PANES = { dataPanel: 'Client data', assmPanel: 'Assumptions', checksPane: 'Data checks', notesPanel: 'Discussion notes', verifyPanel: 'Check the numbers' };
 FP.openDrawer = p => {
   const dr = $('#drawer'); if (!dr.hidden && FP.pane === p) return FP.closeDrawer(); FP.pane = p; dr.hidden = false; document.body.classList.add('dr');
   dr.querySelectorAll('section[data-pane]').forEach(s => s.hidden = s.dataset.pane !== p); $('#drTitle').textContent = FP.PANES[p]; $('#drBody').scrollTop = 0;
@@ -1404,7 +1404,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     /* SIPs go to goals top to bottom: Section 4's order, or the order dragged in Section 5 (st.g5order) */
     const o5 = st.g5order || [], base = FP.goalOrder(st, goals.filter(g => !g.due && g.gapFV > 1 && !g.noSip)), at = g => { const i = o5.indexOf(g.name); return i < 0 ? 1e6 + base.indexOf(g) : i; };
     /* st.sipDelay (job-loss scenario): SIPs start that many months later; a goal due before they restart can't get a SIP */
-    const D = +st.sipDelay || 0, late = D ? base.filter(g => (g.fund ? g.fund.lastN : g.n) - D <= 0) : [];
+    const D = +st.sipDelay || 0, late = D ? base.filter(g => (g.fund ? g.fund.lastN : Math.min(g.n, g.k ?? g.n)) - D <= 0) : [];   /* or retiring before they restart */
     const future = (o5.length ? base.slice().sort((x, y) => at(x) - at(y)) : base).filter(g => !late.includes(g)).map(g => { if (g.fund) { /* school-fees fund: one SIP till the last fee, starting from what is already set aside (Section 4) */
         const fees = g.fFees, S0 = g.got, opt = { K: g.k, D, inf: g.fLater }, pl = FP.feePlan(fees, S0, step, opt), raw = pl.P,
           eqv = g.src.reduce((t, [l, v]) => t + (['Equity', 'Hybrid'].includes((A.assets.find(a => a.label === l) || {}).cls) ? v : 0), 0);
@@ -1565,7 +1565,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       const k = 'sip:' + f.name, i = FP.mrate(f.r), D = +FP.st.sipDelay || 0, n = f.n - D, kk = Math.max((f.k ?? f.n) - D, 1);
       return why(k, `SIP needed: ${I(f.req)} a month`, [W.eq(W.ch(I(f.gapFV), `to build by ${when(f)}`), '÷', W.ch(`${kk} SIPs`, `📈 ${P(f.r)} a yr`), '=', W.ch(I(f.reqRaw), S.step ? 'first-year SIP' : 'a month'), '→', W.ch(I(f.req), 'rounded up', 'res')),
         S.step ? `SIP rises ${P(FP.rate('stepUp'))} every 12 months.` : '', kk < n ? `SIP stops at retirement; the money then grows ${yr(n - kk)} more.` : '', `Invested in ${rateWhy(f)}, at the start of each month.`],
-        S.step ? 'Step-up: no single function; see Verify for the year-by-year table.' : `=PMT(${Pm(i)}, ${kk}, 0, -${Math.round(f.gapFV)}${kk < n ? `/(1+${Pm(i)})^${n - kk}` : ''}, 1)`); },
+        S.step ? 'Step-up: no single function; see Verify, then "See working", for the year-by-year table.' : `=PMT(${Pm(i)}, ${kk}, 0, -${Math.round(f.gapFV)}${kk < n ? `/(1+${Pm(i)})^${n - kk}` : ''}, 1)`); },
     alloc: (f, S) => { const k = 'alloc:' + f.name, above = S.future.slice(0, S.future.indexOf(f)).reduce((t, x) => t + x.alloc, 0), left = Math.max(S.avail - above, 0);
       return why(k, `SIP allocated: ${I(f.alloc)}`, [W.eq(W.ch(I(S.avail), 'can invest'), '−', W.ch(I(above), 'goals above'), '=', W.ch(I(left), 'left')),
         W.eq(W.ch(I(left), 'left'), 'or', W.ch(I(f.req), 'needed'), '→', W.ch(I(f.alloc), 'the lower', 'res')), f.short > 1 ? `Short by ${I(f.short)} a month.` : '']); }
@@ -1774,138 +1774,144 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
 
 </script>
 <script data-src="verify.js">
-/* Verify calculations — month-by-month simulation, deliberately not using the closed-form formulas */
+/* Check a goal: one worksheet per goal that shows how "Funded" is reached, with every number editable.
+   It grows the money one month at a time and never uses the tool's own formulas, so it is a real second opinion.
+   Opened from the Funded column of a scenario (FP.goalCheck) and from the Verify tab. Nothing typed here changes the plan. */
 (() => {
-  let gname = null, mode = 'sip', ov = {}, rov = {};
-  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const fld = (id, l, v, money) => `<label for="${id}">${l}<input id="${id}" ${money ? `type="text" inputmode="decimal" class="money" data-raw="${v}" value="${FP.inrx(v)}"` : `type="number" step="any" value="${+(+v).toFixed(4)}"`}></label>`;
-  const verdict = (got, want) => { const d = got - want, p = want ? Math.abs(d) / want : 0; return `<span class="${p < .005 ? 'ok' : 'no'}">${p < .005 ? '✓ Matches' : '✗ Does not match'}</span> · difference ${FP.inrx(d)} (${FP.pct(p, 2)})`; };
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], E = s => FP.esc(s), X = v => FP.inrx(v), T = v => (Math.abs(v) < 1e5 ? X(v) : FP.short(v));
+  const pd = () => FP.planDate(), at = m => { const d = pd(); return new Date(d.getFullYear(), d.getMonth() + Math.round(m), 1); }, mTxt = m => { const d = at(m); return `${MON[d.getMonth()]} ${d.getFullYear()}`; };
 
-  /* Goal: grow the investment one month at a time */
-  const simGoal = (v, md) => {
-    const i = Math.pow(1 + v.r / 100, 1 / 12) - 1; let bal = md === 'lump' ? v.amt : 0, cost = v.cost; const rows = [];
-    for (let m = 0; m < v.n; m++) {
-      const y = Math.floor(m / 12), sip = m >= (v.k ?? v.n) ? 0 : md === 'sip' ? v.amt : md === 'step' ? v.amt * Math.pow(1 + v.g / 100, y) : 0;
-      const row = rows[y] = rows[y] || { y: y + 1, sip, open: bal, inv: 0, gr: 0 };
-      bal += sip; row.inv += sip; const g = bal * i; bal += g; row.gr += g; row.close = bal; cost *= Math.pow(1 + v.infl / 100, 1 / 12);
-    }
-    const ex = +v.ex || 0;   /* money already set aside, as it will stand on the due date (counted for lumpsum too) */
-    return { bal: bal + ex, rows, cost, sipFV: bal, ex };
-  };
-  /* School Fund: every fee paid on its own date. Written separately from the tool's own engine (FP.feeRun), so it is a real cross-check:
-     two pots, debt and equity; each month the debt pot is topped up from equity to cover all fees due within 24 months, both grow, then the SIP and any later money go in, and the fee goes out. */
-  const simFund = v => {
-    const id = Math.pow(1 + v.rd / 100, 1 / 12), ie = Math.pow(1 + v.re / 100, 1 / 12), last = v.fees[v.fees.length - 1].n, rows = []; let cash = v.ex, low = cash, lowAt = 0, miss = null, sipN = 0;
-    for (let t = 0; t < last; t++) {   /* t = months gone; the month runs from t to t + 1 */
-      let soon = 0; for (const f of v.fees) if (f.n > t && f.n <= t + 24) soon += f.fv;
-      const debt = cash > soon ? soon : cash, eq = cash - debt, yr = Math.floor((v.m0 + t + 1) / 12), r = rows.length && rows[rows.length - 1].yr === yr ? rows[rows.length - 1] : (rows.push({ yr, y: v.y0 + yr, open: cash, sip: 0, inf: 0, gr: 0, fee: 0 }), rows[rows.length - 1]);
-      const after = cash >= 0 ? debt * id + eq * ie : cash; r.gr += after - cash; cash = after;
-      if (t >= v.wait && t < v.stop) { const s = v.amt * (1 + v.g / 100) ** Math.trunc((t - v.wait) / 12); cash += s; r.sip += s; sipN++; }
-      for (const x of v.inf) if (x.m === t + 1) { cash += x.amt; r.inf += x.amt; }
-      for (const f of v.fees) if (f.n === t + 1) { cash -= f.fv; r.fee += f.fv; if (cash < -1 && !miss) miss = f; }
-      if (cash < low) { low = cash; lowAt = t + 1; } r.close = cash;
-    }
-    return { rows, low, lowAt, end: cash, miss, sipN };
-  };
-  /* Retirement: withdraw at the start of each month, expense rising with inflation, rest of corpus grows */
-  const simRet = v => {
-    const i = Math.pow(1 + v.r / 100, 1 / 12) - 1, f = Math.pow(1 + v.infl / 100, 1 / 12); let bal = v.corpus, w = v.need, out = null; const rows = [];
-    for (let m = 0; m < v.N; m++) {
-      const y = Math.floor(m / 12), row = rows[y] = rows[y] || { y: v.start + y, age: v.age != null ? v.age + y : '—', open: bal, wd: 0, gr: 0 };
-      bal -= w; row.wd += w; if (bal < -1 && out == null) out = m; const g = Math.max(bal, 0) * i; bal += g; row.gr += g; row.close = bal; w *= f;
-    }
-    return { bal, rows, out };
-  };
+  const yrs = m => { const y = m / 12; return `${+y.toFixed(y % 1 ? 2 : 0)} year${y === 1 ? '' : 's'}`; }, mr = p => (1 + p / 100) ** (1 / 12), pc = v => +(+v).toFixed(2), p4 = v => +(+v).toFixed(4);
 
-  const picker = goals => `<div class="vf"><label for="vfGoal">Goal<select id="vfGoal">${goals.map(x => `<option value="${FP.esc(x.name)}"${x.name === gname ? ' selected' : ''}>${FP.esc(FP.gname(x.name))}</option>`).join('')}</select></label>
-        <label>Method<span class="segbtn">${[['sip', 'SIP'], ['step', 'Step-up SIP'], ['lump', 'Lumpsum']].map(([k, l]) => `<button data-md="${k}" aria-pressed="${k === mode}">${l}</button>`).join('')}</span></label></div>`;
-  const retHTML = R => R ? `<h3 style="margin-top:22px">Retirement corpus check</h3><p class="hint">Starts with the corpus, takes out each month's expense at the start of the month, raises the expense with inflation every month, and grows what's left.</p>
-        <div class="vf">${fld('vr_corpus', 'Corpus at retirement', rov.corpus ?? R.fv, 1)}${fld('vr_need', 'Monthly need at retirement', rov.need ?? R.ret.mAt, 1)}${fld('vr_infl', 'Inflation %', rov.infl ?? FP.rate('infl') * 100)}${fld('vr_r', 'Return % after retirement', rov.r ?? FP.rate('rPost') * 100)}${fld('vr_N', 'Months in retirement', rov.N ?? R.ret.N)}</div><div id="vrOut"></div>` : '';
-  const rout = R => {
-    if (!R) return; const rv = { corpus: R.fv, need: R.ret.mAt, infl: FP.rate('infl') * 100, r: FP.rate('rPost') * 100, N: R.ret.N, ...rov, start: R.year, age: R.ret.age }, s = simRet(rv);
-    const endTxt = s.out != null ? `<span class="no">Money runs out in ${MON[(R.mon - 1 + s.out) % 12]} ${R.year + Math.floor((R.mon - 1 + s.out) / 12)}</span>, before the plan's end.` : s.bal > rv.need ? `<span class="ok">Lasts the full ${rv.N / 12} years</span>, with ${FP.inrx(s.bal)} left at the end.` : `<span class="ok">✓ Lasts exactly the full ${rv.N / 12} years</span> and ends at about ₹0 (${FP.inrx(s.bal)}).`;
-    $('#vrOut').innerHTML = `<p>${endTxt}</p><div class="xl">Same corpus in Excel:
-Corpus = PV(((1+${+rv.r.toFixed(4)}%)/(1+${+rv.infl.toFixed(4)}%))^(1/12)-1, ${rv.N}, -${Math.round(rv.need)}, 0, 1)</div>
-      <div class="tbl scrolly"><table><thead><tr><th>Year</th><th>Age</th><th class="n">Opening</th><th class="n">Taken out</th><th class="n">Growth</th><th class="n">Closing</th></tr></thead><tbody>
-      ${s.rows.map(r => `<tr><td>${r.y}</td><td>${r.age}</td><td class="n">${FP.inrx(r.open)}</td><td class="n">${FP.inrx(r.wd)}</td><td class="n">${FP.inrx(r.gr)}</td><td class="n" style="${r.close < 0 ? 'color:var(--bad)' : ''}">${FP.inrx(r.close)}</td></tr>`).join('')}</tbody></table></div>`;
-  };
-  const wire = box => {
-    $('#vfGoal').onchange = e => { gname = e.target.value; ov = {}; FP.renderVerify(); };
-    box.querySelectorAll('[data-md]').forEach(b => b.onclick = () => { mode = b.dataset.md; delete ov.amt; FP.renderVerify(); });
-    box.querySelectorAll('[id^="vr_"]').forEach(x => x.onchange = () => { rov[x.id.slice(3)] = FP.num(x.value); rout(FP.calc.goals(FP.d, FP.st).find(x => x.on && !x.due && x.ret)); });
-  };
+  /* ---------- the numbers a worksheet starts from: g = the goal as the plan or scenario has it ---------- */
+  const load = (g, S, o = {}) => { const fu = S.future.find(x => x.name === g.name), D = o.delay || 0, sip = o.sip ?? g.sipAlloc ?? 0, r = g.r * 100, nR = g.type === 'retirement' ? null : g.k < g.n ? g.k : S.goals.find(x => x.name === 'Retirement' && x.n > 0)?.n ?? null,
+      w = { name: g.name, n: Math.max(g.n, 0), K: nR, D, infl: pc(g.infl * 100), due: g.due || g.n <= 0, funded: o.funded ?? g.funded, fv0: g.fund || g.due || g.n <= 0 ? null : g.fv, src: [] };
+    if (w.due) { w.kind = 'now'; w.need = g.fullPV; w.src = g.fvParts.map(x => ({ t: 'lump', label: x.label, amt: x.now, r: 0 })); return w; }
+    if (g.fund) { w.kind = 'fund'; w.fees = g.members.map(m => ({ n: m.n, amt: m.amt, i: p4(m.infl * 100) })); w.mix = w.fees.some(f => f.i !== w.fees[0].i); w.infl = w.fees[0].i; w.n = Math.max(...w.fees.map(f => f.n)); w.k = Math.min(g.k ?? w.n, w.n); const F = fu?.feeIn; w.ex = g.got; w.top = F?.top || 0; w.sip = sip; w.g = S.step ? pc(FP.rate('stepUp') * 100) : 0; w.rd = pc(FP.rate('rDebt') * 100); w.re = pc(FP.rate('rEquity') * 100);
+      w.inf = (g.fLater || []).map(x => ({ ...x })); w.full = g.fullPV; w.fv0 = g.fund.fees.reduce((t, x) => t + x.fv, 0); w.parts = g.fvParts.filter(x => !x.later).map(x => ({ label: x.label, amt: x.now })); return w; }
+    if (g.type === 'retirement') { w.kind = 'ret'; w.spend = g.ret.today; w.inc = g.ret.contIncome || 0; w.incL = g.ret.contLabels || []; w.rp = pc(FP.rate('rPost') * 100); w.N = g.ret.N; w.age = g.ret.age; w.inflP = FP.rate('infl') * 100; }
+    else if (g.members) { w.kind = 'grad'; w.fees = g.members.map(m => ({ n: m.n, amt: m.amt, i: p4(m.infl * 100) })); w.mix = w.fees.some(f => f.i !== w.fees[0].i); w.infl = w.fees[0].i; w.rd = pc(FP.rate('rDebt') * 100); }
+    else { w.kind = 'one'; w.cost = g.amt; }
+    g.fvParts.forEach(x => { if (x.cont) w.src.push({ t: 'mon', label: x.label.replace(/:.*/, ''), note: x.label.replace(/^[^:]*:\s*/, ''), amt: g.epfAmt, r: pc(x.r * 100), g: 0, fv0: x.fv * (g.contAll || 1) / (g.cont || 1) }); else if (x.later) w.src.push({ t: 'later', label: x.label.replace(/^Later, [^:]*:\s*/, ''), amt: x.now, r: pc(x.r * 100), from: x.start, fv0: x.fv }); else w.src.push({ t: 'lump', label: x.label, amt: x.now, r: pc(x.r * 100), fv0: x.fv }); });
+    w.sipChk = fu?.req && sip > 0 ? Math.min(sip / fu.req, 1) * fu.reqRaw : 0;   /* the plan's SIP before rounding up to ₹1,000: what the tool's % is based on */
+    w.src.push({ t: 'sip', label: 'SIP', amt: sip, r: pc(r), g: S.step ? pc(FP.rate('stepUp') * 100) : 0 });
+    if (o.extra > 0) w.src.push({ t: 'sip', x: 1, label: 'Spare SIP added to this goal', amt: o.extra, r: pc(r), g: S.step ? pc(FP.rate('stepUp') * 100) : 0 });
+    return w; };
 
-  /* Verify screen for a School Fund: every fee, year by year, at the SIP the plan shows */
-  const renderFund = (box, goals, g, al, fu, R) => {
-    const pd = FP.planDate(), at = m => { const d = new Date(pd.getFullYear(), pd.getMonth() + m, 1); return `${MON[d.getMonth()]} ${d.getFullYear()}`; }, planStep = FP.st.sipMode !== 'flat';
-    const fees = al.fFees, inf = al.fLater || [], F = fu?.feeIn, D = F?.D || 0, k = g.k, set = al.got, top = F?.top || 0, last = fees[fees.length - 1].n, lump = mode === 'lump';
-    const isPlan = !lump && planStep === (mode === 'step'), sipOf = md => !fu ? 0 : planStep === (md === 'step') ? fu.req : FP.rSip(FP.feePlan(fees, set, md === 'step', F).P);
-    const v0 = { ex: set + (lump ? 0 : top), amt: lump ? Math.max(al.needPV - al.worth, 0) : sipOf(mode), g: mode === 'step' ? FP.rate('stepUp') * 100 : 0, rd: FP.rate('rDebt') * 100, re: FP.rate('rEquity') * 100 };
-    const v = { ...v0, ...ov };
-    box.innerHTML = `<p class="hint">A School Fund pays ${fees.length} fees on ${fees.length} dates, so this check pays each one in its own year. It is a separate calculation from the plan's own, run one month at a time. Change any input to test your own numbers; the plan itself is not affected.</p>
-      <h3 style="margin-top:14px">Goal check</h3>${picker(goals)}
-      <div class="vf">${fld('vf_ex', top > 1 && !lump ? 'Set aside today + needed now' : 'Set aside today', v.ex, 1)}${fld('vf_amt', lump ? 'Extra lumpsum today' : mode === 'step' ? 'First-year SIP / month' : 'SIP / month', v.amt, 1)}${mode === 'step' ? fld('vf_g', 'Step-up % a year', v.g) : ''}${fld('vf_rd', 'Debt return %', v.rd)}${fld('vf_re', 'Equity return %', v.re)}</div><div id="vfOut"></div>${retHTML(R)}`;
-    const out = () => {
-      const x = { ...v, ...ov }, touched = Object.keys(ov).length > 0, stopT = lump ? 0 : Math.min(k, touched ? last : FP.feeRun(fees, x.ex, x.amt, mode === 'step', false, { K: k, D, inf }).stop ?? 0);
-      const go = amt => simFund({ fees, inf, ex: x.ex + (lump ? amt : 0), amt: lump ? 0 : amt, g: x.g, rd: x.rd, re: x.re, wait: D, stop: stopT, y0: pd.getFullYear(), m0: pd.getMonth() });
-      const s = go(x.amt), ok = !s.miss, less = !touched && !lump && x.amt > 1000 ? simFund({ fees, inf, ex: x.ex, amt: x.amt - 1000, g: x.g, rd: x.rd, re: x.re, wait: D, stop: k, y0: pd.getFullYear(), m0: pd.getMonth() }) : null, anyInf = inf.length > 0;
-      $('#vfOut').innerHTML = `<p><b>${FP.inrx(x.ex)}</b> ${top > 1 && !lump ? 'today' : 'set aside today'}${lump ? ` plus <b>${FP.inrx(x.amt)}</b> more invested today` : x.amt > 0 ? ` plus a SIP of <b>${FP.inrx(x.amt)}</b> a month${mode === 'step' && x.g ? `, rising ${+x.g.toFixed(2)}% a year` : ''}` : ''}, against <b>${fees.length} fees</b> from ${at(fees[0].n)} to ${at(last)}, ${FP.inrx(fees.reduce((t, f) => t + f.fv, 0))} in all.</p>
-        <p>${ok ? `<span class="ok">✓ Every fee is paid on time</span> · lowest balance ${FP.inrx(Math.max(s.low, 0))}${s.lowAt ? ` (${at(s.lowAt)})` : ' (today)'} · ${FP.inrx(Math.max(s.end, 0))} left after the last fee` : `<span class="no">✗ The money runs short</span> · first at the ${at(s.miss.n)} fee; ${FP.inrx(-s.low)} short at the worst point`}</p>
-        ${s.sipN && x.amt > 0 ? `<p class="hint">${s.sipN} SIPs, the last in ${at(D + s.sipN - 1)}${!touched ? (k < last && D + s.sipN >= k ? ', because SIPs stop at retirement' : D + s.sipN < last ? ', once the fund holds enough for the remaining fees' : '') : ''}.${touched ? ' With your own numbers, the SIP runs to the last fee or to retirement; the plan stops it earlier, once the fund holds enough.' : ''}${isPlan && !touched ? ` This is the SIP the plan shows.${less ? less.miss ? ` ₹1,000 a month less would run short at the ${at(less.miss.n)} fee, so it is the smallest that works.` : '' : ''}` : ''}</p>` : ''}
-        <div class="tbl scrolly"><table><thead><tr><th>Year</th><th class="n">Opening</th><th class="n">SIP added</th>${anyInf ? '<th class="n">Other money in</th>' : ''}<th class="n">Growth</th><th class="n">Fee paid</th><th class="n">Closing</th></tr></thead><tbody>
-        ${s.rows.map(r => `<tr><td>${r.y}</td><td class="n">${FP.inrx(r.open)}</td><td class="n">${r.sip ? FP.inrx(r.sip) : '—'}</td>${anyInf ? `<td class="n">${r.inf ? FP.inrx(r.inf) : '—'}</td>` : ''}<td class="n">${FP.inrx(r.gr)}</td><td class="n">${r.fee ? FP.inrx(r.fee) : '—'}</td><td class="n" style="${r.close < -1 ? 'color:var(--bad)' : ''}">${FP.inrx(r.close)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="hint">Fees rise ${FP.pct(g.infl, 1)} a year. Money for fees due within 24 months earns ${+x.rd.toFixed(2)}% (debt), the rest ${+x.re.toFixed(2)}% (equity). SIPs go in at the end of each month, before that month's fee. Assumed returns, not guaranteed.</p>`;
-    };
-    out(); rout(R);
-    box.querySelectorAll('[id^="vf_"]').forEach(x => x.onchange = () => { ov[x.id.slice(3)] = FP.num(x.value); out(); });
-  };
+  /* ---------- month-by-month arithmetic ---------- */
+  const grow = (x, w) => { const i = mr(x.r) - 1, end = x.t === 'sip' ? Math.min(w.n, w.K ?? w.n) : w.n; let bal = x.t === 'lump' ? x.amt : 0, put = bal; const add = [], close = [];
+    for (let m = 0; m < w.n; m++) { let a = 0;
+      if (x.t === 'mon') a = x.amt; if (x.t === 'later' && m === Math.max(x.from, 0)) a = x.amt; if (x.t === 'sip' && m >= w.D && m < end) a = x.amt * (1 + (x.g || 0) / 100) ** Math.floor((m - w.D) / 12);
+      bal += a; put += a; bal += bal * i; add.push(a); close.push(bal); }
+    if (x.t === 'later' && x.from === w.n) { bal = put = x.amt; if (w.n) { add[w.n - 1] += x.amt; close[w.n - 1] = x.amt; } }   /* arrives just in time, no growth */
+    if (x.t === 'later' && x.from > w.n) return { fv: 0, put: 0, add, close, late: 1 };
+    return { fv: bal, put, add, close, mths: x.t === 'sip' ? Math.max(end - w.D, 0) : w.n }; };
+  const up = (v, p, m) => { let c = v; const f = mr(p); for (let k = 0; k < m; k++) c *= f; return c; };
+  const needOf = w => { if (w.kind === 'now') return { need: w.need };
+    if (w.kind === 'one') return { need: up(w.cost, w.infl, w.n) };
+    if (w.kind === 'grad') { const L = w.fees.map(f => ({ ...f, fv: up(f.amt, w.mix ? f.i : w.infl, f.n) })), i = mr(w.rd), last = Math.max(...L.map(f => f.n)); let bal = 0; for (let m = last; m >= w.n; m--) { bal += L.filter(f => f.n === m).reduce((t, f) => t + f.fv, 0); if (m > w.n) bal /= i; } return { need: bal, L }; }
+    /* retirement: walk back from the last month, adding each month's spending and taking out one month's growth */
+    const first = up(Math.max(w.spend - w.inc, 0), w.infl, w.n), i = mr(w.rp), f = mr(w.inflP); let bal = 0, s = first; for (let m = 1; m < w.N; m++) s *= f; for (let m = w.N - 1; m >= 0; m--) { bal = bal / i + s; s /= f; } return { need: bal, first }; };
+  const run = w => { const N = needOf(w), R = w.src.map(x => grow(x, w)), have = R.reduce((t, x) => t + x.fv, 0); return { ...N, R, have, ratio: N.need > 0 ? have / N.need : 1 }; };
+  /* does the second calculation agree with the tool: the amount needed, what each source grows to, and the share funded */
+  const agrees = (w, r) => { if (w.fv0 != null && Math.abs(r.need - w.fv0) > Math.max(w.fv0 * .001, 1)) return false; if (!w.src.every((x, i) => x.fv0 == null || Math.abs(r.R[i].fv - x.fv0) <= Math.max(x.fv0 * .002, 2))) return false;
+    const have = w.src.reduce((t, x, i) => t + (x.x ? 0 : x.t === 'sip' ? (x.amt > 0 ? r.R[i].fv * w.sipChk / x.amt : 0) : r.R[i].fv), 0); return Math.abs(Math.min(r.need > 0 ? have / r.need : 1, 1) - w.funded) < .006; };
+  /* School Fund: could this much cash pay every fee still to come, from month t on, with no more SIPs? */
+  const lasts = (cash, t, w, fees, id, ie) => { for (let m = t; m < w.n; m++) { if (m > t) { let soon = 0; for (const f of fees) if (f.n > m && f.n <= m + 24) soon += f.fv; const debt = Math.min(cash, soon); cash = debt * id + (cash - debt) * ie; } for (const x of w.inf) if (x.m === m + 1) cash += x.amt; for (const f of fees) if (f.n === m + 1) cash -= f.fv; if (cash < -.5) return false; } return true; };
+  const runFund = w => { const fees = w.fees.map(f => ({ ...f, fv: up(f.amt, w.mix ? f.i : w.infl, f.n) })), last = w.n, id = mr(w.rd), ie = mr(w.re), rows = [], d0 = pd(); let cash = w.ex + w.top, low = cash, miss = null, short = 0, nS = 0, lastS = 0; let stop = Math.min(w.k, last), full = null;
+    for (let t = 0; t < last; t++) { const soon = fees.reduce((s, f) => s + (f.n > t && f.n <= t + 24 ? f.fv : 0), 0), debt = Math.min(Math.max(cash, 0), soon), eq = Math.max(cash, 0) - debt, yr = d0.getFullYear() + Math.floor((d0.getMonth() + t + 1) / 12); let r = rows[rows.length - 1]; if (!r || r.yr !== yr) rows.push(r = { yr, open: cash, sip: 0, inf: 0, gr: 0, out: 0 });
+      const g = debt * (id - 1) + eq * (ie - 1); cash += g; r.gr += g; if (full == null && w.sip > 0 && t > w.D && t < stop && cash > 0 && lasts(cash / 1.02, t, w, fees, id, ie)) full = stop = t;   /* 2% more than the rest needs: SIPs stop */
+      if (t >= w.D && t < stop) { const s = w.sip * (1 + w.g / 100) ** Math.floor((t - w.D) / 12); cash += s; r.sip += s; if (s > 0) { nS++; lastS = t + 1; } }
+      w.inf.forEach(x => { if (x.m === t + 1) { cash += x.amt; r.inf += x.amt; } }); fees.forEach(f => { if (f.n === t + 1) { cash -= f.fv; r.out += f.fv; if (cash < -1) { if (!miss) miss = f; } } }); low = Math.min(low, cash); r.close = cash; }
+    return { fees, rows, low, miss, end: cash, nS, lastS, full: full != null, ok: low >= -1, top: w.full > 0 && w.top / w.full > .005 }; };
+  const agreesF = (w, s) => (s.ok && !s.top) === (w.funded > .995) && Math.abs(s.fees.reduce((t, f) => t + f.fv, 0) - w.fv0) <= Math.max(w.fv0 * .001, 1);
 
-  FP.renderVerify = () => {
-    const box = $('#verify'); if (!box) return;
-    const goals = FP.calc.goals(FP.d, FP.st).filter(g => g.on && !g.due);
-    if (!goals.length) { box.innerHTML = '<p class="hint">No future goals to check.</p>'; return; }
-    if (!goals.find(g => g.name === gname)) { gname = goals[0].name; ov = {}; }
-    const g = goals.find(x => x.name === gname), R = goals.find(x => x.ret);
-    /* SIP checks add what Section 4 already set aside for the goal, each part grown at its own rate to the due date, so the SIP only builds the rest */
-    const S = FP.calc.sip(FP.d, FP.st), al = S.goals.find(x => x.name === g.name), fu = S.future.find(x => x.name === g.name), parts = al ? al.fvParts : [];
-    const exDef = parts.reduce((t, x) => t + x.fv, 0), nd = fu ? FP.need(fu.gapFV, g.n, g.r, undefined, g.k) : null;
-    const toolAmt = mode === 'lump' ? (al ? al.gap : g.lump) : al ? (nd ? nd[mode] : 0) : g[mode], planAmt = fu && FP.st.sipMode !== 'flat' === (mode === 'step') ? fu.req : null;
-    if (g.fund) { renderFund(box, goals, g, al, fu, R); wire(box); return; }
-    const v = { cost: g.amt, infl: g.infl * 100, n: g.n, k: g.k ?? g.n, r: g.r * 100, g: FP.rate('stepUp') * 100, amt: toolAmt, ex: exDef, ...ov };
-    const isFixed = g.ret || g.members; // target is a corpus, not today's cost × inflation
-    box.innerHTML = `<p class="hint">These checks grow the money one month at a time, the way a bank statement would, instead of using PMT/PV. If the tool's formulas are right, the result lands on the goal. Change any input to test your own numbers; the plan itself is not affected.</p>
-      <h3 style="margin-top:14px">Goal check</h3>
-      ${picker(goals)}
-      <div class="vf">${isFixed ? '' : fld('vf_cost', "Today's cost", v.cost, 1) + fld('vf_infl', 'Inflation %', v.infl)}${fld('vf_n', 'Months', v.n)}${fld('vf_r', 'Return % a year', v.r)}${mode === 'step' ? fld('vf_g', 'Step-up % a year', v.g) : ''}${fld('vf_ex', 'Already set aside, at due date', v.ex, 1)}${fld('vf_amt', mode === 'lump' ? (v.ex > 0 ? 'Extra lumpsum invested today' : 'Lumpsum invested today') : mode === 'step' ? 'First-year SIP / month' : 'SIP / month', v.amt, 1)}</div>
-      <div id="vfOut"></div>
-      ${retHTML(R)}`;
-    const out = () => {
-      const vv = { ...v, ...ov }; let s = simGoal(vv, mode); const want = isFixed ? g.fv : s.cost, i = `(1+${+vv.r.toFixed(4)}%)^(1/12)-1`;
-      const mv = vv.n !== g.n, fixedParts = parts.some(x => x.later || x.cont);
-      if (mv && ov.ex == null) { vv.ex = parts.reduce((t, x) => t + (x.later || x.cont ? x.fv : x.now * Math.pow(1 + (x.r || 0), vv.n / 12)), 0); s = simGoal(vv, mode); }   /* due date moved: what is set aside grows for the new period */
-      if ($('#vf_ex') && ov.ex == null) $('#vf_ex').value = FP.inrx(vv.ex);
-      const X = +vv.ex || 0, dd = new Date(FP.planDate().getFullYear(), FP.planDate().getMonth() + Math.round(vv.n), 1), dueTxt = `${MON[dd.getMonth()]} ${dd.getFullYear()}`;
-      const own = ov.ex == null && !mv && parts.length ? `<div class="tbl"><table><thead><tr><th>Already set aside for this goal</th><th class="n">Today</th><th class="n">Grows at</th><th class="n">On ${dueTxt}</th></tr></thead><tbody>
-        ${parts.map(x => `<tr><td>${FP.esc(x.label)}</td><td class="n">${x.now != null ? FP.inrx(x.now) : 'monthly'}</td><td class="n">${x.r != null ? FP.pct(x.r, 2) : '—'}${x.how === 'own' ? ' (own rate)' : x.how ? ` (${x.how.toLowerCase()})` : ''}</td><td class="n">${FP.inrx(x.fv)}</td></tr>`).join('')}
-        <tr class="tot"><td>Total</td><td></td><td></td><td class="n">${FP.inrx(X)}</td></tr></tbody></table></div>` : '';
-      $('#vfOut').innerHTML = `${own}
-        <p>${X > 0 ? `The ${mode === 'lump' ? 'extra lumpsum grows' : 'SIPs grow'} to <b>${FP.inrx(s.sipFV)}</b>; with the <b>${FP.inrx(X)}</b> already set aside, that is ` : `After ${vv.n} months the investment grows to `}<b>${FP.inrx(s.bal)}</b>${X > 0 ? ` by ${dueTxt}` : ''}. The goal needs <b>${FP.inrx(want)}</b>${isFixed ? '' : ` (today's cost grown month by month at ${+vv.infl.toFixed(2)}%)`}. ${verdict(s.bal, want)}</p>
-        ${planAmt != null && !Object.keys(ov).length && Math.abs(planAmt - toolAmt) >= 1 ? `<p class="hint">The plan shows <b>${FP.inrx(planAmt)}</b> a month for this goal: the ${FP.inrx(toolAmt)} above, rounded up to the next ₹1,000, so it ends slightly above the goal.</p>` : ''}
-        ${mv ? `<p class="hint">Date moved to ${dueTxt}.${isFixed ? ' The amount needed is kept as planned.' : ''}${fixedParts ? ' Monthly EPF and money coming later are kept at their planned value.' : ''}</p>` : ''}
-        <div class="xl">Same check in Excel:
-Future cost   = ${isFixed ? FP.inrx(want).replace(/[₹,]/g, '') + '  (taken from the tool)' : `${Math.round(vv.cost)}*(1+${+vv.infl.toFixed(4)}%)^(${vv.n}/12)`}
-SIP           = ${vv.k < vv.n ? `PMT(${i}, ${vv.k}, 0, -(${Math.round(want)}${X > 0 ? '-' + Math.round(X) : ''})/(1+${i})^(${vv.n}-${vv.k}), 1)   SIP stops at retirement after ${vv.k} months` : `PMT(${i}, ${vv.n}, 0, -(${Math.round(want)}${X > 0 ? '-' + Math.round(X) : ''}), 1)`}${X > 0 ? '   (goal minus what is already set aside)' : ''}
-Lumpsum today = PV(${i}, ${vv.n}, 0, -(${Math.round(want)}${X > 0 ? '-' + Math.round(X) : ''}))${X > 0 ? '   (goal minus what is already set aside)' : ''}
-Step-up SIP   = no single Excel function; build the table below in Excel and Goal Seek the first-year SIP</div>
-        <div class="tbl scrolly"><table><thead><tr><th>Year</th><th class="n">SIP / month</th><th class="n">Opening</th><th class="n">Invested</th><th class="n">Growth</th><th class="n">Closing</th></tr></thead><tbody>
-        ${s.rows.map(r => `<tr><td>${r.y}</td><td class="n">${FP.inrx(r.sip)}</td><td class="n">${FP.inrx(r.open)}</td><td class="n">${FP.inrx(r.inv)}</td><td class="n">${FP.inrx(r.gr)}</td><td class="n">${FP.inrx(r.close)}</td></tr>`).join('')}</tbody></table></div>`;
-    };
-    out(); rout(R);
-    box.querySelectorAll('[id^="vf_"]').forEach(x => x.onchange = () => { ov[x.id.slice(3)] = FP.num(x.value); if (x.id === 'vf_n' && (g.k ?? g.n) >= g.n) ov.k = ov.n;   /* a goal before retirement: SIPs run the whole new period */ out(); });
-    wire(box);
-  };
+  /* year-by-year statement: building up, then (retirement) spending it */
+  const years = (w, r) => { const rows = [], d0 = pd(), y = m => d0.getFullYear() + Math.floor((d0.getMonth() + m) / 12); let prev = r.R.reduce((t, x, i) => t + (w.src[i].t === 'lump' ? w.src[i].amt : 0), 0), out = null; const get = (yr, open) => { let q = rows[rows.length - 1]; if (!q || q.yr !== yr) rows.push(q = { yr, open, sip: 0, oth: 0, gr: 0, wd: 0 }); return q; };
+    for (let m = 0; m < w.n; m++) { const q = get(y(m), prev); let a = 0, c = 0; r.R.forEach((x, i) => { a += x.add[m]; c += x.close[m]; if (w.src[i].t === 'sip') q.sip += x.add[m]; else q.oth += x.add[m]; }); q.gr += c - prev - a; prev = c; q.close = c; }
+    if (w.kind === 'ret') { const i = mr(w.rp) - 1, f = mr(w.inflP); let s = r.first; for (let m = 0; m < w.N; m++) { const q = get(y(w.n + m), prev), pay = Math.min(s, Math.max(prev, 0)); if (pay < s - 1 && out == null) out = w.n + m; q.wd += pay; prev -= pay; const g = prev * i; q.gr += g; prev += g; q.close = prev; s *= f; } }
+    return { rows, out, end: prev }; };
+
+  /* ---------- the worksheet ---------- */
+  let cur = null;
+  const css = () => { if ($('#gchkCss')) return; document.head.insertAdjacentHTML('beforeend', `<style id="gchkCss">
+#gchk{position:fixed;inset:0;z-index:400;background:rgba(20,30,28,.5);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:22px 14px}#gchk[hidden]{display:none}
+.gsheet{background:#fff;border-radius:14px;width:min(980px,100%);box-shadow:0 24px 70px rgba(0,30,15,.35);color:var(--ink)}.gsheet>header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:15px 20px 11px;border-bottom:1px solid var(--line)}.gsheet h2{margin:0;font:700 20px var(--fh);color:var(--dark)}.gsheet header small{color:var(--muted);font-size:14px}
+.gcv{padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--tint);font-size:15.5px}.gcv .bx{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px}.gcv .bx small{display:block;color:var(--muted);font-size:13px}.gcv .bx b{font:700 19px var(--fh);color:var(--dark)}.gcv .op{font:700 20px var(--fh);color:var(--muted)}.gcv .ok b{color:var(--good)}.gcv .no b{color:var(--brown)}.gcv p{flex-basis:100%;margin:2px 0 0;font-size:14.5px}
+.gcb{padding:4px 20px 18px}.gsheet h3{margin:16px 0 7px;font:700 16px var(--fh);color:var(--dark)}.gct{width:100%;border-collapse:collapse;font-size:15px}.gct th{text-align:left;font:700 12.5px var(--fh);color:var(--muted);background:#f1f6f4;padding:7px 10px;border:1px solid var(--line)}.gct td{border:1px solid var(--line);padding:7px 10px;vertical-align:middle}.gct .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.gct td small{display:block;color:var(--muted);font-size:13px;white-space:normal}.gct .tot td{background:#f4f9f6;font-weight:700}.gct .tot small{font-weight:400}
+.gct input{border:1px solid var(--line);border-radius:6px;height:33px;padding:3px 8px;font:15px var(--fb);color:var(--ink);background-color:#fff}.gsheet .gct input.money{width:122px!important}.gsheet .gct input.num{width:68px!important;min-width:0;flex:none}.gsheet .gct select{width:78px!important;height:33px;border:1px solid var(--line);border-radius:6px;padding:3px 24px 3px 8px;font:15px var(--fb);color:var(--ink);background-color:#fff}.gsheet .gct select.ch{background-color:var(--goldtint)}.gsheet .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:2px 8px;border-radius:6px}.gsheet .x:hover{background:var(--tint)}.gct input.ch{background-color:var(--goldtint)}.gct .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.gct .res b{font-size:16px}
+.gcw{overflow-x:auto}.gcf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}@media (max-width:640px){.gcb,.gcv,.gsheet>header{padding-left:12px;padding-right:12px}}</style>`); };
+  const inp = (k, v, type) => { const ch = String(getK(cur.w0, k)) !== String(getK(cur.w, k)) ? ' ch' : ''; if (type === 'month') { const d = at(v); return `<select class="mo${ch}" data-k="${k}" data-id="${k}:m" data-mm aria-label="Month">${MON.map((m, i) => `<option value="${i}"${i === d.getMonth() ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="num${ch}" type="number" data-k="${k}" data-id="${k}:y" data-yy aria-label="Year" value="${d.getFullYear()}">`; }
+    return type === 'money' ? `<input class="money${ch}" type="text" inputmode="decimal" data-k="${k}" data-id="${k}" data-raw="${Math.round(v)}" value="${X(v)}">` : `<input class="num${ch}" type="number" step="any" data-k="${k}" data-id="${k}" value="${p4(v)}">`; };
+  const getK = (o, k) => k.split('.').reduce((z, p) => z?.[p], o), setK = (o, k, v) => { const p = k.split('.'), l = p.pop(); p.reduce((z, q) => z[q], o)[l] = v; };
+  const touched = () => JSON.stringify(cur.w) !== JSON.stringify(cur.w0), row = (a, b, c) => `<tr><td>${a}</td><td><div class="in">${b}</div></td><td class="res">${c || ''}</td></tr>`, pw = (p, m) => `× ${p4(1 + p / 100)}<sup>${p4(m / 12)}</sup>`;
+
+  const needHTML = (w, r) => { const inf = k => `${inp(k, w[k])} % a year`;
+    if (w.kind === 'now') return row('Needed now', inp('need', w.need, 'money'), `<b>${X(w.need)}</b>`);
+    if (w.kind === 'one') return row("Cost in today's money", inp('cost', w.cost, 'money')) + row('Needed in', inp('n', w.n, 'month'), `${yrs(w.n)} from now`) + row('Cost rises by', inf('infl'), `<b>${X(r.need)}</b><small>${X(w.cost)} ${pw(w.infl, w.n)}</small>`);
+    if (w.kind === 'grad') return w.fees.map((f, i) => row(`Fee for ${mTxt(f.n)}, today's money`, inp(`fees.${i}.amt`, f.amt, 'money') + (w.mix ? ` rising ${inp(`fees.${i}.i`, f.i)} % a year` : ''), `${X(r.L[i].fv)}<small>${X(f.amt)} ${pw(w.mix ? f.i : w.infl, f.n)}</small>`)).join('') + (w.mix ? '' : row('Fees rise by', inf('infl'))) + row('Return while fees are being paid', inf('rd'), `<b>${X(r.need)}</b><small>needed in ${mTxt(w.n)}; the later fees keep earning until they are due</small>`);
+    return row("Spending a month, today's money", inp('spend', w.spend, 'money')) + (w.inc > 0 || cur.w0.inc > 0 ? row(`Less: income that continues<small>${E(w.incL.join(', '))}</small>`, inp('inc', w.inc, 'money'), `${X(Math.max(w.spend - w.inc, 0))} a month from investments`) : '')
+      + row('Retires in', inp('n', w.n, 'month'), `${yrs(w.n)} from now`) + row('Spending rises by', inf('infl'), `<b>${X(r.first)}</b> a month at retirement<small>${X(Math.max(w.spend - w.inc, 0))} ${pw(w.infl, w.n)}</small>`)
+      + row('Money must last', `<input class="num${w.N !== cur.w0.N ? ' ch' : ''}" type="number" min="1" max="70" data-k="N" data-id="N" data-y value="${pc(w.N / 12)}"> years`, `till ${mTxt(w.n + w.N)}${w.age != null ? `, age ${Math.round(w.age + (w.n - cur.w0.n + w.N) / 12)}` : ''}`)
+      + row('Return after retirement', inf('rp'), `<b>${X(r.need)}</b> needed on day 1<small>pays ${T(r.first)} in the first month, then ${pc(w.inflP)}% more each year, and reaches ₹0 at the end</small>`); };
+  const srcHTML = (w, r) => w.src.map((x, i) => { const z = r.R[i], k = `src.${i}.`, sip = x.t === 'sip';
+    const amt = `<div class="in">${inp(k + 'amt', x.amt, 'money')}${sip || x.t === 'mon' ? ' a month' : w.due ? '' : x.t === 'later' ? '' : ' today'}</div>${sip || (x.t === 'mon' && x.g !== 0) ? `<div class="in" style="margin-top:5px">rising ${inp(k + 'g', x.g)} % a year</div>` : x.t === 'later' ? `<div class="in" style="margin-top:5px">in ${inp(k + 'from', x.from - 1, 'month')}</div>` : ''}`;
+    const how = w.due ? '' : z.late ? 'arrives too late for this goal' : sip || x.t === 'mon' ? `${T(z.put)} put in over ${yrs(z.mths)}, plus ${T(z.fv - z.put)} growth${sip && w.K != null && w.K < w.n ? `. SIP stops at retirement, ${mTxt(w.K)}` : ''}` : `${X(x.amt)} ${pw(x.r, x.t === 'later' ? w.n - x.from : w.n)}`;
+    return `<tr><td>${E(x.label)}${x.note ? `<small>${E(x.note)}</small>` : ''}${x.add ? ` <button class="link" data-rm="${i}">Remove</button>` : ''}</td><td>${amt}</td>${w.due ? '' : `<td><div class="in">${inp(k + 'r', x.r)} %</div></td>`}<td class="n res"><b>${X(z.fv)}</b><small>${how}</small></td></tr>`; }).join('');
+
+  const draw = () => { const w = cur.w, tch = touched(), box = $('#gchk'), top = box.scrollTop, nm = E(FP.gname(w.name)); let v, body;
+    if (w.kind === 'fund') { const s = runFund(w), tot = s.fees.reduce((t, f) => t + f.fv, 0), anyInf = w.inf.length > 0, okTool = tch || agreesF(w, s), good = s.ok && !s.top;
+      v = `<div class="bx"><small>${s.fees.length} fees to pay</small><b>${T(tot)}</b></div><span class="op">→</span>${s.top ? `<div class="bx no"><small>To add now, for the first fees</small><b>${T(w.top)}</b></div>` : ''}<div class="bx ${s.ok ? 'ok' : 'no'}"><small>${s.ok ? `Every fee paid${s.top ? ', if that is added' : ''}` : `First short in ${mTxt(s.miss?.n || 0)}`}</small><b>${s.ok ? `${T(Math.max(s.end, 0))} left` : `${T(-s.low)} short in all`}</b></div>${chk(tch, okTool, w, good ? '' : ` The Funded column shows ${FP.pct(w.funded, 0)}.`)}`;
+      body = `<h3>1. Fees to pay</h3><div class="gcw"><table class="gct"><thead><tr><th>Due</th><th>Fee, today's money</th><th class="n">Fee then</th></tr></thead><tbody>${s.fees.map((f, i) => `<tr><td>${mTxt(f.n)}</td><td><div class="in">${inp(`fees.${i}.amt`, f.amt, 'money')}${w.mix ? ` rising ${inp(`fees.${i}.i`, f.i)} % a year` : ''}</div></td><td class="n"><b>${X(f.fv)}</b><small>${X(f.amt)} ${pw(w.mix ? f.i : w.infl, f.n)}</small></td></tr>`).join('')}<tr class="tot"><td>${w.mix ? 'Total' : 'Fees rise by'}</td><td>${w.mix ? '' : `<div class="in">${inp('infl', w.infl)} % a year</div>`}</td><td class="n">${X(tot)}</td></tr></tbody></table></div>
+        <h3>2. Money for the fees</h3><div class="gcw"><table class="gct"><thead><tr><th>Source</th><th>Amount</th><th>Note</th></tr></thead><tbody>${row(`Set aside today${w.parts.length ? `<small>${w.parts.map(p => `${E(p.label)} ${T(p.amt)}`).join(', ')}</small>` : ''}`, inp('ex', w.ex, 'money'))}${w.top > 1 || cur.w0.top > 1 ? row('To add now', inp('top', w.top, 'money'), 'for the first fees: a SIP can\'t build this in time') : ''}${row('SIP', `${inp('sip', w.sip, 'money')} a month, rising ${inp('g', w.g)} % a year`, s.nS ? `${s.nS} SIPs, the last in ${mTxt(s.lastS - 1)}${s.full && s.ok ? ': the fund then holds enough for the rest' : s.lastS >= w.k && w.k < w.n ? ': SIPs stop at retirement' : ''}` : '')}${w.inf.map((x, i) => row(`Money coming in ${mTxt(x.m - 1)}`, inp(`inf.${i}.amt`, x.amt, 'money'))).join('')}${row('Money for fees due within 2 years', `earns ${inp('rd', w.rd)} % (debt)`)}${row('The rest', `earns ${inp('re', w.re)} % (equity)`)}</tbody></table></div>
+        <h3>3. Year by year</h3><div class="gcw"><table class="gct"><thead><tr><th>Year</th><th class="n">Opening</th><th class="n">SIP</th>${anyInf ? '<th class="n">Other money</th>' : ''}<th class="n">Growth</th><th class="n">Fee paid</th><th class="n">Closing</th></tr></thead><tbody>${s.rows.map(q => `<tr><td>${q.yr}</td><td class="n">${X(q.open)}</td><td class="n">${q.sip ? X(q.sip) : '—'}</td>${anyInf ? `<td class="n">${q.inf ? X(q.inf) : '—'}</td>` : ''}<td class="n">${X(q.gr)}</td><td class="n">${q.out ? X(q.out) : '—'}</td><td class="n"${q.close < -1 ? ' style="color:var(--bad)"' : ''}>${X(q.close)}</td></tr>`).join('')}</tbody></table></div>`; }
+    else { const r = run(w), diff = r.have - r.need, ok = r.ratio > .995, okTool = tch || agrees(w, r), sp = w.src.findIndex(x => x.t === 'sip'), when = w.due ? 'now' : `in ${mTxt(w.n)}`;
+      const one = sp >= 0 ? grow({ ...w.src[sp], amt: 1 }, w).fv : 0, sx = w.src.findIndex(x => x.x), exact = one > 0 ? Math.max((r.need - (r.have - r.R[sp].fv - (sx >= 0 ? r.R[sx].fv : 0))) / one, 0) : null;
+      v = `<div class="bx"><small>Will have ${when}</small><b>${T(r.have)}</b></div><span class="op">−</span><div class="bx"><small>Needed ${when}</small><b>${T(r.need)}</b></div><span class="op">=</span><div class="bx ${ok ? 'ok' : 'no'}"><small>${ok ? 'Fully funded' : `${FP.pct(r.ratio, 0)} funded`}</small><b>${ok ? (diff >= 1 ? `${T(diff)} extra` : diff > -1 ? 'Exact' : `${T(-diff)} short, under 0.5%`) : `${T(-diff)} short`}</b></div>${chk(tch, okTool, w, Math.abs(Math.min(r.ratio, 1) - w.funded) > .01 ? ` The Funded column shows ${FP.pct(w.funded, 0)}; ${w.src.some(x => x.x) ? 'the spare SIP' : 'rounding the SIP up to ₹1,000'} takes it to ${FP.pct(Math.min(r.ratio, 1), 0)}.` : '')}`;
+      const Y = cur.yrs && !w.due ? years(w, r) : null, oth = Y?.rows.some(q => q.oth > 0), ret = w.kind === 'ret';
+      body = `<h3>1. How much is needed</h3><div class="gcw"><table class="gct"><thead><tr><th>What</th><th>Number</th><th>Result</th></tr></thead><tbody>${needHTML(w, r)}</tbody></table></div>
+        <h3>2. Where the money comes from</h3><div class="gcw"><table class="gct"><thead><tr><th>Source</th><th>Amount</th>${w.due ? '' : '<th>Return a year</th>'}<th class="n">${w.due ? 'Counts as' : `Grows to, by ${mTxt(w.n)}`}</th></tr></thead><tbody>${srcHTML(w, r)}<tr class="tot"><td colspan="${w.due ? 2 : 3}">Total</td><td class="n">${X(r.have)}</td></tr><tr class="tot"><td colspan="${w.due ? 2 : 3}">Needed</td><td class="n">${X(r.need)}</td></tr><tr class="tot"><td colspan="${w.due ? 2 : 3}">${diff >= 0 ? 'Extra' : 'Short'}</td><td class="n" style="color:${ok ? 'var(--good)' : 'var(--brown)'}">${X(Math.abs(diff))}</td></tr></tbody></table></div>
+        <div class="gcf"><button class="addgoal" data-add data-id="b:add">+ Add a lumpsum</button>${exact != null ? `<span>${sx >= 0 ? 'Without the spare SIP, the' : 'The'} SIP that lands exactly on the goal: <b>${X(exact)}</b> a month</span>` : ''}</div>
+        ${w.due ? '' : `<div class="gcf"><button class="bt" data-yrs data-id="b:yrs">${cur.yrs ? 'Hide' : 'Show'} year by year</button></div>${Y ? `<div class="gcw" style="margin-top:8px"><table class="gct"><thead><tr><th>Year</th><th class="n">Opening</th><th class="n">SIP</th>${oth ? '<th class="n">EPF and other money</th>' : ''}<th class="n">Growth</th>${ret ? '<th class="n">Spent</th>' : ''}<th class="n">Closing</th></tr></thead><tbody>${Y.rows.map(q => `<tr><td>${q.yr}</td><td class="n">${X(q.open)}</td><td class="n">${q.sip ? X(q.sip) : '—'}</td>${oth ? `<td class="n">${q.oth ? X(q.oth) : '—'}</td>` : ''}<td class="n">${X(q.gr)}</td>${ret ? `<td class="n">${q.wd ? X(q.wd) : '—'}</td>` : ''}<td class="n">${X(q.close)}</td></tr>`).join('')}</tbody></table></div>${ret ? `<p class="hint">${Y.out != null ? `The money runs out in ${mTxt(Y.out)}.` : `The money lasts till ${mTxt(w.n + w.N)}, with ${T(Math.max(Y.end, 0))} left.`}</p>` : ''}` : ''}`}`; }
+    box.innerHTML = `<div class="gsheet" role="dialog" aria-modal="true" aria-label="How ${nm} is funded"><header><div><h2>How ${nm} is funded</h2><small>${E(cur.from)}. Change any number to test it; the plan stays as it is.</small></div><button class="x" data-cl data-id="b:x" aria-label="Close" style="font-size:20px">✕</button></header><div class="gcv" aria-live="polite">${v}</div><div class="gcb">${body}<p class="hint" style="margin-top:12px">Returns and inflation are assumptions, not guaranteed.</p></div></div>`;
+    box.scrollTop = top; wire(box); };
+  const chk = (tch, ok, w, more = '') => `<p>${tch ? `These are your own numbers. <button class="link" data-reset>Back to the ${cur.scen ? "scenario's" : "plan's"} numbers</button>` : ok ? `<b style="color:var(--good)">✓ Checked:</b> grown again one month at a time, without the tool's formulas, and it gives the same answer.${more}` : `<b style="color:var(--bad)">✗ This doesn't match the tool</b>, which says ${Math.round(w.funded * 100)}% funded. Please report this one.`}</p>`;
+  const wire = box => { box.querySelector('[data-cl]').onclick = close; box.querySelector('[data-reset]')?.addEventListener('click', () => { cur.w = JSON.parse(JSON.stringify(cur.w0)); draw(); box.querySelector('[data-cl]').focus(); });
+    box.querySelector('[data-yrs]')?.addEventListener('click', () => { cur.yrs = !cur.yrs; draw(); }); box.querySelector('[data-add]')?.addEventListener('click', () => { const i = cur.w.src.findIndex(x => x.t === 'sip'), r = i >= 0 ? cur.w.src[i].r : 0; cur.w.src.push({ t: 'lump', label: 'Extra lumpsum', amt: 100000, r, add: 1 }); draw(); });
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { cur.w.src.splice(+b.dataset.rm, 1); draw(); });
+    box.querySelectorAll('[data-k]').forEach(x => x.onchange = () => { const k = x.dataset.k, money = x.classList.contains('money'), was = getK(cur.w, k); let v; const undo = () => { x.value = money ? X(was) : x.defaultValue; if (money) x.dataset.raw = Math.round(was); };
+      if (x.dataset.mm != null || x.dataset.yy != null) { const c = x.closest('.in'), m = +c.querySelector('[data-mm]').value, y = Math.round(+c.querySelector('[data-yy]').value), d = pd(); if (!(y >= d.getFullYear() && y <= d.getFullYear() + 75)) return undo(); v = Math.max((y - d.getFullYear()) * 12 + m - d.getMonth(), 1); if (/from$/.test(k)) v++; }
+      else if (!/\d/.test(x.value)) return undo(); else if (money) { v = Math.max(FP.num(x.value), 0); if (Math.round(was) === Math.round(v)) return undo(); if (Math.round(getK(cur.w0, k) ?? NaN) === Math.round(v)) v = getK(cur.w0, k); }
+      else { v = +x.value; if (!isFinite(v)) return undo(); v = Math.min(Math.max(v, -50), 100); if (x.dataset.y != null) { v = Math.min(Math.max(Math.round(v * 12), 12), 840); cur.w.Ned = 1; } }
+      setK(cur.w, k, v); const w = cur.w, w0 = cur.w0; if (k === 'infl' && w.kind === 'ret') w.inflP = v === w0.infl ? w0.inflP : v; if (k === 'n' && w.kind === 'ret' && !w.Ned) w.N = Math.max(w0.n + w0.N - v, 12);   /* the money still has to last till the same age */
+      setTimeout(later, 0); }); };
+  /* redraw after an edit, but never between pressing and releasing the mouse, or the button being clicked would vanish */
+  let down = false, pend = false; const later = () => { if (!cur) return; if (down) { pend = true; return; } const box = $('#gchk'), id = document.activeElement?.dataset?.id; draw(); if (id) [...box.querySelectorAll('[data-id]')].find(z => z.dataset.id === id)?.focus(); };
+  addEventListener('mousedown', () => { down = true; }, true); addEventListener('mouseup', () => { down = false; if (pend) { pend = false; setTimeout(later, 0); } }, true);
+  const close = () => { const b = $('#gchk'); if (b) b.hidden = true; const back = cur?.back; cur = null; if (back?.isConnected) back.focus(); };
+  addEventListener('keydown', e => { if (e.key === 'Tab' && cur) { const F = [...$('#gchk').querySelectorAll('button,input,select')].filter(z => z.offsetParent), a = F.indexOf(document.activeElement); if (a < 0 || (e.shiftKey ? a === 0 : a === F.length - 1)) { e.preventDefault(); F[e.shiftKey ? F.length - 1 : 0].focus(); } return; }
+    if (e.key === 'Escape' && cur) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }, true);
+  FP.goalCheck = (g, S, o = {}) => { css(); let b = $('#gchk'); if (!b) { document.body.insertAdjacentHTML('beforeend', '<div id="gchk" class="noprint" hidden></div>'); b = $('#gchk'); b.addEventListener('mousedown', e => { if (e.target === b) { document.activeElement?.blur?.(); close(); } }); }
+    const w0 = load(g, S, o); cur = { w0, w: JSON.parse(JSON.stringify(w0)), from: o.from || 'As planned', scen: !!o.scen, yrs: false, back: document.activeElement }; b.hidden = false; b.scrollTop = 0; draw(); b.querySelector('[data-cl]').focus(); };
+  /* the same arithmetic without the screen: { need, have, ok, match } */
+  FP.goalCheckRun = (g, S, o = {}) => { const w = load(g, S, o); if (w.kind === 'fund') { const s = runFund(w); return { need: s.fees.reduce((t, f) => t + f.fv, 0), ok: s.ok && !s.top, short: s.ok ? w.top : -s.low, now: s.ok && s.top, end: s.end, match: agreesF(w, s), fund: 1 }; } const r = run(w); return { need: r.need, have: r.have, ratio: r.ratio, ok: r.ratio > .995, match: agrees(w, r) }; };
+
+  /* what to check for a plan or scenario: [goal, options] for every goal that has a working */
+  FP.goalCheckList = (d, st, sc) => { const r = FP.scenRun(d, st, sc || null), S = r.S, JX = sc?.job ? FP.jobResult(d, st, sc) : null, jb = JX ? Object.fromEntries(JX.goals.map(x => [x.g.name, x])) : {}, ex = JX?.J.perm ? null : FP.scenExtra(d, st, sc || {}, S), delay = sc?.job?.type === 'temp' ? +sc.job.months || 0 : +st.sipDelay || 0;
+    return { S, list: FP.calc.goals(d, st).filter(g => g.on).map(p => { const x = jb[p.name], g = x ? x.j : S.goals.find(z => z.name === p.name); if (!g || x?.folded || (sc && FP.scenOff(sc, p.name))) return null; const kept = !!x?.kept;
+      return [g, { scen: !!sc, from: sc ? `Scenario: ${sc.name || 'new'}` : 'As planned', funded: x ? x.job : g.funded, sip: kept ? 0 : S.goals.find(z => z.name === p.name)?.sipAlloc || 0, extra: ex?.name === p.name ? ex.amt : 0, delay }]; }).filter(Boolean) }; };
+
+  /* ---------- Verify tab: every goal on one line; click for the working ---------- */
+  let pick = '';
+  FP.renderVerify = () => { const box = $('#verify'); if (!box) return; css(); const sc = (FP.st.scen || []).find(x => x.id === pick); if (!sc) pick = ''; let L; try { L = FP.goalCheckList(FP.d, FP.st, sc); } catch (e) { box.innerHTML = ''; return; }
+    const R = L.list.map(([g, o]) => [g, o, FP.goalCheckRun(g, L.S, o)]), bad = R.filter(x => !x[2].match);
+    if (!R.length) { box.innerHTML = '<p class="hint">No goals to check yet.</p>'; return; }
+    box.innerHTML = `${(FP.st.scen || []).length ? `<div class="vf" style="max-width:420px"><label for="vfScen">Check<select id="vfScen"><option value="">The plan</option>${FP.st.scen.map(x => `<option value="${E(x.id)}"${x.id === pick ? ' selected' : ''}>Scenario: ${E(x.name)}</option>`).join('')}</select></label></div>` : ''}
+      <p style="font-size:16px"><b style="color:${bad.length ? 'var(--bad)' : 'var(--good)'}">${bad.length ? `✗ ${bad.length} of ${R.length} goals don't match` : R.length === 1 ? '✓ The goal is calculated correctly' : `✓ All ${R.length} goals are calculated correctly`}</b><br><span class="hint">Each goal was worked out a second time, month by month, without the tool's formulas.</span></p>
+      <div class="gcw"><table class="gct"><thead><tr><th>Goal</th><th class="n">Needed</th><th class="n">Will have</th><th>Result</th><th></th></tr></thead><tbody>${R.map(([g, o, r], i) => `<tr><td><b>${E(FP.gname(g.name))}</b><small>${g.due ? 'Now' : g.type === 'emergency' ? 'Now' : FP.when(g)}</small></td><td class="n">${T(r.need)}</td><td class="n">${r.fund ? (r.ok ? 'Every fee paid' : r.now ? `Add ${T(r.short)} now` : `Short by ${T(r.short)}`) : T(r.have)}</td><td style="color:${!r.match ? 'var(--bad)' : r.ok ? 'var(--good)' : 'var(--brown)'};font-weight:700">${!r.match ? "✗ Doesn't match" : r.ok ? '✓ Funded' : r.fund ? 'Part funded' : `${FP.pct(r.ratio, 0)} funded`}</td><td><button class="link" data-gc="${i}">See working</button></td></tr>`).join('')}</tbody></table></div>`;
+    if ($('#vfScen')) $('#vfScen').onchange = e => { pick = e.target.value; FP.renderVerify(); };
+    box.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { const [g, o] = R[+b.dataset.gc]; FP.goalCheck(g, L.S, o); }); };
 })();
-
 </script>
 <script data-src="goal-modal.js">
 /* Goal editor pop-up: open from any goal name, add new goals, live PV / FV preview. Edits go into Client data → Goals. */
@@ -2491,7 +2497,7 @@ Step-up SIP   = no single Excel function; build the table below in Excel and Goa
 .sew{padding:4px 20px 16px}.ses{margin-top:14px}.ses h3{margin:0 0 7px;font:700 16px var(--fh);color:var(--dark)}.setw{overflow-x:auto}
 .setb{width:100%;border-collapse:collapse;font-size:14.5px}.setb.s{width:auto}.setb.s td{min-width:220px}.setb th{text-align:left;font:700 12.5px var(--fh);color:var(--muted);background:#f1f6f4;padding:7px 8px;border:1px solid var(--line);white-space:nowrap}.setb.j th{white-space:normal}.setb td{padding:6px 8px;border:1px solid var(--line);vertical-align:middle}.setb td small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap}
 .setb input,.setb select,.sem textarea,.sebk input,.sebk select{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:14.5px var(--fb);color:var(--ink);background-color:#fff;height:34px;width:100%;min-width:0}.setb td select,.sebk select{max-width:none;padding-right:26px;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23005826' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 9px center}.setb.i select[data-f=to]{min-width:180px}.sem textarea{height:auto}.setb .ch,.setb .ch input{background-color:var(--goldtint)}
-.setb.g td.l{min-width:130px}.setb.g .money{width:104px}.setb.g [data-f=pct]{width:58px}.setb.g td select{min-width:98px}.setb.g select[data-f=how]{min-width:140px}.setb .fu .ring{white-space:nowrap}.setb .si{text-align:right;font-weight:700;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}.setb.i .money{min-width:104px}.setb.i td.l input{min-width:150px}.setb.i select{min-width:76px}.setb.i input[type=number]{min-width:72px}.setb.i .us{white-space:nowrap}.setb+.addgoal,.setw+.addgoal{margin-top:8px}
+.setb.g td.l{min-width:130px}.setb.g .money{width:104px}.setb.g [data-f=pct]{width:58px}.setb.g td select{min-width:98px}.setb.g select[data-f=how]{min-width:140px}.setb .fu .ring{white-space:nowrap}.setb .gcw1{display:block;font-size:13px;margin-top:2px;white-space:nowrap}.setb .si{text-align:right;font-weight:700;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}.setb.i .money{min-width:104px}.setb.i td.l input{min-width:150px}.setb.i select{min-width:76px}.setb.i input[type=number]{min-width:72px}.setb.i .us{white-space:nowrap}.setb+.addgoal,.setw+.addgoal{margin-top:8px}
 .stp{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}.stp button{border:0;background:var(--tint);color:var(--green);font:700 17px var(--fh);width:28px;height:32px;cursor:pointer}.stp button:hover{background:#d3e8dc}.stp input{border:0!important;border-radius:0!important;width:54px!important;height:32px!important;text-align:center;font-weight:700!important;padding:0!important;-moz-appearance:textfield;appearance:textfield}.stp input::-webkit-inner-spin-button{display:none}
 .sebk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px;font-size:14.5px}.sebk select{width:auto}.sebk input{width:58px;text-align:center}
 .sem .bt.go{background:var(--green);border-color:var(--green);color:#fff}.sefoot{position:sticky;bottom:0;background:#fff;z-index:5}.sem label.sepdf{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);cursor:pointer}.sepdf input{width:16px;height:16px;accent-color:#005826}
@@ -2662,7 +2668,7 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
           $('#seCmp').onchange = e => { dr.cmp = e.target.checked; };
           $('#se_jobWho').onchange = e => { if (e.target.value) dr.job = { type: 'temp', months: 6, newPct: 100, ...(dr.job || {}), who: e.target.value }; else delete dr.job; show(); };
           if (dr.job) { $('#se_jobT').onchange = e => { dr.job.type = e.target.value; dr.job.months = dr.job.months || 6; show(); };
-            const J = (id, k, f) => { const x = $(id); if (x) x.onchange = () => { dr.job[k] = f(x); if (x.type === 'number') x.value = dr.job[k]; calc(); }; }, lim = (a, b, z) => x => x.value === '' ? z : Math.min(Math.max(Math.round(+x.value) || 0, a), b);
+            const J = (id, k, f) => { const x = $(id); if (x) x.onchange = () => { dr.job[k] = f(x); if (x.type !== 'checkbox' && !x.classList.contains('money')) x.value = dr.job[k]; calc(); }; }, lim = (a, b, z) => x => x.value === '' ? z : Math.min(Math.max(Math.round(+x.value) || 0, a), b);
             J('#se_jobM', 'months', lim(1, 60, 6)); J('#se_jobP', 'newPct', lim(0, 200, 100)); J('#se_jobS', 'sev', x => Math.max(FP.num(x.value), 0)); J('#se_jobH', 'health', x => Math.max(FP.num(x.value), 0)); J('#se_jobC', 'cut', lim(0, 90, 0)); J('#se_jobK', 'keep', x => x.checked); }
           $('#seX').onclick = $('#seCancel').onclick = FP.closeModal;
           $('#seSave').onclick = () => { const v = $('#se_name').value.trim(); FP.set(s => { const L = clone(list), i = L.findIndex(x => x.id === dr.id); dr.name = v || autoName(); if (i < 0) L.push(dr); else L[i] = dr; s.scen = L; s.scSel = dr.id; }); FP.closeModal(); };
@@ -2675,7 +2681,7 @@ Need in year y      = household × (1 + inflation)^y + premiums + EMIs of loans 
           const fund = n => jb[n] ? jb[n].job : FP.scenOff(dr, n) ? 0 : byN[n]?.funded ?? 0;
           verdict(r, m, JX, X, fund);
           box.querySelectorAll('[data-g]').forEach(tr => { const n = tr.dataset.g, g = byN[n], x = jb[n], p = plan.find(z => z.name === n), o = dr.goals[n] || {}, sip = (FP.scenOff(dr, n) ? 0 : g?.sipAlloc || 0) + (X?.name === n ? X.amt : 0);
-            tr.querySelector('.fu').innerHTML = x?.folded ? '<small>Part of living costs</small>' : fbar(fund(n));
+            tr.querySelector('.fu').innerHTML = x?.folded ? '<small>Part of living costs</small>' : fbar(fund(n)) + (FP.scenOff(dr, n) ? '' : '<button class="link gcw1" data-gchk>See working</button>'); const gb = tr.querySelector('[data-gchk]'); if (gb) gb.onclick = () => { const L = FP.goalCheckList(d, st, dr), h = L.list.find(z => z[0].name === n); if (h) FP.goalCheck(h[0], L.S, h[1]); };
             tr.querySelector('.si').innerHTML = sip > 0 ? FP.inr(sip) : '—';
             tr.querySelectorAll('[data-n]').forEach(s => { const k = s.dataset.n, ch = o[k] != null, b = base(p)[k]; s.textContent = ch ? `Plan: ${k === 'amt' ? FP.inrx(b) : k === 'how' ? HOW[b] : b}` : k === 'amt' && isR(p) ? 'a month' : ''; if (k === 'year' && isR(p) && ageAt(p, val(p, 'year'))) s.textContent = [ageAt(p, val(p, 'year')), s.textContent].filter(Boolean).join(' · '); s.previousElementSibling?.classList.toggle('ch', ch); });
             tr.querySelector('[data-f=pct]').classList.toggle('ch', o.pct != null); tr.querySelector('[data-rs]').style.visibility = dr.goals[n] ? '' : 'hidden'; });
