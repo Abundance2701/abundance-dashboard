@@ -503,8 +503,8 @@ FP.donutDraw = (id, segs, total) => FP.chart(id, { type: 'doughnut', data: { lab
   options: { maintainAspectRatio: false, cutout: '60%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: t => `${t.label}: ${FP.pct(t.raw / total, 1)} · ${FP.short(t.raw)}`, afterBody: t => (segs[t[0].dataIndex].items || []).map(([l, v]) => `• ${l}: ${FP.short(v)}`) } } } } });
 
 /* Return rates as decimals; post-retirement = 60% equity + 40% debt */
-/* rEpf: EPFO's declared rate, 8.25% for 2025-26 (the 2026-27 rate is due around March 2027) */
-FP.DEF = { retEq: 60, rEpf: 8.25, rDebt: 5, rHybrid: 8, rEquity: 10, infl: 7, inflEdu: 10, inflMarriage: 8, lifeExp: 85 };
+/* rEpf, rPpf: 7% by the user's choice (29/12/2026), below today's declared 8.25% and 7.1%, as they run for decades */
+FP.DEF = { retEq: 60, rEpf: 7, rPpf: 7, rDebt: 5, rHybrid: 8, rEquity: 10, infl: 7, inflEdu: 10, inflMarriage: 8, lifeExp: 85 };
 FP.pctOf = x => { const v = FP.st.assm[x]; if (v !== '' && v != null) return +v; if (x === 'salaryInc') return FP.base.salaryInc ?? 7; if (x === 'stepUp') return FP.pctOf('salaryInc'); return FP.DEF[x]; };
 FP.rate = k => k === 'rPost' ? (FP.pctOf('retEq') * FP.pctOf('rEquity') + (100 - FP.pctOf('retEq')) * FP.pctOf('rDebt')) / 1e4 : k === 'lifeExp' ? FP.pctOf(k) : FP.pctOf(k) / 100;
 
@@ -555,10 +555,10 @@ FP.renderAssm = () => {
   const rp = FP.rate('rPost');
   $('#assm').innerHTML = `<p class="hint">All rates are % per year. Grey values are the defaults; type over any of them for this client. Step-up follows income growth unless you set it. Income growth is read from the salary comment in the Excel (e.g. "5% increment"), else 7%.</p>
   <div class="assm">${f('infl', 'General inflation')}${f('inflEdu', 'Education inflation')}${f('inflMarriage', 'Marriage inflation')}
-  ${f('rDebt', 'Return: goals under 2 yrs (debt)')}${f('rHybrid', 'Return: goals 2–3 yrs (hybrid)')}${f('rEquity', 'Return: goals 3+ yrs (equity)')}${f('rEpf', 'EPF interest')}
+  ${f('rDebt', 'Return: goals under 2 yrs (debt)')}${f('rHybrid', 'Return: goals 2–3 yrs (hybrid)')}${f('rEquity', 'Return: goals 3+ yrs (equity)')}${f('rEpf', 'EPF interest')}${f('rPpf', 'PPF interest')}
   ${f('salaryInc', 'Income growth')}${f('stepUp', 'SIP step-up')}${f('lifeExp', 'Life expectancy (age)')}
   ${f('retEq', 'Retirement mix: equity %')}<label>Post-retirement return<output class="calc">${FP.pct(rp, 2)}</output><span class="hint">${FP.pctOf('retEq')}% equity + ${100 - FP.pctOf('retEq')}% debt</span></label></div>`;
-  $('#assm').querySelectorAll('input').forEach(i => i.onchange = () => FP.set(s => s.assm[i.dataset.k] = i.value === '' ? '' : +i.value));
+  $('#assm').querySelectorAll('input').forEach(i => i.onchange = () => FP.set(s => s.assm[i.dataset.k] = i.value === '' || !isFinite(+i.value) ? '' : +i.value));
 };
 
 /* Workspace drawer (right side) */
@@ -1169,10 +1169,11 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
   /* Return an investment earns: st.alRate[label] = 'Equity' | 'Hybrid' | 'Debt' (assumed rates) or a number (own %, e.g. 8.25 for EPF).
      Blank = its class: equity → equity rate, hybrid → hybrid rate, everything else (debt, cash, gold, others) → debt rate. */
   const RK = { Equity: 'rEquity', Hybrid: 'rHybrid', Debt: 'rDebt' }, isEpf = FP.isEpf = l => /epf|\bvpf\b|\be\.p\.f|\bpf\b|provident fund/i.test(l) && !/ppf|public/i.test(l);   /* EPF, EPFO, VPF, PF, Provident Fund; never PPF */
+  const isPpf = FP.isPpf = l => /ppf|\bp\.p\.f|public provident/i.test(l), ownK = l => isEpf(l) ? 'EPF' : isPpf(l) ? 'PPF' : null; RK.EPF = 'rEpf'; RK.PPF = 'rPpf';
   FP.assetRate = (st, label, cls) => { const v = (st.alRate || {})[label];
     if (RK[v]) return { r: FP.rate(RK[v]), how: v };
     if (v != null && v !== '' && isFinite(+v)) return { r: +v / 100, how: 'own' };
-    if (isEpf(label)) return { r: FP.rate('rEpf'), how: 'EPF' };   /* EPF earns its own declared rate until it is spent */
+    const o = ownK(label); if (o) return { r: FP.rate(RK[o]), how: o };   /* EPF and PPF earn their own rate (Assumptions) until spent */
     const k = cls === 'Equity' || cls === 'Hybrid' ? cls : 'Debt'; return { r: FP.rate(RK[k]), how: 'class', k }; };
   /* Monthly EPF contribution counted for Retirement: on/off, amount (default: EPF in cash flow), rate (EPF's own rate, if set) */
   /* Monthly EPF counted for Retirement: the employee's share (EPF in Cash flow) always; the employer's share when ticked in Cash flow
@@ -1327,7 +1328,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
         ${FP.alSort(assets.filter(a => a.full > 0), st).map((a, i) => `<tr data-al="${FP.esc(a.label)}"><td class="noprint drag" draggable="true" title="Drag to reorder (also sets the order in the client PDF)">⠿</td><td>${FP.esc(a.label)}<span class="note">${a.cls} · ${FP.short(a.full)}${a.ef ? ` (+ ${FP.short(a.ef)} emergency fund)` : ''}</span></td>
           <td class="n noprint">${a.full > 0 ? `<input type="text" inputmode="decimal" class="money efin${a.free < a.full ? ' capd' : ''}" id="cap_${i}" data-cap="${FP.esc(a.label)}" data-full="${a.full}" data-raw="${a.free}" value="${FP.inrx(a.free)}" title="Count only this much for goals">` : ''}</td>
           <td>${a.full > 0 ? (() => { const v = (st.alRate || {})[a.label], ar = FP.assetRate(st, a.label, a.cls), pc = k => FP.pct(FP.rate({ Equity: 'rEquity', Hybrid: 'rHybrid', Debt: 'rDebt' }[k]), 1).replace('.0%', '%'), isOwn = ar.how === 'own' || v === 'own';
-            return `<div class="rtw"><select class="rts" data-rsel="${FP.esc(a.label)}" title="Return this investment earns till the goal">${isEpf(a.label) ? `<option value="EPF"${ar.how === 'EPF' ? ' selected' : ''}>EPF ${FP.pct(FP.rate('rEpf'), 2)}</option>` : ''}${['Equity', 'Hybrid', 'Debt'].map(k => `<option value="${k}"${ar.how === k || (ar.how === 'class' && ar.k === k) ? ' selected' : ''}>${k} ${pc(k)}</option>`).join('')}<option value="own"${isOwn ? ' selected' : ''}>Own rate</option></select>
+            return `<div class="rtw"><select class="rts" data-rsel="${FP.esc(a.label)}" title="Return this investment earns till the goal">${(o => o ? `<option value="${o}"${ar.how === o ? ' selected' : ''}>${o} ${+(FP.rate(RK[o]) * 100).toFixed(2)}%</option>` : '')(ownK(a.label))}${['Equity', 'Hybrid', 'Debt'].map(k => `<option value="${k}"${ar.how === k || (ar.how === 'class' && ar.k === k) ? ' selected' : ''}>${k} ${pc(k)}</option>`).join('')}<option value="own"${isOwn ? ' selected' : ''}>Own rate</option></select>
               ${isOwn ? `<input type="text" inputmode="decimal" class="rt" data-rate="${FP.esc(a.label)}" value="${ar.how === 'own' ? +(ar.r * 100).toFixed(2) : ''}" placeholder="rate%" title="Own return, e.g. 8.25 for EPF">` : ''}</div>${ar.how !== 'class' && a.uses.some(([n]) => A_F(n)) ? '<span class="note">School Fund uses the plan\'s debt and equity returns, not this one</span>' : ''}`; })() : ''}</td>
           <td>${pick(a, i)}</td>
           <td class="n">${a.to === 'none' ? '<span class="hint">Kept aside</span>' : a.full - a.used > 0.5 ? FP.inr(a.full - a.used) + (a.full - a.free > 0.5 ? `<span class="note">${FP.short(a.full - a.free)} not for goals</span>` : '') : '<span class="hint">—</span>'}</td></tr>`).join('')}</tbody></table></div>
@@ -1379,7 +1380,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
           const L = [...pk.querySelectorAll('input[data-g]:checked')].map(y => y.dataset.g); s.al[lab] = L.length ? L : ''; })); });
       el.querySelectorAll('[data-rate]').forEach(x => x.onchange = () => FP.set(s => { const t = String(x.value).replace('%', '').trim(), v = FP.num(t); s.alRate = { ...(s.alRate || {}) }; s.alRate[x.dataset.rate] = t === '' || !isFinite(v) ? 'own' : +v; }));
       /* Equity / Hybrid / Debt: the assumed rate (stored only if it differs from the class default); Own rate: type it */
-      el.querySelectorAll('[data-rsel]').forEach(x => x.onchange = () => FP.set(s => { const l = x.dataset.rsel, a = assets.find(y => y.label === l), def = isEpf(l) ? 'EPF' : a && (a.cls === 'Equity' || a.cls === 'Hybrid') ? a.cls : 'Debt'; s.alRate = { ...(s.alRate || {}) };
+      el.querySelectorAll('[data-rsel]').forEach(x => x.onchange = () => FP.set(s => { const l = x.dataset.rsel, a = assets.find(y => y.label === l), def = ownK(l) || (a && (a.cls === 'Equity' || a.cls === 'Hybrid') ? a.cls : 'Debt'); s.alRate = { ...(s.alRate || {}) };
         if (x.value === 'own') s.alRate[l] = 'own'; else if (x.value === def) delete s.alRate[l]; else s.alRate[l] = x.value; }));
       el.querySelectorAll('[data-cap]').forEach(x => x.onchange = () => FP.set(s => { const v = Math.max(0, FP.num(x.value)); s.alAmt = { ...(s.alAmt || {}) }; if (v >= +x.dataset.full - 1) delete s.alAmt[x.dataset.cap]; else s.alAmt[x.dataset.cap] = v; }));
       const updIn = fn => FP.set(s => { s.inflows = JSON.parse(JSON.stringify(s.inflows || [])); fn(s.inflows); });
@@ -3667,7 +3668,7 @@ th.cr{position:relative}
       `<div class="as">
       ${card('infl', 'Prices rise every year', ul([`Living costs: <b>${pc(FP.rate('infl'))}</b> a year`, `Education: <b>${pc(FP.rate('inflEdu'))}</b> a year`, `Weddings: <b>${pc(FP.rate('inflMarriage'))}</b> a year`]))}
       ${card('stepup', 'Your SIP grows every year', ul([`Steps up <b>${pc(FP.rate('stepUp'))}</b> a year`, `In line with your income growth (${pc(FP.rate('salaryInc'))})`]))}
-      ${card('grow', 'Expected returns depend on when you need the money', `<div class="tl"><div class="d"><b>${pc(FP.rate('rDebt'))}</b>Under 2 years<br>Safe funds (debt)</div><div class="h"><b>${pc(FP.rate('rHybrid'))}</b>2 to 3 years<br>Balanced funds (hybrid)</div><div class="e"><b>${pc(FP.rate('rEquity'))}</b>3 years or more<br>Growth funds (equity)</div></div>${(() => { const EC = FP.epfContrib(d, st), r = FP.calc.nw(d, st).rows.find(x => FP.isEpf(x.label) && x.m > 0); return EC.on || r ? `<div style="margin-top:8px;font-size:14.5px">Your EPF grows at <b>${+(EC.rate * 100).toFixed(2)}%</b> a year (assumed).</div>` : ''; })()}`, 1)}
+      ${card('grow', 'Expected returns depend on when you need the money', `<div class="tl"><div class="d"><b>${pc(FP.rate('rDebt'))}</b>Under 2 years<br>Safe funds (debt)</div><div class="h"><b>${pc(FP.rate('rHybrid'))}</b>2 to 3 years<br>Balanced funds (hybrid)</div><div class="e"><b>${pc(FP.rate('rEquity'))}</b>3 years or more<br>Growth funds (equity)</div></div>${(() => { const EC = FP.epfContrib(d, st), R = FP.calc.nw(d, st).rows.filter(x => x.m > 0), p = R.find(x => FP.isPpf(x.label)), e = EC.on || R.some(x => FP.isEpf(x.label)), pr = p && FP.assetRate(st, p.label, p.cls).r, mixP = R.filter(x => FP.isPpf(x.label)).some(x => FP.assetRate(st, x.label, x.cls).r !== pr), q = v => `<b>${+(v * 100).toFixed(2)}%</b> a year (assumed)`; const t = e && p && !mixP && Math.abs(EC.rate - pr) < 1e-9 ? `Your EPF and PPF grow at ${q(pr)}.` : [e ? `Your EPF grows at ${q(EC.rate)}.` : '', p && !mixP ? `Your PPF grows at ${q(pr)}.` : ''].filter(Boolean).join(' '); return t ? `<div style="margin-top:8px;font-size:14.5px">${t}</div>` : ''; })()}`, 1)}
       ${R ? card('retire', 'Retirement', retBody) : ''}
       ${card('risk', 'Your risk profile', ul([`<b>${E(AA.risk)}</b>`, `Growth ${AA.mix[0]}% · Safe ${AA.mix[1]}% · Gold ${AA.mix[2]}%`, 'For money not needed in the next 3 years']))}
       </div>`);
