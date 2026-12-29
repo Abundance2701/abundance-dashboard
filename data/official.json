@@ -1,24 +1,17 @@
 {
- "updated": "2026-12-28T20:53:45Z",
+ "updated": "2026-12-29T10:03:05Z",
  "items": [
   {
    "src": "RBI",
-   "title": "RBI releases ‘Statistical Tables Relating to Banks in India: 2025-26’",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64264",
-   "date": "2026-12-28",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Report on Trend and Progress of Banking in India 2025-26",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64263",
-   "date": "2026-12-28",
+   "title": "Customer Service by Authorised Persons – Cross-border Transactions",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13809&Mode=0",
+   "date": "2026-12-29",
    "important": true
   },
   {
    "src": "RBI",
-   "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 - Innovative Co-operative Urban Bank Limited, New Delhi - Extension of Period",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64262",
+   "title": "RBI releases ‘Statistical Tables Relating to Banks in India: 2025-26’",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64264",
    "date": "2026-12-28",
    "important": false
   },
@@ -240,13 +233,6 @@
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Reserve Bank of India (Regional Rural Banks - Governance) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13799&Mode=0",
-   "date": "2026-12-22",
-   "important": false
-  },
-  {
    "src": "SEBI",
    "title": "Cautionary Notice to Public regarding unregulated platforms offering fractional ownerships in real estate",
    "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/cautionary-notice-to-public-regarding-unregulated-platforms-offering-fractional-ownerships-in-real-estate_106391.html",
@@ -275,7 +261,7 @@
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   3
+   1
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
