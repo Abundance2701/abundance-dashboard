@@ -1420,26 +1420,44 @@ function useContact(c, others) {
 function showPicks(list) {
   var f = $('#msFind'), pk = $('#msPick');
   f.className = 'ms-find';
-  f.textContent = 'More than one client matches. Choose the right one:';
+  f.textContent = list.every(function (c) { return c.exact; }) ? 'More than one client has this name. Choose the right one:' : 'These names are similar, not all the same. Choose one only if it is this client:';
   pk.innerHTML = list.map(function (c, i) {
     return '<button type="button" data-i="' + i + '"><b>' + esc(c.name) + '</b><i>' +
       (c.email ? esc(c.email) : 'No email in CRM') + (c.pan ? ' · PAN ' + esc(c.pan) : '') + (c.minor ? ' · Minor' : '') + '</i></button>';
   }).join('');
   Array.prototype.forEach.call(pk.querySelectorAll('button'), function (b) { b.onclick = function () { useContact(list[+b.dataset.i]); }; });
 }
+/* Only an exact full-name match fills in the email (user, 29/12/2026: "Priyanka S M" had been given Priyanka Ravi's email).
+   Anyone else is shown only on request, and only a click puts their email in To. */
+function noExact(nm, similar) {
+  var f = $('#msFind');
+  f.className = 'ms-find warn';
+  f.textContent = 'No exact match for “' + nm + '” in Zoho CRM, so no email was filled in. Type the email address.';
+  if (similar.length) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ms-link'; b.style.marginLeft = '6px';
+    b.textContent = 'Show ' + similar.length + ' similar name' + (similar.length > 1 ? 's' : '');
+    b.onclick = function () { showPicks(similar); };
+    f.appendChild(b);
+  }
+}
+var findSeq = 0;   // a slow search for an earlier client must not fill in this one
 async function findClient() {
+  var seq = ++findSeq;
   var nm = clientName(), f = $('#msFind');
   $('#msPick').innerHTML = ''; f.className = 'ms-find';
   if (!MAIL.key) { f.textContent = ''; showKey(); return; }
+  if (MAIL.contact) { if ($('#msTo').value === MAIL.contact.email) $('#msTo').value = ''; MAIL.contact = null; paintGreet(''); }
   f.textContent = 'Looking up ' + nm + ' in Zoho CRM…';
   try {
     var list = (await mailApi('/api/crm-contact?name=' + encodeURIComponent(nm))).contacts || [];
-    if (!list.length) { f.className = 'ms-find warn'; f.textContent = nm + ' was not found in Zoho CRM. Type the email address.'; return; }
+    if (seq !== findSeq) return;
     var exact = list.filter(function (c) { return c.exact; });
     if (exact.length === 1) useContact(exact[0], list.filter(function (c) { return c !== exact[0]; }));
-    else if (list.length === 1) useContact(list[0]);
-    else showPicks(exact.length ? exact : list);
+    else if (exact.length) showPicks(exact);
+    else noExact(nm, list);
   } catch (e) {
+    if (seq !== findSeq) return;
     if (e.code === 401) { forgetKey(); showKey('That passcode did not match. Enter it again.'); f.textContent = ''; return; }
     f.className = 'ms-find warn';
     f.textContent = e.message + ' You can still type the email address.';
