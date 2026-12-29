@@ -110,7 +110,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
   background:#39293E;color:#fff;border-radius:12px;padding:12px 16px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.25);display:none;}
 #pgToast.on{display:block;}
 #pgToast.err{background:#934E32;}
-body.pdfdrag::after{content:"Drop a saved portfolio PDF, or an Excel / CSV list of funds";position:fixed;inset:12px;z-index:400;border:3px dashed #005826;border-radius:18px;
+body.pdfdrag::after{content:"Drop a saved portfolio PDF, an Excel / CSV list of funds, or a screenshot of it";position:fixed;inset:12px;z-index:400;border:3px dashed #005826;border-radius:18px;
   background:rgba(240,248,255,.92);display:grid;place-items:center;font:700 18px var(--head);color:#005826;}
 .opt .p{display:block;font-size:12px;color:var(--green);font-weight:700;margin-top:5px;line-height:1.35;word-break:break-word;}
 .opt .d.warn{color:#934E32;}
@@ -468,11 +468,11 @@ body.exporting #viewer{display:block !important;position:fixed;left:-10000px;top
       <div class="sub">Designing Portfolios. Delivering Peace.</div>
     </div>
     <div class="spacer"></div>
-    <button class="chip-btn" id="xlBtn" title="Fill fund names, categories and amounts from an Excel or CSV file (or drop the file on the page)">Import Excel</button>
+    <button class="chip-btn" id="xlBtn" title="Quickest: copy the rows in Excel and press Ctrl+V on this page. A screenshot can be pasted or dropped too. Or click to choose an Excel, CSV or image file.">Import Excel</button>
     <button class="chip-btn" id="openBtn" title="Open a PDF saved from this tool to edit it">Open saved PDF</button>
     <button class="chip-btn" id="resetBtn">Clear</button>
     <input type="file" id="openFile" accept="application/pdf,.pdf" hidden>
-    <input type="file" id="xlFile" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+    <input type="file" id="xlFile" accept=".xlsx,.xls,.xlsm,.csv,image/*" hidden>
   </div>
   <div id="pgToast" role="status" aria-live="polite"></div>
 
@@ -3220,7 +3220,7 @@ function packState(){
   return b64enc(JSON.stringify({ app:'Abundance Portfolio Generator', v:1, at:Date.now(), S, cats:used }));
 }
 function toast(html, err, ms){
-  const t = $('#pgToast'); t.innerHTML = html; t.classList.toggle('err', !!err); t.classList.add('on');
+  const t = $('#pgToast'); t.onclick = () => t.classList.remove('on'); t.title = 'Click to close'; t.innerHTML = html; t.classList.toggle('err', !!err); t.classList.add('on');
   clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('on'), ms || 6000);
 }
 function freshState(){
@@ -3260,7 +3260,7 @@ window.addEventListener('dragenter', e => { if(!isFileDrag(e)) return; e.prevent
 window.addEventListener('dragover', e => { if(isFileDrag(e)) e.preventDefault(); });
 window.addEventListener('dragleave', e => { if(!isFileDrag(e)) return; pdfDrag = Math.max(0, pdfDrag-1); if(!pdfDrag) document.body.classList.remove('pdfdrag'); });
 window.addEventListener('drop', e => { if(!isFileDrag(e)) return; e.preventDefault(); pdfDrag = 0; document.body.classList.remove('pdfdrag'); const f0 = e.dataTransfer.files[0];
-  if(f0 && /\.(xlsx|xls|xlsm|csv)$/i.test(f0.name)) importSheet(f0); else openSavedPdf(f0); });
+  if(isImg(f0)) importImage(f0); else if(f0 && /\.(xlsx|xls|xlsm|csv)$/i.test(f0.name)) importSheet(f0); else openSavedPdf(f0); });
 
 
 /* ══════════════ IMPORT FROM EXCEL / CSV ══════════════
@@ -3300,23 +3300,27 @@ function cellNum(v){
   const mult = { l:1e5, lakh:1e5, lakhs:1e5, k:1e3, cr:1e7 }[String(m[2]||'').toLowerCase()] || 1;
   return +m[1] * mult;
 }
+const FUND_CAPS = new Set('HDFC SBI ICICI UTI DSP PGIM HSBC LIC MF JM ITI NJ BNP PSU PSE CPSE ETF FOF ELSS BSE NSE US USA IT MNC ESG AI EV SDL AAA ONE TRUSTMF BHARAT22'.split(' '));
 function cleanFund(n){
   let t = String(n||'').replace(/\s+/g,' ').trim();
-  t = t.replace(/\s*[-–(,]\s*(regular|direct)\b.*$/i,'')
+  t = t.replace(/\s*[-–(,]\s*(regular|direct|reg|dir)\b.*$/i,'')
        .replace(/\s+(regular|direct)(?=\s*(plan|growth|idcw|dividend|option|$))\b.*$/i,'')
        .replace(/\s*[-–(]\s*(growth|idcw|dividend)\b.*$/i,'')
        .replace(/\s*\((g|gr)\)\s*$/i,'')
        .replace(/\s+(growth|growth option|growth plan)$/i,'').trim();
   const k = normKey(t).replace(/fund$/,'');
   for(const cat in LIBRARY){ const hit = LIBRARY[cat].find(x => normKey(x).replace(/fund$/,'') === k); if(hit) return hit; }
-  return t;
+  return /[a-z]/.test(t) ? t : t.replace(/[A-Z]+/g, w => FUND_CAPS.has(w) ? w : w[0] + w.slice(1).toLowerCase());   /* ALL CAPS and not in the list */
 }
+const SHORT_CAT = { large:'Large Cap', mid:'Mid Cap', small:'Small Cap', flexi:'Flexi Cap', multi:'Multi Cap', largemid:'Large & Mid Cap', largeandmid:'Large & Mid Cap', lm:'Large & Mid Cap' };
 function catFromText(txt, fund){
   const all = CATS.map(c => c[0]).concat(Object.keys(customCats()));
   const t = String(txt||'').trim();
   if(t){
     const exact = all.find(c => normKey(c) === normKey(t));
     if(exact) return exact;
+    const sh = SHORT_CAT[normKey(t)];                   /* "Flexi", "Mid", "Large" on their own */
+    if(sh){ const own = SNIFF.find(r => r[0].test(fund||'')); return own && normKey(own[1]).startsWith(normKey(t)) ? own[1] : sh; }
     const m = SNIFF.find(r => r[0].test(t));
     if(m){                                              /* e.g. "Gold & Silver": keep the file's name */
       if(/[&\/]|\band\b/i.test(t) && normKey(t) !== normKey(m[1])){ saveCustomCat(t, catAsset(m[1])); return t; }
@@ -3329,6 +3333,7 @@ function catFromText(txt, fund){
 function findTable(rows){
   const isTot = v => /^(grand\s*|sub\s*|filtered\s*|net\s*)?total\b/i.test(String(v||'').trim());
   for(let r = 0; r < Math.min(rows.length, 25); r++){
+    if(rows[r].some(v => cellNum(v) >= 100 && !/[a-z]{3}/i.test(String(v)))) continue;   /* has an amount, so it's a fund row, not headings (e.g. category "Value") */
     const hdr = rows[r].map(v => String(v ?? '').trim());
     const f = pickCol(hdr, H_FUND, []), a = pickCol(hdr, H_AMT, [f]);
     if(f >= 0 && a >= 0) return { head:r, f, a, c: pickCol(hdr, H_CAT, [f,a]), isTot };
@@ -3362,41 +3367,237 @@ async function importSheet(file){
     if(t){ got = { ws, rows, t, start: X.utils.decode_range(ws['!ref']).s.r }; break; }
   }
   if(!got){ toast(`No fund and amount columns found in <b>${esc(file.name)}</b>. It needs a column of fund names and a column of amounts.`, true, 9000); return; }
-  const { ws, rows, t, start } = got, hid = ws['!rows'] || [];
-  const out = new Map(); let hidden = 0, totals = 0, noAmt = 0;
+  const hid = got.ws['!rows'] || [];
+  importRows(got.rows, got.t, { from:`<b>${esc(file.name)}</b>`, isHidden: r => !!(hid[got.start + r] && hid[got.start + r].hidden) });
+}
+/* Shared by the Excel file, pasted cells and screenshots.
+   o.from = where the rows came from · o.isHidden(r) · o.checkTotal = compare with the total row, if there is one
+   o.img = { fixName, known(name), doubt(r) } for a screenshot */
+function importRows(rows, t, o){
+  const out = new Map(); let hidden = 0, totals = 0, noAmt = 0, sheetTot = null; const lost = [], doubt = new Set();
   for(let r = t.head + 1; r < rows.length; r++){
-    const row = rows[r], raw = String(row[t.f] ?? '').trim();
-    if(!raw) continue;
-    if(hid[start + r] && hid[start + r].hidden){ hidden++; continue; }
-    if(t.isTot(raw)){ totals++; continue; }
-    const amt = cellNum(row[t.a]);
-    if(!(amt > 0)){ noAmt++; continue; }
-    const name = cleanFund(raw), cat = catFromText(t.c >= 0 ? row[t.c] : '', raw);
+    const row = rows[r], raw = String(row[t.f] ?? '').trim(), amt = cellNum(row[t.a]);
+    if(o.isHidden && o.isHidden(r)){ if(raw) hidden++; continue; }
+    if(!raw){ if(amt > 0 && out.size) sheetTot = amt; continue; }        /* an amount with no fund beside it = the total */
+    if(t.isTot(raw)){ totals++; if(amt > 0) sheetTot = amt; continue; }
+    if(!(amt > 0)){ noAmt++; lost.push(raw); continue; }
+    let name = cleanFund(raw); if(o.img) name = o.img.fixName(name);
+    if(o.img && (o.img.doubt(r) || !o.img.known(name))) doubt.add(name);
+    const cat = catFromText(t.c >= 0 ? row[t.c] : '', raw);
     const key = normKey(name) + '|' + cat;
     if(out.has(key)) out.get(key).amt += amt;
     else out.set(key, { name, cat, amt });
   }
   const list = [...out.values()];
-  if(!list.length){ toast(`No funds with an amount found in <b>${esc(file.name)}</b>.`, true); return; }
+  if(!list.length){ toast(`No funds with an amount found in ${o.from}.`, true); return; }
 
   let sec = S.type === 'SIP' ? 'sip' : 'lump';
   if(S.type === 'Both') sec = confirm(`Import ${list.length} funds into the SIP section?\n\nOK = SIP   ·   Cancel = Lumpsum`) ? 'sip' : 'lump';
   const have = validFunds(sec).length;
   const rowsNew = list.map(x => Object.assign(blank(), { name:x.name, cat:x.cat, amt:String(Math.round(x.amt)), manual:!!x.cat }));
-  if(have && !confirm(`The ${SEC_TITLE[sec]} section already has ${have} scheme${have>1?'s':''}.\n\nOK = replace them with the ${list.length} from the file\nCancel = add these below them`)){
+  if(have && !confirm(`The ${SEC_TITLE[sec]} section already has ${have} scheme${have>1?'s':''}.\n\nOK = replace them with these ${list.length}\nCancel = add these below them`)){
     S[sec] = S[sec].filter(f => String(f.name||'').trim() || num(f.amt)).concat(rowsNew);
   } else S[sec] = rowsNew;
   S.order[sec] = 'auto';
   renderSections(); refresh();
   const tot = list.reduce((s,x) => s + Math.round(x.amt), 0), nocat = list.filter(x => !x.cat).length;
   const skip = [hidden && `${hidden} hidden by a filter`, totals && `${totals} total row${totals>1?'s':''}`, noAmt && `${noAmt} without an amount`].filter(Boolean);
+  const read = list.reduce((s,x) => s + x.amt, 0), cmp = o.checkTotal && sheetTot !== null, off = cmp && Math.abs(read - sheetTot) >= 1;
+  const warn = [];
+  if(off) warn.push(`<b>These add up to ${inr(Math.round(read))}, but the total row says ${inr(Math.round(sheetTot))}.</b> An amount or a fund may be wrong or missing.`);
+  if(o.img && lost.length) warn.push(`Amount not readable, so left out: <b>${lost.map(esc).join(', ')}</b>.`);
+  if(doubt.size) warn.push(`Hard to read, please check: <b>${[...doubt].map(esc).join(', ')}</b>.`);
+  if(o.img && !cmp) warn.push('There was no total row to check the amounts against, so compare each one with the picture.');
   toast(`Imported <b>${list.length} fund${list.length>1?'s':''}</b> into ${SEC_TITLE[sec]} · <b>${inr(tot)}</b>.`
     + (skip.length ? `<br>Skipped: ${skip.join(', ')}.` : '')
     + (nocat ? `<br><b>${nocat}</b> without a category: pick it in the list.` : '')
-    + '<br>Check the names and amounts before saving.', false, 10000);
+    + (cmp && !off ? '<br>✓ Matches the total row.' : '')
+    + (warn.length ? '<br>⚠ ' + warn.join('<br>⚠ ') : '')
+    + '<br>Check the names and amounts before saving.', !!(off || (o.img && lost.length)), warn.length ? 60000 : 10000);
+}
+
+/* ══════════════ PASTE FROM EXCEL, OR A SCREENSHOT ══════════════
+   Copied cells arrive as text, so names and amounts are exact. A picture is read inside the
+   browser (lib/ocr, nothing is uploaded), twice at different sizes; any row where the two
+   readings differ is named in the message, and the total row is checked when there is one. */
+const isImg = f => !!f && (/^image\//i.test(f.type) || /\.(png|jpe?g|webp|bmp)$/i.test(f.name || ''));
+function tsvRows(txt){
+  const rows = [[]]; let c = '', q = false; txt = String(txt).replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+  for(let i = 0; i < txt.length; i++){
+    const ch = txt[i];
+    if(q){ if(ch === '"'){ if(txt[i+1] === '"'){ c += '"'; i++; } else q = false; } else c += ch; }
+    else if(ch === '"' && !c) q = true;
+    else if(ch === '\t'){ rows[rows.length-1].push(c); c = ''; }
+    else if(ch === '\n'){ rows[rows.length-1].push(c); c = ''; rows.push([]); }
+    else c += ch;
+  }
+  rows[rows.length-1].push(c);
+  return rows;
+}
+document.addEventListener('paste', e => {
+  const el = e.target.closest ? e.target : document.body, cd = e.clipboardData;
+  if(!cd || e.defaultPrevented || el.closest('.rte, #mailsheet, table') || $('#mailsheet').classList.contains('on')) return;   /* notes, note tables and the email keep normal paste */
+  const txt = cd.getData('text/plain');
+  if(txt.includes('\t')){
+    const rows = tsvRows(txt), t = findTable(rows);
+    if(t){ e.preventDefault(); importRows(rows, t, { from:'the copied cells', checkTotal:true }); return; }
+  }
+  const pic = [...cd.files].find(isImg);
+  if(pic && !txt.trim()){ e.preventDefault(); importImage(pic); return; }
+  if(txt.includes('\t') && !el.closest('input, textarea')) toast('No fund and amount columns found in what you copied. Select the fund names and the amounts together in Excel, then copy.', true, 9000);
+});
+
+let OCRW = null;
+function ocrWorker(){
+  if(OCRW) return OCRW;
+  const base = new URL('lib/ocr/', location.href).href;
+  OCRW = (async () => {
+    if(location.protocol === 'file:') throw new Error('Screenshots can be read only on the dashboard site. Copying the cells from Excel works here.');
+    if(!window.Tesseract) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = base + 'tesseract.min.js'; sc.onload = ok; sc.onerror = () => { sc.remove(); no(new Error('Could not load the screenshot reader. Check the internet connection.')); }; document.head.appendChild(sc); });
+    const w = await Tesseract.createWorker('eng', 1, { workerPath: base + 'worker.min.js', corePath: base.replace(/\/$/, ''), langPath: base.replace(/\/$/, '') });
+    await w.setParameters({ tessedit_pageseg_mode:'6', user_defined_dpi:'300' });
+    return w;
+  })().catch(e => { OCRW = null; throw e instanceof Error ? e : new Error('Could not start the screenshot reader. Try again.'); });
+  return OCRW;
+}
+/* Grey picture, dark text on light, with the table's border lines taken out (they confuse the reader).
+   The vertical lines are kept as column edges. */
+function ocrPrep(bmp){
+  const W = bmp.width, H = bmp.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently:true }); cx.fillStyle = '#fff'; cx.fillRect(0,0,W,H); cx.drawImage(bmp,0,0);
+  const im = cx.getImageData(0,0,W,H), d = im.data, g = new Uint8ClampedArray(W*H); let sum = 0;
+  for(let i = 0; i < W*H; i++){ g[i] = d[4*i]*.299 + d[4*i+1]*.587 + d[4*i+2]*.114; sum += g[i]; }
+  if(sum/(W*H) < 110) for(let i = 0; i < W*H; i++) g[i] = 255 - g[i];       /* dark mode */
+  const kill = new Uint8Array(W*H), vx = new Uint32Array(W);
+  const scan = (n, m, at, minRun, vert) => {
+    for(let a = 0; a < n; a++){
+      const thin = b => { const v = g[at(a,b)], p = a > 3 ? g[at(a-4,b)] : 255, q = a < n-4 ? g[at(a+4,b)] : 255; const m = v > 175 ? 8 : 25; return v < p - m && v < q - m; };
+      for(let b = 0; b < m;){
+        const v0 = g[at(a,b)]; if(v0 > 238){ b++; continue; }
+        let e = b, th = 0; while(e < m && Math.abs(g[at(a,e)] - v0) < (v0 > 175 ? 14 : 45)){ if(thin(e)) th++; e++; }
+        if(e - b >= minRun && th >= (e - b)*.6){ for(let k = b; k < e; k++) kill[at(a,k)] = 1; if(vert) vx[a] += e - b; }
+        b = Math.max(e, b + 1);
+      }
+    }
+  };
+  scan(H, W, (y,x) => y*W+x, 60, false);
+  scan(W, H, (x,y) => y*W+x, Math.min(50, Math.max(30, H*.5)), true);
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const i = y*W+x; if(kill[i]){
+    let bg = 0; for(const [dx,dy] of [[-5,0],[5,0],[0,-5],[0,5]]){ const X = x+dx, Y = y+dy; if(X>=0&&X<W&&Y>=0&&Y<H) bg = Math.max(bg, g[Y*W+X]); } g[i] = bg || 255; } }
+  for(let y = 0; y < H; y++){                                                 /* coloured rows → plain dark on white */
+    const row = g.subarray(y*W, y*W+W), md = Uint8ClampedArray.from(row).sort()[W>>1];
+    if(md < 120) for(let x = 0; x < W; x++) row[x] = 255 - row[x];
+    const bg = md < 120 ? 255 - md : md; for(let x = 0; x < W; x++) row[x] = Math.min(255, row[x]*255/bg);
+  }
+  /* border pieces still left (blurred or JPEG lines): any pixel row or column that is mostly ink */
+  for(let x = 0; x < W; x++){ let n = 0; for(let y = 0; y < H; y++) if(g[y*W+x] < 175) n++; if(n > H*.62){ vx[x] = Math.max(vx[x], n); for(let y = 0; y < H; y++) g[y*W+x] = 255; } }
+  for(let y = 0; y < H; y++){ let n = 0; for(let x = 0; x < W; x++) if(g[y*W+x] < 175) n++; if(n > W*.55) g.fill(255, y*W, y*W+W); }
+  for(let i = 0; i < W*H; i++){ d[4*i] = d[4*i+1] = d[4*i+2] = g[i]; d[4*i+3] = 255; }
+  cx.putImageData(im,0,0);
+  return ocrCols(cv, g, W, H, vx);
+}
+/* Finds the text lines and the columns (border lines, or blank gaps running down the table), then
+   spreads the columns apart so words from two columns can never be read as one. */
+function ocrCols(cv, g, W, H, vx){
+  const ink = (x,y) => g[y*W+x] < 150, bands = [];
+  for(let y = 0, a = -1; y <= H; y++){ let n = 0; if(y < H) for(let x = 0; x < W; x++) if(ink(x,y)) n++; if(n > 1){ if(a < 0) a = y; } else if(a >= 0){ if(y - a >= 5) bands.push([a,y]); a = -1; } }
+  if(!bands.length) return { strips:[], bands, h:12 };
+  const hs = bands.map(b => b[1]-b[0]).sort((a,b) => a-b), h = hs[hs.length>>1];
+  const used = new Uint16Array(W); bands.forEach(([a,b]) => { for(let x = 0; x < W; x++) for(let y = a; y < b; y++) if(ink(x,y)){ used[x]++; break; } });
+  const cuts = [], gaps = free => { for(let x = 0, a = -1; x <= W; x++){ if(x < W && used[x] <= free){ if(a < 0) a = x; } else if(a >= 0){ if(x - a >= Math.max(5, h*(bands.length > 3 ? .45 : .62))) cuts.push([a,x]); a = -1; } } };
+  let edges = 0; for(let x = 0; x < W; x++) if(vx[x] >= Math.min(H*.4, 200) && !cuts.some(c => x - c[1] < 4)) { cuts.push([x,x+1]); edges++; }
+  const lines = cuts.map(c => c[0]); gaps(0);                                  /* a gap holding a border line is the same edge */
+  for(let i = cuts.length - 1; i >= edges; i--) if(lines.some(x => x >= cuts[i][0]-2 && x <= cuts[i][1]+2)) cuts.splice(i,1);
+  if(!cuts.some(c => { let l = 0, r = 0; for(let x = 0; x < W; x++) if(used[x]) x < c[0] ? l++ : r++; return l && r; }) && bands.length >= 5) gaps(1);   /* one title line may run across the columns */
+  cuts.sort((a,b) => a[0]-b[0]);
+  const strips = []; let x0 = 0;
+  const add = (a,b) => { for(let x = a; x < b; x++) if(used[x]){ strips.push([a,b]); return; } };
+  cuts.forEach(([a,b]) => { const m = (a+b)>>1; add(x0, m); x0 = m; }); add(x0, W);
+  /* a ₹ in front of the amounts is easily read as a 2, so it is recognised by shape and wiped */
+  strips.forEach(([a,b]) => {
+    const firsts = bands.map(([y0,y1]) => { let u = -1, v = b; for(let x = a; x <= b; x++){ let on = false; if(x < b) for(let y = y0; y < y1; y++) if(ink(x,y)){ on = true; break; } if(on){ if(u < 0) u = x; } else if(u >= 0){ v = x; break; } } return u < 0 ? null : [u,v,y0,y1]; }).filter(Boolean);
+    let yes = firsts.filter(f => isRupee(g, W, f));
+    if(yes.length >= Math.max(1, firsts.length*.4)){ yes = firsts.filter(f => isRupee(g, W, f, true)); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; yes.forEach(([u,v,y0,y1]) => cx.fillRect(u-1, y0-1, v-u+1, y1-y0+2)); }
+  });
+  return { cv, strips, bands, h };
+}
+let GLYPHS = null;
+function glyphVec(get, u, v, y0, y1){      /* trimmed shape on a 12 × 16 grid, plus its width-to-height ratio */
+  let t = y1, b = y0; for(let y = y0; y < y1; y++) for(let x = u; x < v; x++) if(get(x,y) > .4){ t = Math.min(t,y); b = Math.max(b,y+1); }
+  if(b - t < 4 || v - u < 2) return null;
+  const o = []; for(let j = 0; j < 16; j++) for(let i = 0; i < 12; i++){
+    const xa = u + (v-u)*i/12, xb = u + (v-u)*(i+1)/12, ya = t + (b-t)*j/16, yb = t + (b-t)*(j+1)/16; let sm = 0, n = 0;
+    for(let q = 0; q < 3; q++) for(let p = 0; p < 3; p++){ sm += get(Math.min(v-1, Math.floor(xa + (xb-xa)*(p+.5)/3)), Math.min(b-1, Math.floor(ya + (yb-ya)*(q+.5)/3))); n++; }
+    o.push(sm/n); }
+  const m = o.reduce((s,z) => s+z, 0)/o.length, sd = Math.sqrt(o.reduce((s,z) => s+(z-m)**2, 0)) || 1;
+  return { o: o.map(z => (z-m)/sd), r: (v-u)/(b-t) };
+}
+function isRupee(g, W, [u,v,y0,y1], near){      /* near: most of the column has one, so a close look-alike counts too */
+  if(!GLYPHS){
+    GLYPHS = []; const c = document.createElement('canvas'); c.width = c.height = 60; const x = c.getContext('2d', { willReadFrequently:true });
+    for(const f of ['Calibri, Carlito', 'Arial, "Liberation Sans"', '"Segoe UI"', 'sans-serif', 'Montserrat']) for(const wt of ['400','700']) for(const px of [15,32]) for(const ch of '₹0123456789RKFTPxZ-'){
+      x.fillStyle = '#fff'; x.fillRect(0,0,60,60); x.fillStyle = '#000'; x.font = `${wt} ${px}px ${f}`; x.fillText(ch, 12, 44);
+      const d = x.getImageData(0,0,60,60).data, get = (X,Y) => 1 - d[4*(Y*60+X)]/255; let a = 60, b = 0, t = 60, e = 0;
+      for(let Y = 0; Y < 60; Y++) for(let X = 0; X < 60; X++) if(get(X,Y) > .4){ a = Math.min(a,X); b = Math.max(b,X+1); t = Math.min(t,Y); e = Math.max(e,Y+1); }
+      const q = b > a && glyphVec(get, a, b, t, e); if(q) GLYPHS.push([ch, q]); }
+  }
+  const q = glyphVec((X,Y) => 1 - g[Y*W+X]/255, u, v, y0, y1); if(!q) return false;
+  let best = '', bs = -9, rs = -9; for(const [ch, k] of GLYPHS){ const s = k.o.reduce((t,z,i) => t + z*q.o[i], 0) - Math.abs(k.r - q.r)*.6; if(ch === '₹') rs = Math.max(rs, s); if(s > bs){ bs = s; best = ch; } }
+  return near ? rs > .45 && rs > bs - .12 : best === '₹' && bs > .5;
+}
+/* one column at a time, enlarged k times */
+function ocrStrip(P, [a,b], k){
+  const c = document.createElement('canvas'), H = P.cv.height, m = 30; c.width = Math.round((b-a)*k + 2*m); c.height = Math.round(H*k + 2*m);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality = 'high'; x.drawImage(P.cv, a, 0, b-a, H, m, m, (b-a)*k, H*k);
+  return { c, y: Y => (Y-m)/k };
+}
+/* words → rows (the text lines found above) and columns */
+function ocrGrid(words, P){
+  const rows = P.bands.map(([a,b]) => ({ y:(a+b)/2, a, b, w: P.strips.map(() => []) }));
+  words.forEach(w => { if(!w.t) return; let r = null, d = 1e9; rows.forEach(q => { const z = w.y < q.a ? q.a - w.y : w.y > q.b ? w.y - q.b : 0; if(z < d){ d = z; r = q; } }); if(r && d < P.h*.5) r.w[w.col].push(w); });
+  return rows.map(q => { const r = q.w.map(c => { const v = c.sort((a,b) => a.x - b.x).map(w => w.t).join(' ').replace(/^[^A-Za-z0-9₹(]+|[|_\s'"‘’“”]+$/g,'').replace(/([a-z])!/gi, (m, c) => c + (c === c.toUpperCase() ? 'I' : 'i')); return /[A-Za-z]{3}/.test(v) ? v : (ocrAmt(v) || v); }); r.y = q.y; r.h = P.h; return r; });
+}
+/* "3.000", "1,50 000", "O" for zero … → a plain number, or '' when it isn't clearly one */
+function ocrAmt(t){
+  t = String(t||'').replace(/^\s*(₹|rs\.?|inr)\s*/i,'').replace(/\/-$/,'').replace(/[oO]/g,'0').replace(/[lI|]/g,'1').replace(/\s+/g,'').replace(/^[^\d]+/,'').replace(/[.,]\d{2}$/,'');
+  return /^\d+$/.test(t) || /^\d{1,3}([.,]\d{2,3})*[.,]\d{3}$/.test(t) ? t.replace(/[.,]/g,'') : '';
+}
+const ocrKey = t => normKey(t).replace(/fund$/,'').replace(/rn/g,'m').replace(/o/g,'0').replace(/[li]/g,'1').replace(/s/g,'5').replace(/b/g,'8');
+let ocrBusy = false;
+async function importImage(file){
+  if(!file || ocrBusy) return;
+  ocrBusy = true; toast('Reading the screenshot… the first time takes a few seconds longer.', false, 120000);
+  try{
+    let bmp; try{ bmp = await createImageBitmap(file); }catch(e){ throw new Error('That picture could not be opened. Use a PNG or JPG screenshot.'); }
+    const w = await ocrWorker(), P = ocrPrep(bmp), fail = 'Could not find fund names and amounts in this picture. Copy the cells in Excel and press Ctrl+V here instead: that is exact.';
+    if(!P.strips.length) throw new Error(fail);
+    const read = async k => {
+      k = Math.min(k, 5000/P.cv.width, 5000/P.cv.height);
+      const words = [];
+      for(let i = 0; i < P.strips.length; i++){
+        const Z = ocrStrip(P, P.strips[i], k), r = await w.recognize(Z.c);
+        (r.data.words||[]).forEach(q => words.push({ t:q.text.trim(), x:q.bbox.x0, col:i, y:Z.y((q.bbox.y0+q.bbox.y1)/2) }));
+      }
+      const grid = ocrGrid(words, P);
+      const t = findTable(grid); if(!t) return null;
+      grid.forEach((row,i) => { if(i > t.head) row[t.a] = ocrAmt(row[t.a]); });
+      return { grid, t, n: grid.filter((row,i) => i > t.head && row[t.f] && row[t.a]).length };
+    };
+    const big = Math.min(4, Math.max(1, 32/P.h));                    /* letters about 32 px tall read best */
+    let A = await read(big), B = await read(big*.75);
+    if(!A && !B) throw new Error(fail);
+    if(!A || (B && B.n > A.n)) [A, B] = [B, A];
+    const same = r => { const a = A.grid[r], b = B && B.grid.find(x => Math.abs(x.y - a.y) < a.h*.7);
+      return !!b && b[B.t.a] === a[A.t.a] && ocrKey(cleanFund(b[B.t.f])) === ocrKey(cleanFund(a[A.t.f])); };
+    const names = allSchemes().map(x => x[0]), vocab = new Set(names.join(' ').toLowerCase().split(/[^a-z0-9]+/));
+    const known = n => n.toLowerCase().split(/[^a-z0-9]+/).every(q => !q || vocab.has(q));
+    importRows(A.grid, A.t, { from:'the screenshot', checkTotal:true, img:{
+      fixName: n => names.includes(n) ? n : (names.find(x => ocrKey(x) === ocrKey(n)) || n), known, doubt: r => !same(r) } });
+  }catch(e){ toast(esc(e.message || 'Could not read the screenshot.'), true, 9000); }
+  finally{ ocrBusy = false; }
 }
 $('#xlBtn').addEventListener('click', () => $('#xlFile').click());
-$('#xlFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; importSheet(f); });
+$('#xlFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if(isImg(f)) importImage(f); else importSheet(f); });
 
 $('#resetBtn').addEventListener('click', ()=>{
   if(!confirm('Clear this portfolio? Your saved scheme names stay.')) return;
