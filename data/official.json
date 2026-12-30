@@ -1,6 +1,34 @@
 {
- "updated": "2026-12-29T18:08:31Z",
+ "updated": "2026-12-30T09:55:10Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Employees' Service) (Third Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-employees-service-third-amendment-regulations-2026_106531.html",
+   "date": "2026-12-30",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Advertisement Code for Online Bond Platform Providers (OBPPs)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COMP78280.pdf",
+   "date": "2026-12-30",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Foreign Portfolio Investors) (Second Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-second-amendment-regulations-2026_106533.html",
+   "date": "2026-12-29",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Employees' Service) Regulations, 2001 [Last amended on December 29, 2026]",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-employees-service-regulations-2001-last-amended-on-december-29-2026-_106530.html",
+   "date": "2026-12-29",
+   "important": true
+  },
   {
    "src": "SEBI",
    "title": "Advertisement Code for Online Bond Platform Providers (OBPPs)",
@@ -12,27 +40,6 @@
    "src": "RBI",
    "title": "RBI invites public comments on the Reserve Bank of India (Non-Banking Financial Companies – Branch Authorisation) Second Amendment Directions",
    "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64278",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "RBI issues Amendment Directions for entity-wise Digital Banking Channels Authorisation, Directions, 2025",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64276",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "RBI",
-   "title": "Government Sponsored Schemes – Implementation",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64275",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "RBI issues Amendment Directions for Reserve Bank of India (Undertaking of Financial Services) Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64274",
    "date": "2026-12-29",
    "important": true
   },
@@ -107,167 +114,6 @@
    "important": true
   },
   {
-   "src": "NSE",
-   "title": "Listing of Compulsorily Convertible Debentures of Cholamandalam Investment and Finance Company Limited issue on QIP Basis",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78278.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78277.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Revised List of Securities - SLBS",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78276.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "DIVIDEND: Adjustment of Futures and Options contracts in the security IOC",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78275.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Supreet Chemicals Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78274.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Conversion of NDR InvIT Trust from a Privately Listed InvIT to a Public Listed InvIT",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78273.zip",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Sagar Defence Engineering Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78270.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Krishna Buildspace Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78269.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Change in the Expiry date and Maturity date of Contracts",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COM78268.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Continuation of trading in Securities in Z Category",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78266.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Introduction of Futures & Options Contracts on Seven Individual Securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78264.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78262.pdf",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Revoke of Temporary Suspension for subscriptions in certain Fund of Fund schemes of PGIM India Mutual Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78259.zip",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78257.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78256.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78255.zip",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78254.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Numa SIF Equity Long-Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78252.pdf",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Mirae Asset MSCI India Capital Markets Select ETF FOF on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78251.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Kotak Nifty Infrastructure Index Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78249.pdf",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Nippon India Life Cycle Fund 2036 on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78240.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Nippon India Life Cycle Fund 2051 on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78235.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade - Eco Fuel Systems (India) Limited (SME IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78229.pdf",
-   "date": "2026-12-29",
-   "important": false
-  },
-  {
    "src": "SEBI",
    "title": "Framework for deployment of funds by Clearing Corporations",
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
@@ -280,31 +126,24 @@
    "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/key-decisions-taken-in-the-sebi-board-meeting-dated-22nd-december-2026_106422.html",
    "date": "2026-12-22",
    "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "Cautionary Notice to Public regarding unregulated platforms offering fractional ownerships in real estate",
-   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/cautionary-notice-to-public-regarding-unregulated-platforms-offering-fractional-ownerships-in-real-estate_106391.html",
-   "date": "2026-12-21",
-   "important": false
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   4
+   6
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   4
+   1
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   29,
-   27
+   1,
+   1
   ]
  },
  "errors": []
