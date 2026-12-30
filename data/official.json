@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-30T09:55:10Z",
+ "updated": "2026-12-30T17:45:27Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Order in Respect of Wealth Factor Proprietor Mr. Snehil Sharma",
+   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/order-in-respect-of-wealth-factor-proprietor-mr-snehil-sharma_106538.html",
+   "date": "2026-12-30",
+   "important": false
+  },
   {
    "src": "SEBI",
    "title": "Securities and Exchange Board of India (Employees' Service) (Third Amendment) Regulations, 2026",
@@ -9,10 +16,122 @@
    "important": true
   },
   {
+   "src": "RBI",
+   "title": "RBI releases the Financial Stability Report, December 2026",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Samuhik Prativedan Manch - A Technology based sharing mechanism of common submissions extended to Members of Clearing Corporations",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPL78297.zip",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78296.pdf",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Titan Securities Limited (New Listing)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78293.zip",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78292.pdf",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Extension for submission of Annual Returns for Financial Year 2025-26",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COMP78291.zip",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78290.pdf",
+   "date": "2026-12-30",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Introduction of Corporate Bond Index Futures (CBIF) Contracts on Nifty Bharat Bond Index - April 2030",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78289.pdf",
+   "date": "2026-12-30",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011.",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78287.zip",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78286.zip",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78285.zip",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "List of Securities Moving to Stage II of Graded Surveillance Measure (GSM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78284.pdf",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78283.pdf",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of units issued by Edelweiss Asset Management Limited (Altiva Active Asset Allocator Long-Short Fund)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78281.pdf",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
    "src": "NSE",
    "title": "Advertisement Code for Online Bond Platform Providers (OBPPs)",
    "url": "https://nsearchives.nseindia.com/content/circulars/COMP78280.pdf",
    "date": "2026-12-30",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Trade for Trade - Krishna Buildspace Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78250.pdf",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Foreign Portfolio Investors) Regulations, 2019 [Last amended on December 29, 2026]",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-regulations-2019-last-amended-on-december-29-2026-_106543.html",
+   "date": "2026-12-29",
    "important": true
   },
   {
@@ -33,13 +152,6 @@
    "src": "SEBI",
    "title": "Advertisement Code for Online Bond Platform Providers (OBPPs)",
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "RBI",
-   "title": "RBI invites public comments on the Reserve Bank of India (Non-Banking Financial Companies – Branch Authorisation) Second Amendment Directions",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64278",
    "date": "2026-12-29",
    "important": true
   },
@@ -115,6 +227,13 @@
   },
   {
    "src": "SEBI",
+   "title": "Notice of Attachment of Demat Accounts and Mutual Fund Folios issued against Naresh Mitta (PAN:AOVPM1682H) under RC No. 9332 of 2026 drawn in the matter of Shares Bazaar Pvt Ltd.- Research Analyst",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-attachment-of-demat-accounts-and-mutual-fund-folios-issued-against-naresh-mitta-pan-aovpm1682h-under-rc-no-9332-of-2026-drawn-in-the-matter-of-shares-bazaar-pvt-ltd-research-analyst_106542.html",
+   "date": "2026-12-28",
+   "important": true
+  },
+  {
+   "src": "SEBI",
    "title": "Framework for deployment of funds by Clearing Corporations",
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
    "date": "2026-12-23",
@@ -131,7 +250,7 @@
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   6
+   9
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
@@ -142,8 +261,8 @@
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   1,
-   1
+   16,
+   15
   ]
  },
  "errors": []
