@@ -1,6 +1,76 @@
 {
- "updated": "2026-12-30T17:45:27Z",
+ "updated": "2026-12-31T09:53:04Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Issue of Capital and Disclosure Requirements) (Second Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-issue-of-capital-and-disclosure-requirements-second-amendment-regulations-2026_106564.html",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) (Fourth Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-listing-obligations-and-disclosure-requirements-fourth-amendment-regulations-2026_106562.html",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Alternative Investment Funds) (Fourth Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-alternative-investment-funds-fourth-amendment-regulations-2026_106555.html",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities Contracts (Regulation) (Stock Exchanges and Clearing Corporations) (Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-contracts-regulation-stock-exchanges-and-clearing-corporations-amendment-regulations-2026_106553.html",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Custodian) (Second Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-custodian-second-amendment-regulations-2026_106551.html",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "SEBI",
+   "title": "Securities and Exchange Board of India (Depositories and Participants) (Amendment) Regulations, 2026",
+   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-depositories-and-participants-amendment-regulations-2026-_106550.html",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Foreign Direct Investment – Digitisation and Retrieval of Old Records",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Cross-border and FX services – Structured Customer Service interface mechanism with the Reserve Bank of India (RBI)",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Scheduled Banks’ Statement of Position in India as on December 15, 2026",
+   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Centralized Digital Repository of Legacy FC-GPR filings in FIRMS Portal",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0",
+   "date": "2026-12-31",
+   "important": true
+  },
   {
    "src": "SEBI",
    "title": "Order in Respect of Wealth Factor Proprietor Mr. Snehil Sharma",
@@ -33,6 +103,20 @@
    "src": "NSE",
    "title": "Listing of further issues of securities",
    "url": "https://nsearchives.nseindia.com/content/circulars/CML78296.pdf",
+   "date": "2026-12-30",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Altiva Active Asset Allocator Long- Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78295.pdf",
+   "date": "2026-12-30",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Mandatory DOB/DOI details for UCC in Non-Demat transactions on the NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78294.pdf",
    "date": "2026-12-30",
    "important": false
   },
@@ -119,6 +203,13 @@
    "url": "https://nsearchives.nseindia.com/content/circulars/COMP78280.pdf",
    "date": "2026-12-30",
    "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Abakkus Dynamic Asset Allocation Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78272.pdf",
+   "date": "2026-12-30",
+   "important": false
   },
   {
    "src": "NSE",
@@ -219,13 +310,6 @@
    "important": false
   },
   {
-   "src": "RBI",
-   "title": "Customer Service by Authorised Persons – Cross-border Transactions",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13809&Mode=0",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
    "src": "SEBI",
    "title": "Notice of Attachment of Demat Accounts and Mutual Fund Folios issued against Naresh Mitta (PAN:AOVPM1682H) under RC No. 9332 of 2026 drawn in the matter of Shares Bazaar Pvt Ltd.- Research Analyst",
    "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-attachment-of-demat-accounts-and-mutual-fund-folios-issued-against-naresh-mitta-pan-aovpm1682h-under-rc-no-9332-of-2026-drawn-in-the-matter-of-shares-bazaar-pvt-ltd-research-analyst_106542.html",
@@ -238,31 +322,24 @@
    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
    "date": "2026-12-23",
    "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Key decisions taken in the SEBI Board Meeting dated 22nd December, 2026",
-   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/key-decisions-taken-in-the-sebi-board-meeting-dated-22nd-december-2026_106422.html",
-   "date": "2026-12-22",
-   "important": false
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   9
+   14
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   1
+   4
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   16,
-   15
+   19,
+   18
   ]
  },
  "errors": []
