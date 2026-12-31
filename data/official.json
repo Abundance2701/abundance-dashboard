@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T09:53:04Z",
+ "updated": "2026-12-31T17:57:17Z",
  "items": [
   {
    "src": "SEBI",
@@ -45,31 +45,220 @@
   },
   {
    "src": "RBI",
-   "title": "Foreign Direct Investment – Digitisation and Retrieval of Old Records",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295",
+   "title": "Final redemption under Sovereign Gold Bond (SGB) Scheme - Redemption Price for final redemption of SGB 2018-19 Series-IV due on January 01, 2027",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64305",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "RBI",
+   "title": "Data on India’s Invisibles for Second Quarter (July-September) of 2026-27",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64303",
    "date": "2026-12-31",
    "important": false
   },
   {
    "src": "RBI",
-   "title": "Cross-border and FX services – Structured Customer Service interface mechanism with the Reserve Bank of India (RBI)",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294",
+   "title": "Review of Ways and Means Advances to State Governments",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64302",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Lending and Deposit Rates of Scheduled Commercial Banks – December 2026",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64301",
    "date": "2026-12-31",
    "important": true
   },
   {
    "src": "RBI",
-   "title": "Scheduled Banks’ Statement of Position in India as on December 15, 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291",
+   "title": "India’s International Investment Position (IIP), September 2026",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64300",
    "date": "2026-12-31",
-   "important": true
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Monthly Data on India’s International Trade in Services for the Month of November 2026",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64299",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Sectoral Deployment of Credit by NBFC – November 2026",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64298",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "RBI",
+   "title": "Sectoral Deployment of Bank Credit – November 2026",
+   "url": "http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64297",
+   "date": "2026-12-31",
+   "important": false
   },
   {
    "src": "RBI",
    "title": "Centralized Digital Repository of Legacy FC-GPR filings in FIRMS Portal",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0",
    "date": "2026-12-31",
    "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Revised Applicable MWPL, Participant, Institutional Client and Non Institutional Client Limits for Securities and ETFs-SLBS",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPT78319.zip",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Extension for submission of Annual Returns for Financial Year 2025-26.",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPL78317.zip",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Quantity Freeze Limits for Indices",
+   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78316.pdf",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of units issued by Kotak Mahindra Asset Management Company Limited (Infinity Active Asset Allocator Long-Short Fund)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78315.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78314.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Graded Surveillance Measure (GSM) framework- Update",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78312.pdf",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78310.pdf",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Due Date Rate (DDR) - Monthly Electricity Futures in Commodity Derivatives Segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COM78309.pdf",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Ref. 28(3) of SEBI (SAST) Regulation 2011.",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78308.zip",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure under IBC",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78307.zip",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78306.zip",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78305.zip",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78304.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Schedule of client collateral segregation reporting on account of trading holidays for the calendar year 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CMPL78303.pdf",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Revision in Dynamic Price Band - Cupid Limited (CUPID)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78302.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Face Value Split - Monarch Networth Capital Limited (MONARCH)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78301.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Non-Business Day for certain schemes of Mutual Fund on NSE MF Invest Platform for January 2027",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78300.zip",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of SBI MSCI India ETF FOF NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78299.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78298.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Infinity Active Asset Allocator Long-Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78282.pdf",
+   "date": "2026-12-31",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of Mahindra Manulife Money Market Fund NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78265.pdf",
+   "date": "2026-12-31",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Face Value Split - Sheetal Cool Products Limited (SCPL)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78253.pdf",
+   "date": "2026-12-31",
+   "important": false
   },
   {
    "src": "SEBI",
@@ -86,137 +275,11 @@
    "important": true
   },
   {
-   "src": "RBI",
-   "title": "RBI releases the Financial Stability Report, December 2026",
-   "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Samuhik Prativedan Manch - A Technology based sharing mechanism of common submissions extended to Members of Clearing Corporations",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CMPL78297.zip",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of further issues of securities",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78296.pdf",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Altiva Active Asset Allocator Long- Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78295.pdf",
-   "date": "2026-12-30",
+   "src": "SEBI",
+   "title": "Notice of Attachment of Demat Accounts with AP No. 15944 issued under RC No. 9335 of 2026 drawn against-- Shares Bazaar Private Limited (ABECS9026N) [Defaulter] in the matter of- Shares Bazaar Pvt. Ltd.- Research Analyst",
+   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-attachment-of-demat-accounts-with-ap-no-15944-issued-under-rc-no-9335-of-2026-drawn-against-shares-bazaar-private-limited-abecs9026n-defaulter-in-the-matter-of-shares-bazaar-pvt-lt-_106593.html",
+   "date": "2026-12-29",
    "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Mandatory DOB/DOI details for UCC in Non-Demat transactions on the NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78294.pdf",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of Equity Shares of Titan Securities Limited (New Listing)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78293.zip",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on capital market segment",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78292.pdf",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Extension for submission of Annual Returns for Financial Year 2025-26",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COMP78291.zip",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78290.pdf",
-   "date": "2026-12-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Introduction of Corporate Bond Index Futures (CBIF) Contracts on Nifty Bharat Bond Index - April 2030",
-   "url": "https://nsearchives.nseindia.com/content/circulars/FAOP78289.pdf",
-   "date": "2026-12-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Measure in respect of companies with high Promoter as well as non - Promoter 'Encumbrance' as per Reg. 28(3) of SEBI (SAST) Regulation 2011.",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78287.zip",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78286.zip",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Applicability of Additional Surveillance Measure (ASM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78285.zip",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "List of Securities Moving to Stage II of Graded Surveillance Measure (GSM)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78284.pdf",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Suspension of trading in Non-Convertible Securities (Privately Placed)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78283.pdf",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Listing of units issued by Edelweiss Asset Management Limited (Altiva Active Asset Allocator Long-Short Fund)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78281.pdf",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Advertisement Code for Online Bond Platform Providers (OBPPs)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/COMP78280.pdf",
-   "date": "2026-12-30",
-   "important": true
-  },
-  {
-   "src": "NSE",
-   "title": "Availability of Abakkus Dynamic Asset Allocation Fund on NSE MF Invest Platform",
-   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78272.pdf",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "NSE",
-   "title": "Trade for Trade - Krishna Buildspace Limited (IPO)",
-   "url": "https://nsearchives.nseindia.com/content/circulars/CML78250.pdf",
-   "date": "2026-12-30",
-   "important": false
   },
   {
    "src": "SEBI",
@@ -233,113 +296,85 @@
    "important": true
   },
   {
-   "src": "SEBI",
-   "title": "Securities and Exchange Board of India (Employees' Service) Regulations, 2001 [Last amended on December 29, 2026]",
-   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-employees-service-regulations-2001-last-amended-on-december-29-2026-_106530.html",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Advertisement Code for Online Bond Platform Providers (OBPPs)",
-   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
    "src": "RBI",
    "title": "Reserve Bank of India (Rural Co-operative Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13818&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13818&Mode=0",
    "date": "2026-12-29",
    "important": false
   },
   {
    "src": "RBI",
    "title": "Reserve Bank of India (Urban Co-operative Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13817&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13817&Mode=0",
    "date": "2026-12-29",
    "important": false
   },
   {
    "src": "RBI",
    "title": "Reserve Bank of India (Regional Rural Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13816&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13816&Mode=0",
    "date": "2026-12-29",
    "important": false
   },
   {
    "src": "RBI",
    "title": "Reserve Bank of India (Local Area Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13815&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13815&Mode=0",
    "date": "2026-12-29",
    "important": false
   },
   {
    "src": "RBI",
    "title": "Reserve Bank of India (Payments Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13814&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13814&Mode=0",
    "date": "2026-12-29",
    "important": false
   },
   {
    "src": "RBI",
    "title": "Reserve Bank of India (Small Finance Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13813&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13813&Mode=0",
    "date": "2026-12-29",
    "important": false
   },
   {
    "src": "RBI",
    "title": "Reserve Bank of India (Commercial Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13812&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13812&Mode=0",
    "date": "2026-12-29",
    "important": false
   },
   {
    "src": "RBI",
    "title": "Government Sponsored Schemes - Implementation",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13811&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13811&Mode=0",
    "date": "2026-12-29",
    "important": true
   },
   {
    "src": "RBI",
    "title": "Reserve Bank of India (Commercial Banks – Undertaking of Financial Services) Fourth Amendment Directions, 2026",
-   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13810&Mode=0",
+   "url": "http://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13810&Mode=0",
    "date": "2026-12-29",
    "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "Notice of Attachment of Demat Accounts and Mutual Fund Folios issued against Naresh Mitta (PAN:AOVPM1682H) under RC No. 9332 of 2026 drawn in the matter of Shares Bazaar Pvt Ltd.- Research Analyst",
-   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-attachment-of-demat-accounts-and-mutual-fund-folios-issued-against-naresh-mitta-pan-aovpm1682h-under-rc-no-9332-of-2026-drawn-in-the-matter-of-shares-bazaar-pvt-ltd-research-analyst_106542.html",
-   "date": "2026-12-28",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Framework for deployment of funds by Clearing Corporations",
-   "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
-   "date": "2026-12-23",
-   "important": true
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   14
+   11
   ],
   "https://rbi.org.in/pressreleases_rss.xml": [
    10,
-   4
+   8
   ],
   "https://rbi.org.in/notifications_rss.xml": [
    10,
    10
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   19,
-   18
+   24,
+   22
   ]
  },
  "errors": []
