@@ -1,6 +1,125 @@
 {
- "updated": "2027-01-01T10:16:48Z",
+ "updated": "2027-01-01T18:18:09Z",
  "items": [
+  {
+   "src": "SEBI",
+   "title": "Conviction by the Special Court in the prosecution cases",
+   "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/jan-2027/conviction-by-the-special-court-in-the-prosecution-cases_106615.html",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "SEBI",
+   "title": "Removal of Additional Disclosure Framework",
+   "url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html",
+   "date": "2027-01-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Oswal Cables Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78353.zip",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Shriram Food Industry Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78352.zip",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Transline Technologies Limited (IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78351.zip",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issues of securities",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78349.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of Equity Shares of Conceptia Technologies Limited (SME IPO)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78347.zip",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of further issue of Adani Enterprises Limited",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78346.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Submission of Half - Yearly Reporting for usage of Software as a Services (SaaS) based solutions/applications",
+   "url": "https://nsearchives.nseindia.com/content/circulars/INSP78345.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Short-Term Additional Surveillance Measure (ST-ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78344.zip",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Additional Surveillance Measure (ASM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78343.zip",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Applicability of Enhanced Surveillance Measure (ESM)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/SURV78342.zip",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on the debt market segment of the Exchange",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78339.pdf",
+   "date": "2027-01-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Segmental Surrender of Membership",
+   "url": "https://nsearchives.nseindia.com/content/circulars/COMP78338.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Listing of privately placed securities on capital market segment",
+   "url": "https://nsearchives.nseindia.com/content/circulars/CML78336.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of Zerodha Case liquid Fund NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78335.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of Classif Hybrid Long-Short Fund NFO under Specialized Investment Fund (SIF) on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78334.pdf",
+   "date": "2027-01-01",
+   "important": true
+  },
   {
    "src": "NSE",
    "title": "Mock trading on Saturday, January 02, 2027 - No new version release",
@@ -21,6 +140,48 @@
    "url": "https://nsearchives.nseindia.com/content/circulars/COMP78328.pdf",
    "date": "2027-01-01",
    "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of Nippon India Financial Services Debt Fund NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78326.pdf",
+   "date": "2027-01-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Launch of Kotak Nifty FMCG Index Fund NFO on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78324.pdf",
+   "date": "2027-01-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Tata Nifty Energy Index Fund & Tata Nifty Metal Index Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78323.pdf",
+   "date": "2027-01-01",
+   "important": true
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of Quant Money Market Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78322.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Availability of DSP Contra Fund on NSE MF Invest Platform",
+   "url": "https://nsearchives.nseindia.com/content/circulars/NMF78321.pdf",
+   "date": "2027-01-01",
+   "important": false
+  },
+  {
+   "src": "NSE",
+   "title": "Quarterly Cyber Incident reporting under Cyber Security & Cyber Resilience Framework for Regulated Entities (REs)",
+   "url": "https://nsearchives.nseindia.com/content/circulars/INSP78320.pdf",
+   "date": "2027-01-01",
+   "important": true
   },
   {
    "src": "SEBI",
@@ -63,55 +224,20 @@
    "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-depositories-and-participants-amendment-regulations-2026-_106550.html",
    "date": "2026-12-31",
    "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Order in Respect of Wealth Factor Proprietor Mr. Snehil Sharma",
-   "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/order-in-respect-of-wealth-factor-proprietor-mr-snehil-sharma_106538.html",
-   "date": "2026-12-30",
-   "important": false
-  },
-  {
-   "src": "SEBI",
-   "title": "Securities and Exchange Board of India (Employees' Service) (Third Amendment) Regulations, 2026",
-   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-employees-service-third-amendment-regulations-2026_106531.html",
-   "date": "2026-12-30",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Notice of Attachment of Demat Accounts with AP No. 15944 issued under RC No. 9335 of 2026 drawn against-- Shares Bazaar Private Limited (ABECS9026N) [Defaulter] in the matter of- Shares Bazaar Pvt. Ltd.- Research Analyst",
-   "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-attachment-of-demat-accounts-with-ap-no-15944-issued-under-rc-no-9335-of-2026-drawn-against-shares-bazaar-private-limited-abecs9026n-defaulter-in-the-matter-of-shares-bazaar-pvt-lt-_106593.html",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Securities and Exchange Board of India (Foreign Portfolio Investors) Regulations, 2019 [Last amended on December 29, 2026]",
-   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-regulations-2019-last-amended-on-december-29-2026-_106543.html",
-   "date": "2026-12-29",
-   "important": true
-  },
-  {
-   "src": "SEBI",
-   "title": "Securities and Exchange Board of India (Foreign Portfolio Investors) (Second Amendment) Regulations, 2026",
-   "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-second-amendment-regulations-2026_106533.html",
-   "date": "2026-12-29",
-   "important": true
   }
  ],
  "counts": {
   "https://www.sebi.gov.in/sebirss.xml": [
    30,
-   11
+   8
   ],
   "https://nsearchives.nseindia.com/content/RSS/Circulars.xml": [
-   7,
-   7
+   31,
+   31
   ]
  },
  "errors": [
-  "RBI https://rbi.org.in/pressreleases_rss.xml: HTTP Error 404: Not Found",
-  "RBI https://rbi.org.in/notifications_rss.xml: HTTP Error 404: Not Found"
+  "RBI https://rbi.org.in/pressreleases_rss.xml: not well-formed (invalid token): line 1, column 54",
+  "RBI https://rbi.org.in/notifications_rss.xml: not well-formed (invalid token): line 1, column 54"
  ]
 }
