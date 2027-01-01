@@ -706,18 +706,29 @@ FP.boot = () => {
     const t = { inc: inc.reduce((s, x) => s + x.pm, 0) };
     GROUPS.forEach(g => t[g.k] = out.filter(x => x.g === g.k).reduce((s, x) => s + x.pm, 0));
     t.spend = t.living + t.emi + t.ins; t.surplus = t.inc - t.spend - t.sav;
+    t.draw = Math.max(-t.surplus, 0); t.gap = Math.max(t.spend - t.inc, 0);   /* draw: comes out of savings every month; gap: the part of it that pays living costs, not SIPs */
     return { inc, out, t, epf };
   };
+
+  /* What can be invested a month. SIPs bigger than income allows are partly paid from savings: count only what income supports,
+     unless "full SIPs" is chosen in Section 2 (st.cf.fullSip) */
+  FP.canInvest = (t, st) => t.surplus >= 0 ? t.sav + t.surplus : st.cf.fullSip ? t.sav : Math.max(t.inc - t.spend, 0);
 
   /* What the monthly investing actually is, in a few words: "SIPs", "SIPs, PPF" ... (from the Investments rows in Outflows) */
   FP.savWhat = (d, st) => { const nm = l => /\bsip|mutual|\bmf\b/i.test(l) ? 'SIPs' : /\bepf|provident/i.test(l) ? 'EPF' : /\bppf/i.test(l) ? 'PPF' : /\bnps/i.test(l) ? 'NPS' : /liquid/i.test(l) ? 'Liquid fund' : /\brd\b|recurring/i.test(l) ? 'RD' : /sukanya|\bssy/i.test(l) ? 'Sukanya' : /chit/i.test(l) ? 'Chit fund' : String(l).replace(/\s*\(.*?\)/g, '').trim();
     const L = [...new Set(FP.calc.cf(d, st).out.filter(x => x.g === 'sav').sort((a, b) => b.pm - a.pm).map(x => nm(x.label)))]; return L.length ? L.join(', ') : 'Nothing yet'; };
 
+  const fullBox = (t, st) => { const ep = FP.calc.sip(FP.d, st).epfIn, less = v => FP.inrx(Math.max(v - ep, 0)); return `<div class="noprint fsip" role="radiogroup" aria-label="SIP to use in the plan"><span>In the plan, count</span>
+      <label><input type="radio" name="fsip" value="" ${st.cf.fullSip ? '' : 'checked'}> ${less(Math.max(t.inc - t.spend, 0))}, what income supports</label>
+      <label><input type="radio" name="fsip" value="1" ${st.cf.fullSip ? 'checked' : ''}> ${less(t.sav)}, the full SIPs</label>
+      ${st.sipAvail != null ? `<small>Section 5 has ${FP.inrx(st.sipAvail)} typed in, and that is used instead.</small>` : st.cf.fullSip ? `<small>This uses up ${FP.inrx(t.draw * 12)} of savings a year. Don't also count those savings for a goal.</small>` : ''}${ep ? `<small>EPF of ${FP.inrx(ep)} is left out here; it counts for Retirement.</small>` : ''}</div>`; };
+  document.head.insertAdjacentHTML('beforeend', '<style>.fsip{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:7px}.fsip label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.fsip input{accent-color:#005826;width:16px;height:16px}.fsip small{flex-basis:100%;color:var(--muted);font-size:13px}</style>');
+
   FP.sec.cashflow = {
     checks(d, st) {
       const o = [];
       ['inflows', 'outflows'].forEach(k => d[k].forEach((x, i) => { if (x.m && x.y && Math.abs(x.m * 12 - x.y) / x.y > .01) o.push({ list: k, i, msg: `${FP.esc(x.label)}: monthly ${FP.inr(x.m)} × 12 ≠ yearly ${FP.inr(x.y)}. Using yearly ÷ 12 = ${FP.inr(x.y / 12)}.` }); }));
-      const c = FP.calc.cf(d, st); if (c.t.surplus < 0) o.push({ msg: `Monthly outflows exceed income by ${FP.inr(-c.t.surplus)}.` });
+      const c = FP.calc.cf(d, st); if (c.t.gap > 1) o.push({ msg: `Spending is more than income by ${FP.inrx(c.t.gap)} a month, before any SIPs.` }); else if (c.t.draw > 1) o.push({ msg: `SIPs are ${FP.inrx(c.t.draw)} a month more than income leaves, so this much comes from savings.` });
       return o;
     },
     render(el, d, st) {
@@ -727,26 +738,28 @@ FP.boot = () => {
       const base = Math.max(t.inc, segs.reduce((s, x) => s + x.v, 0));
       /* Saving ratios use income before EPF (EPF from salary is both income and saving); spending ratios use take-home, which is what pays the bills (as banks do for EMIs) */
       const xe = st.cf.epfOutside ? epf : 0, gi = t.inc + xe, ix = xe ? ` (take-home ${FP.inr(t.inc)} + EPF ${FP.inr(xe)})` : '';
-      const sr = gi ? (gi - t.spend) / gi : 0, ir = gi ? (t.sav + xe) / gi : 0, er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0, efGoal = (g => g ? FP.efAmt(d, st, g) : 0)(d.goals.find(g => g.type === 'emergency'));
+      const sr = gi ? (gi - t.spend) / gi : 0, ir = gi ? (t.sav - Math.min(t.sav, t.draw) + xe) / gi : 0, er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0, efGoal = (g => g ? FP.efAmt(d, st, g) : 0)(d.goals.find(g => g.type === 'emergency'));
       const top = out.filter(x => x.g === 'living').sort((a, b) => b.pm - a.pm).slice(0, 8);
       el.innerHTML = `
       <div class="noprint epfbox"><label class="switch" for="epfOut"><input type="checkbox" id="epfOut" ${st.cf.epfOutside ? 'checked' : ''}> Salary entered is after EPF deduction</label>
         ${(() => { const EC = FP.epfContrib(d, st); return `<div class="er"><label class="switch" for="epfEr"><input type="checkbox" id="epfEr" ${EC.erOn ? 'checked' : ''}> Consider employer's EPF contribution, in addition to employee's</label>
           ${EC.erOn ? `<label>Employer's a month <input id="epfErAmt" type="text" inputmode="decimal" class="money efin" data-raw="${EC.er}" value="${FP.inrx(EC.er)}"></label>` : ''}</div>
           <span class="hint">${EC.amt > 0 ? `EPF of ${FP.inrx(EC.amt)} a month (${FP.inrx(EC.emp)} employee${EC.er ? ` + ${FP.inrx(EC.er)} employer` : ''}) counts towards Retirement, kept the same every month (no salary rise assumed) and growing at ${FP.pct(EC.rate, 2).replace(/\.00%/, '%')} (EPF's return in Section 4).` : 'No EPF in Outflows, so no EPF contribution is counted for Retirement.'}</span>`; })()}</div>
-      <div class="kpis">${FP.kpi(t.surplus >= 0 ? 'Free surplus' : 'Monthly deficit', FP.inr(t.surplus), 'Left after expenses, EMIs, premiums and current SIPs', 1)}
-        ${FP.kpi('Monthly income', FP.inr(t.inc), 'Take-home, all sources')}${FP.kpi('Spending', FP.inr(t.spend), 'Household, EMIs, premiums')}
-        ${FP.kpi('Already investing', FP.inr(t.sav), `${FP.esc(FP.savWhat(d, st))}${st.cf.epfOutside && epf ? `, plus ${FP.inr(epf)} EPF from salary` : ''}`)}</div>
-      ${t.surplus < 0 ? `<p class="callout">Outflows are higher than income by <b>${FP.inr(-t.surplus)}</b> a month. Sections 5 and 6 will show how to close this gap.</p>` : ''}
+      <div class="kpis">${t.draw < .5 ? FP.kpi('Free surplus', FP.inrx(t.surplus), 'Left after expenses, EMIs, premiums and current SIPs', 1) : FP.kpi('From savings', FP.inrx(t.draw), t.gap > .5 ? (t.sav > .5 ? 'A month, to cover spending and SIPs' : 'A month, to cover spending') : 'A month, to top up the SIPs', 1)}
+        ${FP.kpi('Monthly income', FP.inrx(t.inc), 'Take-home, all sources')}${FP.kpi('Spending', FP.inrx(t.spend), 'Household, EMIs, premiums')}
+        ${FP.kpi('Already investing', FP.inrx(t.sav), `${FP.esc(FP.savWhat(d, st))}${st.cf.epfOutside && epf ? `, plus ${FP.inrx(epf)} EPF from salary` : ''}`)}</div>
+      ${t.draw < .5 ? '' : t.gap > .5 ? `<div class="callout">Spending is <b>${FP.inrx(t.gap)}</b> a month more than income${t.sav > 0 ? `, and the SIPs of ${FP.inrx(t.sav)} also come from savings` : ''}.${t.sav > 0 ? fullBox(t, st) : ''}</div>`
+        : `<div class="callout">SIPs of <b>${FP.inrx(t.sav)}</b> a month: <b>${FP.inrx(t.inc - t.spend)}</b> from income and <b>${FP.inrx(t.draw)}</b> from savings.${fullBox(t, st)}</div>`}
       <div class="cpin">${FP.cp.cfUse(d, st, 6)}</div>
       <div><h3>Health check</h3><div class="ratios">
         ${FP.ratio('Surplus ratio', sr, FP.pct(sr, 0), [{ max: .1, label: 'Poor', tone: 'bad' }, { max: .5, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income left after spending, available to invest.', `(Income − household − EMIs − premiums) ÷ income = ${FP.inr(gi - t.spend)} ÷ ${FP.inr(gi)}${ix}. Current SIPs${xe ? ' and EPF' : ''} count as surplus here. Bands: under 10% poor, 10–50% good, over 50% excellent.`)}
-        ${FP.ratio('Investment rate', ir, FP.pct(ir, 0), [{ max: .1, label: 'Low', tone: 'bad' }, { max: .2, label: 'Fair', tone: 'warn' }, { max: .35, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income already going into investments every month.', `Committed savings (SIP, PPF, RD, liquid fund, EPF) ÷ income = ${FP.inr(t.sav + xe)} ÷ ${FP.inr(gi)}${ix}. Bands: under 10% low, 10–20% fair, 20–35% good, over 35% excellent.`)}
+        ${FP.ratio('Investment rate', ir, FP.pct(ir, 0), [{ max: .1, label: 'Low', tone: 'bad' }, { max: .2, label: 'Fair', tone: 'warn' }, { max: .35, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income already going into investments every month.', `Committed savings (SIP, PPF, RD, liquid fund, EPF)${t.draw > .5 ? ' paid from income' : ''} ÷ income = ${FP.inr(t.sav - Math.min(t.sav, t.draw) + xe)} ÷ ${FP.inr(gi)}${ix}. Bands: under 10% low, 10–20% fair, 20–35% good, over 35% excellent.`)}
         ${FP.ratio('Lifestyle spending', er, FP.pct(er, 0), [{ max: .5, label: 'Healthy', tone: 'good' }, { max: .7, label: 'Watch', tone: 'warn' }, { max: Infinity, label: 'High', tone: 'bad' }], 'Income spent on running the household.', `Household & lifestyle ÷ take-home income = ${FP.inr(t.living)} ÷ ${FP.inr(t.inc)}. Excludes EMIs, premiums and savings. Bands: up to 50% healthy, 50–70% watch, over 70% high.`)}
         ${FP.ratio('EMI to income', emiR, FP.pct(emiR, 0), [{ max: .1, label: 'Best', tone: 'good' }, { max: .2, label: 'Good', tone: 'good' }, { max: .4, label: 'Concerning', tone: 'warn' }, { max: Infinity, label: 'High', tone: 'bad' }], 'Income going to loan repayments.', `Loan EMIs ÷ take-home income = ${FP.inr(t.emi)} ÷ ${FP.inr(t.inc)}, the way banks check affordability. Bands: under 10% best, 10–20% good, 20–40% concerning, over 40% high.`)}
         ${FP.ratio('Emergency cover', efm, efm.toFixed(1) + ' months', [{ max: 3, label: 'Low', tone: 'bad' }, { max: 6, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], `Months of spending covered by money set aside for emergencies${efGoal ? ` (target in goals: ${FP.short(efGoal)})` : ''}.`, `Emergency fund earmark ÷ monthly spending = ${FP.short(nw.ef)} ÷ ${FP.inr(t.spend)}. Earmark is set per asset in Net Worth. Spending = household + EMIs + premiums. Bands: under 3 low, 3–6 good, over 6 excellent.`)}
       </div></div>
       `;
+      el.querySelectorAll('[name=fsip]').forEach(x => x.onchange = () => FP.set(s => { if (x.value) s.cf.fullSip = true; else delete s.cf.fullSip; }));
       el.querySelector('#epfOut').onchange = e => FP.set(s => s.cf.epfOutside = e.target.checked);
       el.querySelector('#epfEr').onchange = e => FP.set(s => { s.epfEr = { ...(s.epfEr || {}), on: e.target.checked }; if (e.target.checked) delete s.epfEr.amt; });   /* ticking fills in the employee's amount */
       el.querySelector('#epfErAmt')?.addEventListener('change', e => FP.set(s => { const v = FP.num(e.target.value); s.epfEr = { ...(s.epfEr || {}) }; if (isFinite(v) && v >= 0) s.epfEr.amt = v; else delete s.epfEr.amt; }));
@@ -1400,7 +1413,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     const A = FP.calc.alloc(d, st), { goals } = A, cf = FP.calc.cf(d, st).t, step = st.sipMode !== 'flat';
     /* With EPF contributions counted for Retirement, EPF that sits in committed savings can't also pay for SIPs */
     const EC = FP.epfContrib(d, st), epfIn = EC.emp > 0 && FP.calc.goals(d, st).some(g => g.type === 'retirement' && g.on && !g.due) && !st.cf.epfOutside ? Math.min(EC.emp, cf.sav) : 0;
-    const availCalc = FP.rDown(cf.sav - epfIn + Math.max(cf.surplus, 0)), avail = FP.rDown(st.sipAvail ?? availCalc);
+    const availCalc = FP.rDown(Math.max(FP.canInvest(cf, st) - epfIn, 0)), avail = FP.rDown(st.sipAvail ?? availCalc);
     /* Money coming in later is applied in Section 4 (today's money), so here only the SIP is worked out */
     goals.forEach(g => { g.gap0 = g.gap; g.gapFV0 = g.gapFV; });
     const inflows = A.inflows.map(x => ({ ...x, used: x.amt - x.left }));
@@ -1603,15 +1616,16 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
         <label class="switch">SIP type <span class="segbtn">${[['step', `Step-up (${sp} a year)`], ['flat', 'Flat']].map(([k, l]) => `<button data-sm="${k}" aria-pressed="${(st.sipMode || 'step') === k}">${l}</button>`).join('')}</span></label>
         <label for="sipAvail" style="display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px">Can invest per month
           <input id="sipAvail" type="text" inputmode="decimal" class="money" style="border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:160px" data-raw="${S.avail}" value="${FP.inrx(S.avail)}"></label>
-        <span class="hint">Worked out as current SIPs ${FP.inrx(S.cf.sav)}${S.epfIn ? ` − EPF ${FP.inrx(S.epfIn)} (counted for Retirement)` : ''} + free surplus ${FP.inrx(Math.max(S.cf.surplus, 0))} = ${FP.inrx(S.cf.sav - S.epfIn + Math.max(S.cf.surplus, 0))}, rounded down to ${FP.inrx(S.availCalc)}. ${st.sipAvail != null ? '<button class="link" id="sipReset">Use this</button>' : 'Type a different amount to override.'} <button class="link" id="sipHow">See how this is worked out</button></span></div>
+        <span class="hint">Worked out as ${S.cf.surplus >= 0 || st.cf.fullSip ? `current SIPs ${FP.inrx(S.cf.sav)}` : `income ${FP.inrx(S.cf.inc)} − spending ${FP.inrx(S.cf.spend)}`}${S.epfIn ? ` − EPF ${FP.inrx(S.epfIn)} (counted for Retirement)` : ''}${S.cf.surplus >= 0 ? ` + free surplus ${FP.inrx(S.cf.surplus)}` : ''} = ${FP.inrx(Math.max(FP.canInvest(S.cf, st) - S.epfIn, 0))}${S.cf.draw > .5 && !st.cf.fullSip && S.cf.sav > .5 ? ` (the other ${FP.inrx(S.cf.sav - Math.max(S.cf.inc - S.cf.spend, 0))} of today's SIPs comes from savings)` : ''}, rounded down to ${FP.inrx(S.availCalc)}. ${st.sipAvail != null ? '<button class="link" id="sipReset">Use this</button>' : 'Type a different amount to override.'} <button class="link" id="sipHow">See how this is worked out</button></span></div>
       <div class="kpis">${FP.kpi('Monthly SIP needed', FP.inr(S.req), S.step ? `Step-up SIP @ ${sp} p.a. · first-year amount, for the ${F.length} goals not yet covered` : `Flat SIP for the ${F.length} goals not yet covered`, 1)}
-        ${FP.kpi('Can invest now', FP.inr(S.avail), 'Per month, from current SIPs and surplus')}
+        ${FP.kpi('Can invest now', FP.inr(S.avail), st.sipAvail != null ? 'Per month, as typed' : S.cf.draw > .5 && !st.cf.fullSip ? 'Per month, from income' : 'Per month, from current SIPs and surplus')}
         ${FP.kpi(S.short > 0 ? 'Monthly shortfall' : 'Left over each month', FP.inr(S.short > 0 ? S.short : S.left), S.short > 0 ? 'Section 6 shows the income needed to close it' : 'Can go to new goals or step up faster')}
         ${FP.kpi('Goals fully on track', `${F.filter(g => g.short < 1).length} of ${F.length}`)}</div>
       ${SS && SS.total > 0 ? `<div id="sipWho" style="display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px">
         <b>Current SIPs by person</b><span>Total <b>${FP.inrx(SS.total)}</b></span>${SS.src ? SS.people.map(p => `<span>${FP.esc(p.name)} <b>${FP.inrx(p.amt)}</b></span>`).join('') + (SS.other ? `<span>Other savings <b>${FP.inrx(SS.other)}</b></span>` : '') : ''}
         <label class="noprint" style="font-size:13px;color:var(--muted)">${FP.esc(SS.people[0].name)} invests <input id="sipSelf" type="text" inputmode="decimal" placeholder="₹ a month" style="border:1px solid var(--line);border-radius:6px;padding:5px 7px;width:110px" value="${SS.src === 'typed' ? FP.inrx(SS.people[0].amt) : ''}"></label>
         <span class="hint noprint">${SS.src === 'typed' ? `${FP.esc(SS.people[1].name)} has the rest. <button class="link" id="sipSelfReset">${S.cur.length ? 'Use the XSIP reports' : 'Clear'}</button>` : SS.over ? `<b>The XSIP reports add up to more than the ${FP.inrx(SS.total)} in Cash flow, so the split is left out of the PDF.</b> Correct Cash flow, or type the amount.` : SS.src ? `From the XSIP reports.${SS.other ? ' "Other savings" are in Cash flow but not under either name.' : ''}${SS.both ? '' : ' Shown in the PDF only when both invest.'}` : 'Type the amount, or upload both XSIP reports below. Shown in the PDF once known.'}</span></div>` : ''}
+      ${S.alloc > S.avail + 1 ? `<div class="callout">SIPs already tagged to goals add up to <b>${FP.inrx(S.alloc - S.avail)}</b> a month more than can be invested.${S.cf.draw > .5 && !st.cf.fullSip && st.sipAvail == null ? ' If they keep paying this from savings, choose "the full SIPs" in Section 2; if not, untag or reduce a SIP.' : ' Untag or reduce a SIP, or raise the amount above.'}</div>` : ''}
       ${S.nowGap.length ? `<div class="callout"><b>${FP.short(S.nowShort)} is needed now and isn't covered by existing investments.</b> A SIP can't build this in time; use the bonus or surplus, or move the goal:<ul style="margin:6px 0 0;padding-left:18px">${S.nowGap.map(g => `<li>${FP.esc(FP.gname(g.name))}: ${FP.short(g.gap)}${g.feeNow ? ' (for the first fees; the SIP pays the rest)' : ''}</li>`).join('')}</ul></div>` : ''}
       
       ${FP.curSipPanel(S, d, st)}
@@ -1679,8 +1693,8 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       <div class="tbl" id="cfCalc"><table class="cfc"><thead><tr><th data-nosort>Per month</th><th class="n" data-nosort>₹</th></tr></thead><tbody>
       ${r('Take-home income, all sources', FP.inrx(t.inc), '', 'inc')}${r('less Household & lifestyle', neg(t.living), '', 'living')}${r('less Loan EMIs', neg(t.emi), '', 'emi')}${r('less Insurance premiums', neg(t.ins), '', 'ins')}
       ${r('less Committed savings (already investing)', neg(t.sav), '', 'sav')}${sav.map(x => r(`<span class="sub">${FP.esc(x.label)}</span>`, FP.inrx(x.pm), 'subr')).join('')}
-      ${r('= Free surplus', FP.inrx(t.surplus), 'tot', 'surplus')}
-      ${r('Committed savings', FP.inrx(t.sav), 'gap1')}${r('+ Free surplus' + (t.surplus < 0 ? ' (negative, not counted)' : ''), FP.inrx(Math.max(t.surplus, 0)))}
+      ${r(t.draw > .5 ? '= Comes from savings' : '= Free surplus', FP.inrx(t.draw > .5 ? t.draw : t.surplus), 'tot', 'surplus')}
+      ${t.draw > .5 && !FP.st.cf.fullSip ? r('Income less spending', FP.inrx(Math.max(t.inc - t.spend, 0)), 'gap1') : r('Committed savings', FP.inrx(t.sav), 'gap1') + (t.draw > .5 ? '' : r('+ Free surplus', FP.inrx(t.surplus)))}${S.epfIn > 0 ? r('less EPF (counted for Retirement)', neg(S.epfIn)) : ''}
       ${r('= Can invest per month', FP.inrx(S.availCalc), 'tot', 'avail')}${FP.st.sipAvail != null ? r('Override typed in Section 5 (used in the plan)', FP.inrx(FP.st.sipAvail)) : ''}</tbody></table></div>
       <p class="hint">Monthly = yearly ÷ 12 when both are filled. Committed savings = SIP, PPF, RD, NPS, Sukanya and liquid-fund lines in Outflows.${FP.st.cf.epfOutside && c.epf ? ` EPF ${FP.inrx(c.epf)} is deducted before take-home, so it is left out.` : ''}</p>`;
   };
@@ -2127,7 +2141,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
   const clone = o => JSON.parse(JSON.stringify(o));
   const run = (d, st) => { const k = FP.st; FP.st = st; try { return { S: FP.calc.sip(d, st), R: FP.calc.retire(d) }; } finally { FP.st = k; } };
   /* Money kept for spending = what isn't available to invest (never less than actual spending) */
-  const keepOf = S => Math.max(S.cf.inc - S.avail, S.cf.spend);
+  const keepOf = S => Math.max(S.cf.inc - S.avail, S.cf.spend + (S.cf.draw > .5 ? S.epfIn : 0));
   const target = S => FP.rSip(keepOf(S) + S.req);
   /* monthly shortfall: goals not reached, or SIPs already fixed to goals that add up to more than can be invested */
   const needOf = S => S.future.reduce((t, g) => t + (g.fixed ?? g.req), 0) + S.resTot;   /* a goal with a fixed SIP takes exactly that SIP */
@@ -2203,7 +2217,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     const cut = Math.min(Math.max(+j.cut || 0, 0), 90) / 100, health = Math.max(+j.health || 0, 0), sev = Math.max(+j.sev || 0, 0), pct = j.newPct == null || j.newPct === '' ? 100 : Math.max(+j.newPct, 0);
     const spend = t.living * (1 - cut) + t.emi + t.ins + health / 12, deficit = Math.max(spend - other, 0);
     const P = j.who === 'Self' ? d.self : d.spouse, first = P?.first || (j.who === 'Self' ? 'You' : 'Spouse'), age = P?.dob ? FP.planDate().getFullYear() - P.dob.getFullYear() : null;
-    const avail0 = sc.avail ?? st.sipAvail ?? t.sav + Math.max(t.surplus, 0), availAfter = perm ? Math.max(other - spend, 0) : Math.max(avail0 - lost * (1 - pct / 100), 0);
+    const avail0 = sc.avail ?? st.sipAvail ?? FP.calc.sip(d, st).availCalc, availAfter = perm ? Math.max(other - spend, 0) : Math.max(avail0 - lost * (1 - pct / 100), 0);
     return { who: j.who, first, perm, months, lost, other, otherSal, otherFix, spend, spend0: t.spend, deficit, cut, health, sev, pct, age, mine, total: perm ? 0 : deficit * months, sip0: t.sav, avail0, availAfter, epf: FP.epfContrib(d, st).amt }; };
   /* Permanent job loss: what living costs need from now to life expectancy. Until the planned retirement: today's spending (after cuts, plus
      new health cover; household costs rise with inflation, EMIs end as loans close) less the income left (other salaries rise with increments).
@@ -2961,6 +2975,7 @@ Move              = target − today; every change is shown (under ₹1,000 coun
     if (due.length) add('due', 'Now', 'Goals', `Arrange ${FP.inr(due.reduce((s, g) => s + g.gap, 0))} for goals due now (${due.map(g => `${FP.gname(g.name)} ${FP.short(g.gap)}`).join(', ')}) from savings or bonus, or move them later.`, 'sip');
     A.switches.forEach((x, k) => add('sw' + k, 'This month', 'Investments', `Move ${FP.inr(x.v)} of ${x.l} to a debt or liquid fund: ${x.fund ? `${FP.gname(x.g)} fees due in the next 2 years should be in debt` : `it is funding ${FP.gname(x.g)}, due in ${x.n} months`}.`, 'lumpsum'));
     S.future.filter(g => g.alloc > 1).forEach(g => add('sip:' + g.name, 'This month', 'SIP', `SIP of ${FP.inr(g.alloc)} a month in ${g.fund ? FP.feeSplitTxt(g) + ' this year' : g.bk === 'Retirement mix' ? `a ${FP.pctOf('retEq')}:${100 - FP.pctOf('retEq')} equity–debt mix` : g.bk + ' MFs'} for ${FP.gname(g.name)} (${FP.when(g)})${S.step ? `, stepping up ${FP.pct(FP.rate('stepUp'), 0)} every year` : ''}.`, 'sip'));
+    if (S.cf.draw > .5 && !st.cf.fullSip && S.cf.sav > S.avail + S.epfIn + 999) add('sipcut', 'This month', 'SIP', `Current SIPs are ${FP.inrx(S.cf.sav - S.epfIn - S.avail)} a month more than this plan uses. Reduce them, or decide how long savings will pay for them.`, 'sip');
     if (S.alloc > S.cf.sav + 1) add('sipnew', 'This month', 'SIP', `Current SIPs of ${FP.inr(S.cf.sav)} count towards these; start new SIPs of ${FP.inr(S.alloc - S.cf.sav)} a month.`, 'sip');
     if (S.short > 1) add('gap', 'Within 3 months', 'Goals', `The plan is short by ${FP.inr(S.short)} a month. Agree which goals to move, shrink or fund partly (see Section 6 scenarios), or plan for higher income.`, 'income');
     I.people.filter(p => p.gap > 0).forEach(p => add('life:' + p.w, 'This month', 'Protection', `Buy term insurance of ${FP.short(p.gap)} for ${p.first}, to reach ${FP.short(p.rec)} of life cover.`, 'insurance'));
@@ -3390,7 +3405,7 @@ th.cr{position:relative}
   /* The links. Section modules can add their own with FP.sec.x.ref(where) and FP.sec.x.kref = {label: ref} */
   const KPI = {
     networth: { 'Net worth': T.kpi('networth', 'Total assets'), 'Total assets': T.row('networth', 0, 'TOTAL', 'Value'), 'Liabilities': T.data('Net worth', 'liabs'), 'Current financial resources': T.row('networth', 0, null, 'Use') },
-    cashflow: { 'Monthly income': T.surplus('inc'), 'Spending': T.surplus('spend'), 'Already investing': T.surplus('sav'), 'Free surplus': T.surplus('surplus'), 'Monthly deficit': T.surplus('surplus') },
+    cashflow: { 'Monthly income': T.surplus('inc'), 'Spending': T.surplus('spend'), 'Already investing': T.surplus('sav'), 'Free surplus': T.surplus('surplus'), 'From savings': T.surplus('surplus') },
     goals: { 'Value needed today': T.row('goals', 0, 'TOTAL', 'Value needed today'), 'Future cost of goals': T.row('goals', 0, 'TOTAL', 'Future cost (FV)'), 'Current financial resources': T.kpi('networth', 'Current financial resources') },
     lumpsum: { 'Investments set aside': T.row('lumpsum', 0, 'TOTAL', 'Allocated today'), 'Still to build': T.row('lumpsum', 0, 'TOTAL', 'Shortfall') },
     sip: { 'Monthly SIP needed': T.row('sip', 0, 'TOTAL', 'SIP needed'), 'Can invest now': T.surplus(), 'Monthly shortfall': T.row('sip', 0, 'TOTAL', 'Shortfall') }
@@ -3858,15 +3873,15 @@ th.cr{position:relative}
     /* whole percentages that add up to 100 (largest remainders get the leftover points) */
     const tp = segs.reduce((t, x) => t + x.p, 0) || 1, raw = segs.map(x => x.p / tp * 100), pc = raw.map(Math.floor); let left = 100 - pc.reduce((t, x) => t + x, 0);
     raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { pc[i]++; left--; } });
-    return `<h3 class="st">Where your income goes</h3>${bar(segs)}<div class="lg">${segs.map((s, i) => `<div><i style="background:${s.c}"></i><span><b>${pc[i]}%</b> ${s.k}</span><small>${FP.inr(s.v)} a month</small></div>`).join('')}</div>
+    return `<h3 class="st">${t.draw > .5 ? 'Where your money goes each month' : 'Where your income goes'}</h3>${bar(segs)}<div class="lg">${segs.map((s, i) => `<div><i style="background:${s.c}"></i><span><b>${pc[i]}%</b> ${s.k}</span><small>${FP.inrx(s.v)} a month</small></div>`).join('')}</div>
       ${top.length ? `<div class="box top5" style="margin-top:20px"><h3 class="st">Biggest household expenses</h3>${top.map(x => `<div class="r"><span>${E(x.label.replace(/\s*\(.*?\)/g, ''))}</span><i style="width:${x.pm / mx * 100}%"></i><b>${FP.inr(x.pm)}</b></div>`).join('')}</div>` : ''}`;
   };
   const cfPage = c => {
     const { d, st } = c, { t, epf, out } = FP.calc.cf(d, st), n = FP.calc.nw(d, st);
-    const xe = st.cf.epfOutside ? epf : 0, gi = t.inc + xe, sr = gi ? (gi - t.spend) / gi : 0, ir = gi ? (t.sav + xe) / gi : 0, er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0;
+    const xe = st.cf.epfOutside ? epf : 0, gi = t.inc + xe, sr = gi ? (gi - t.spend) / gi : 0, ir = gi ? (t.sav - Math.min(t.sav, t.draw) + xe) / gi : 0, er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0;
     const efG = d.goals.find(g => g.type === 'emergency'), efT = efG ? FP.efMonths(st, efG) : 6;
     return FP.cp.page(c, 'today', 'Cash Flow Analysis', 'Where your monthly income goes, from all sources.',
-      kp([['Income', FP.inr(t.inc), 'Take-home'], ['Spending', FP.inr(t.spend), 'Home, EMIs, insurance'], ['Investing', FP.inr(t.sav), E(FP.savWhat(c.d, c.st))], [t.surplus >= 0 ? 'Free surplus' : 'Shortfall', FP.inr(Math.abs(t.surplus)), t.surplus >= 0 ? 'Left over each month' : 'Spending more than income', 1]], 4)
+      kp([['Income', FP.inrx(t.inc), 'Take-home'], ['Spending', FP.inrx(t.spend), 'Home, EMIs, insurance'], ['Investing', FP.inrx(t.sav), E(FP.savWhat(c.d, c.st))], t.draw < .5 ? ['Free surplus', FP.inrx(t.surplus), 'Left over each month', 1] : ['From savings', FP.inrx(t.draw), t.gap > .5 ? (t.sav > .5 ? 'Covers spending and SIPs' : 'Covers spending') : 'Tops up your SIPs', 1]], 4)
       + FP.cp.cfUse(d, st, 4) + `
       <h3 class="st" style="margin-top:22px">Health check</h3><div class="hcs">
       ${hc('Surplus ratio', sr, pc0(sr), [{ max: .1, label: 'Poor', tone: 'bad' }, { max: .5, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income left after spending, available to invest.')}
@@ -4217,8 +4232,8 @@ th.cr{position:relative}
       Sx.reserved.forEach(x => rows.push({ h: 34, html: `<tr><td><div class="gn">${il(x.name === '@rec' ? 'goal' : FP.art.goalKey({ name: x.name }), 22, 0)}${E(FP.sipUse(x.name))}</div></td><td class="dt">Monthly</td><td class="n">—</td><td class="n">${FP.inrx(x.amt)}</td><td class="n">${FP.inrx(x.amt)}</td><td><small style="color:#4d4552;font-size:12.5px">${FT[x.cls] || x.cls}</small></td><td class="n"><span class="ok">Fixed</span></td></tr>` })); }
     const SS = FP.sipNow(c.d, c.st, Sx), who = SS && SS.both ? SS : null;   /* current SIPs by person: shown only when both invest */
     const gap = Sx.short > 1, title = 'SIP Allocation', lead = `The monthly SIP each goal needs to build what your investments don't cover.${Sx.step ? ` SIPs are for the first year and rise ${sp} every year.` : ''}`;
-    const top = `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Current SIPs</span><b>${who ? FP.inrx(who.total) : FP.inr(Sx.cf.sav)}</b>${who ? `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:12.5px;color:#4d4552;margin-top:4px">${[...who.people, ...(who.other ? [{ name: 'Other savings', amt: who.other }] : [])].map(p => `<div style="overflow-wrap:anywhere;min-width:0">${E(p.name)}</div><div style="text-align:right;font-weight:700;color:var(--dark)">${FP.inrx(p.amt)}</div>`).join('')}</div>` : '<small>Already investing a month</small>'}</div>
-        ${Math.abs(Sx.avail - Sx.availCalc) > 1 ? `<div><span>Plan to invest</span><b>${FP.inr(Sx.avail)}</b><small>A month in total, as agreed with you</small></div>` : `<div><span>Investable surplus</span><b>${FP.inr(Math.max(Sx.cf.surplus, 0))}</b><small>Left over a month after expenses</small></div>`}
+    const top = `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Current SIPs</span><b>${who ? FP.inrx(who.total) : FP.inrx(Sx.cf.sav)}</b>${who ? `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:12.5px;color:#4d4552;margin-top:4px">${[...who.people, ...(who.other ? [{ name: 'Other savings', amt: who.other }] : [])].map(p => `<div style="overflow-wrap:anywhere;min-width:0">${E(p.name)}</div><div style="text-align:right;font-weight:700;color:var(--dark)">${FP.inrx(p.amt)}</div>`).join('')}</div>` : '<small>Already investing a month</small>'}</div>
+        ${Math.abs(Sx.avail - Sx.availCalc) > 1 ? `<div><span>Plan to invest</span><b>${FP.inr(Sx.avail)}</b><small>A month in total, as agreed with you</small></div>` : Sx.cf.draw > .5 ? `<div><span>Plan to invest</span><b>${FP.inrx(Sx.avail)}</b><small>${c.st.cf.fullSip ? (Sx.cf.gap > .5 ? 'A month, all of it from savings' : `A month, ${FP.inrx(Sx.cf.draw)} of it from savings`) : 'A month, what your income supports'}</small></div>` : `<div><span>Investable surplus</span><b>${FP.inrx(Sx.cf.surplus)}</b><small>Left over a month after expenses</small></div>`}
         <div><span>Step-up</span><b>${Sx.step ? sp + ' a year' : 'None'}</b><small>${Sx.step ? 'SIPs rise each year' : 'Flat SIP, same every month'}</small></div></div>`;
     const tail = `${covered.length ? `<p class="unit" style="text-align:left;margin-top:10px">No SIP needed, already covered by your investments: ${covered.map(g => FP.cp.goalName(g)).join(', ')}.</p>` : ''}
       ${Sx.nowGap.some(g => !g.feeNow) ? `<p class="unit" style="text-align:left;margin-top:4px">Goals needed now can't be built through a SIP: see Lumpsum Allocation above.</p>` : ''}${Sx.nowGap.filter(g => g.feeNow).map(g => `<p class="unit" style="text-align:left;margin-top:4px">${E(FP.gname(g.name))}: the SIP pays the later fees; ${FP.short(g.gap)} is needed now for the first ones.</p>`).join('')}
@@ -4369,7 +4384,7 @@ th.cr{position:relative}
         ${RL.length > 1 ? `<div><span>Retirement lasts till</span><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;margin-top:7px">${RL.map(r => `<div style="font-size:13.5px;line-height:1.25;color:#39293E;min-width:0;overflow-wrap:anywhere">${E(r.person)}<div style="font-size:11.5px;color:#6d6470">${r.note}</div></div><div style="font:700 19px var(--fh);color:${r.ok ? 'var(--green)' : 'var(--brown)'}">${r.y}</div>`).join('')}</div></div>` : R ? `<div><span>Retirement lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${early ? ry : R.ret.endYear}</b><small>${early ? 'Earlier than planned: see the gap below' : `${FP.cap(R.ret.agesTxt)}, as planned`}</small></div>` : `<div><span>Plan date</span><b>${c.date}</b><small>Review every year</small></div>`}</div>
       <h3 class="st">Every month</h3>
       <div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>SIP needed</span><b>${FP.inr(Sx.req)}</b><small>For every goal, in the first year</small></div>
-        <div class="hero"><span>You can invest</span><b>${FP.inr(Sx.avail)}</b><small>Current SIPs plus what's left over</small></div>
+        <div class="hero"><span>You can invest</span><b>${FP.inr(Sx.avail)}</b><small>${Math.abs(Sx.avail - Sx.availCalc) > 1 ? 'As agreed with you' : Sx.cf.draw > .5 ? (st.cf.fullSip ? 'Current SIPs, partly from savings' : 'What your income supports') : "Current SIPs plus what's left over"}</small></div>
         <div><span>${gap ? 'Gap' : 'Spare'}</span><b style="${gap ? 'color:var(--brown)' : ''}">${FP.inr(gap ? Sx.short : Sx.left)}</b><small>${gap ? 'A month: raise income, move or trim goals' : 'A month, after every goal SIP'}</small></div></div>
       <h3 class="st">Your goals</h3>`;
     /* every goal, in priority groups; the table continues on the next page when it doesn't fit */
