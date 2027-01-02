@@ -478,6 +478,8 @@ FP.restore = (snap, msg) => { const y = scrollY, dy = $('#drBody')?.scrollTop ||
 FP.undo = redo => { const a = redo ? FP.hist.r : FP.hist.u, b = redo ? FP.hist.u : FP.hist.r; if (!a.length) { FP.toast(redo ? 'Nothing to redo' : 'Nothing to undo'); return; } b.push(JSON.stringify(FP.st)); FP.restore(a.pop(), redo ? 'Redone' : 'Undone · Ctrl+Y to redo'); };
 FP.toast = msg => { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'noprint'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(FP.toast.h); FP.toast.h = setTimeout(() => t.hidden = true, 1800); };
 FP.set = fn => { FP.hist.u.push(JSON.stringify(FP.st)); if (FP.hist.u.length > 80) FP.hist.u.shift(); FP.hist.r = []; const y = scrollY, dy = $('#drBody')?.scrollTop || 0; fn(FP.st); FP.save(); setTimeout(() => { const id = document.activeElement?.id; FP.render(); scrollTo(0, y); if ($('#drBody')) $('#drBody').scrollTop = dy; const el = id && document.getElementById(id); if (el) el.focus({ preventScroll: true }); }, 0); };
+/* The date printed on the client PDF: the one typed on its cover, else today. Labels ("today", next review) use it; the calculations use the plan month. */
+FP.reportDate = (st, txt) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(txt || st?.cpdf?.date || ''); return m ? new Date(+m[3], m[2] - 1, +m[1]) : new Date(); };
 FP.planDate = () => { const [y, m] = FP.st.planMonth.split('-').map(Number); return new Date(y, m - 1, 1); };
 FP.age = (dob, at = FP.planDate()) => dob ? Math.floor((at - dob) / 3.15576e10) : null;
 
@@ -744,8 +746,8 @@ FP.boot = () => {
       const segs = [...GROUPS.map(g => ({ n: g.n, v: t[g.k], c: g.c, items: items(g.k) })), { n: 'Free surplus', v: Math.max(t.surplus, 0), c: '#D99A1A', items: [] }].filter(s => s.v > 0);
       const base = Math.max(t.inc, segs.reduce((s, x) => s + x.v, 0));
       /* Saving ratios use income before EPF (EPF from salary is both income and saving); spending ratios use take-home, which is what pays the bills (as banks do for EMIs) */
-      const xe = st.cf.epfOutside ? epf : 0, gi = t.inc + xe, ix = xe ? ` (take-home ${FP.inr(t.inc)} + EPF ${FP.inr(xe)})` : '';
-      const sr = gi ? (gi - t.spend) / gi : 0, ir = gi ? (t.sav - Math.min(t.sav, t.draw) + xe) / gi : 0, er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0, efGoal = (g => g ? FP.efAmt(d, st, g) : 0)(d.goals.find(g => g.type === 'emergency'));
+      /* every ratio uses take-home income, so they agree with each other and with the figures shown */
+      const sr = t.inc ? (t.inc - t.spend) / t.inc : 0, ir = t.inc ? t.sav / t.inc : 0, er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0, efGoal = (g => g ? FP.efAmt(d, st, g) : 0)(d.goals.find(g => g.type === 'emergency'));
       const top = out.filter(x => x.g === 'living').sort((a, b) => b.pm - a.pm).slice(0, 8);
       el.innerHTML = `
       <div class="noprint epfbox"><label class="switch" for="epfOut"><input type="checkbox" id="epfOut" ${st.cf.epfOutside ? 'checked' : ''}> Salary entered is after EPF deduction</label>
@@ -759,8 +761,8 @@ FP.boot = () => {
         : `<div class="callout"><b>${FP.inrx(w.draw)}</b> of the <b>${FP.inrx(w.sav)}</b> SIPs comes from savings every month, not from income.${fullBox(t, st)}</div>`}
       <div class="cpin">${FP.cp.cfUse(d, st, 6)}</div>
       <div><h3>Health check</h3><div class="ratios">
-        ${FP.ratio('Surplus ratio', sr, FP.pct(sr, 0), [{ max: .1, label: 'Poor', tone: 'bad' }, { max: .5, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income left after spending, available to invest.', `(Income − household − EMIs − premiums) ÷ income = ${FP.inr(gi - t.spend)} ÷ ${FP.inr(gi)}${ix}. Current SIPs${xe ? ' and EPF' : ''} count as surplus here. Bands: under 10% poor, 10–50% good, over 50% excellent.`)}
-        ${FP.ratio('Investment rate', ir, FP.pct(ir, 0), [{ max: .1, label: 'Low', tone: 'bad' }, { max: .2, label: 'Fair', tone: 'warn' }, { max: .35, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income already going into investments every month.', `Committed savings (SIP, PPF, RD, liquid fund, EPF)${t.draw > .5 ? ' paid from income' : ''} ÷ income = ${FP.inr(t.sav - Math.min(t.sav, t.draw) + xe)} ÷ ${FP.inr(gi)}${ix}. Bands: under 10% low, 10–20% fair, 20–35% good, over 35% excellent.`)}
+        ${FP.ratio('Surplus ratio', sr, FP.pct(sr, 0), [{ max: .1, label: 'Poor', tone: 'bad' }, { max: .5, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income left after spending, available to invest.', `(Income − household − EMIs − premiums) ÷ take-home income = ${FP.inr(t.inc - t.spend)} ÷ ${FP.inr(t.inc)}. Current SIPs count as surplus here. Bands: under 10% poor, 10–50% good, over 50% excellent.`)}
+        ${FP.ratio('Investment rate', ir, FP.pct(ir, 0), [{ max: .1, label: 'Low', tone: 'bad' }, { max: .2, label: 'Fair', tone: 'warn' }, { max: .35, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income already going into investments every month.', `Committed savings (SIP, PPF, RD, liquid fund) ÷ take-home income = ${FP.inr(t.sav)} ÷ ${FP.inr(t.inc)}.${t.draw > .5 && t.gap < .5 ? ` ${FP.inrx(FP.cfShow(t).draw)} of it comes from savings.` : ''} Bands: under 10% low, 10–20% fair, 20–35% good, over 35% excellent.`)}
         ${FP.ratio('Lifestyle spending', er, FP.pct(er, 0), [{ max: .5, label: 'Healthy', tone: 'good' }, { max: .7, label: 'Watch', tone: 'warn' }, { max: Infinity, label: 'High', tone: 'bad' }], 'Income spent on running the household.', `Household & lifestyle ÷ take-home income = ${FP.inr(t.living)} ÷ ${FP.inr(t.inc)}. Excludes EMIs, premiums and savings. Bands: up to 50% healthy, 50–70% watch, over 70% high.`)}
         ${FP.ratio('EMI to income', emiR, FP.pct(emiR, 0), [{ max: .1, label: 'Best', tone: 'good' }, { max: .2, label: 'Good', tone: 'good' }, { max: .4, label: 'Concerning', tone: 'warn' }, { max: Infinity, label: 'High', tone: 'bad' }], 'Income going to loan repayments.', `Loan EMIs ÷ take-home income = ${FP.inr(t.emi)} ÷ ${FP.inr(t.inc)}, the way banks check affordability. Bands: under 10% best, 10–20% good, 20–40% concerning, over 40% high.`)}
         ${FP.ratio('Emergency cover', efm, efm.toFixed(1) + ' months', [{ max: 3, label: 'Low', tone: 'bad' }, { max: 6, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], `Months of spending covered by money set aside for emergencies${efGoal ? ` (target in goals: ${FP.short(efGoal)})` : ''}.`, `Emergency fund earmark ÷ monthly spending = ${FP.short(nw.ef)} ÷ ${FP.inr(t.spend)}. Earmark is set per asset in Net Worth. Spending = household + EMIs + premiums. Bands: under 3 low, 3–6 good, over 6 excellent.`)}
@@ -923,7 +925,7 @@ FP.boot = () => {
   };
   FP.SCH = /\b(\d+(st|nd|rd|th)\s*std|std|l\.?k\.?g|u\.?k\.?g|kg|nursery|pre-?school|play\s*(home|school)|pu|class\s*\d+)\b/i;
   FP.feeChild = x => ((/\s-\s*([^-]+)$/.exec(x.name) || [])[1] || '').trim();
-  FP.feeCls = x => String(x.name).split(' - ')[0].replace(/\/.*/, '').trim();
+  FP.feeCls = x => String(x.name).split(' - ')[0].replace(/\/.*/, '').trim().replace(/^pre$/i, 'Pre KG');
   /* suggested years: every school year still ahead while the child is 18 or under (age from the client data, when there) */
   FP.feeDefault = (d, child, fut) => { const c = (d.children || []).find(k => String(k.name || '').toLowerCase().split(/\s+/)[0] === child.toLowerCase().split(/\s+/)[0]), by = c?.dob?.getFullYear?.();
     return fut.filter(x => !by || x.year - by <= 18); };
@@ -1383,6 +1385,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       const due = x => x.type !== 'emergency' && x.due ? 'Due now' : FP.when(x);
       const chip = p => `<span class="chip ${p === 'High' ? '' : p === 'Medium' ? 'warn' : 'muted'}" title="${p} priority">${p[0]}</span>`, PR = { High: 0, Medium: 1, Low: 2 };
       const inf = st.inflows || [], y0 = FP.planDate().getFullYear(), srcs = FP.calc.nw(d, st).rows.map(r => r.label);
+      const mvE = FP.calc.aa(d, st).move, toEq = mvE.Debt < -1000 && mvE.Equity > 1000;   /* does Section 8 move savings or debt into equity? */
       const A_F = n => goals.some(g => g.name === n && g.fund), bySw = {}; switches.forEach(x => (bySw[x.g] = bySw[x.g] || { n: x.n, items: [] }).items.push(x));
       /* "Funded from": the sources used (today's money); click to open the goal's funding panel */
       const fsCell = g => { const F = g.fs, E = FP.esc, M = new Map(); g.seq.forEach(x => { const o = M.get(x.key) || { ...x, amt: 0, raw: 0 }; o.amt += x.amt; o.raw += x.raw || 0; M.set(x.key, o); });
@@ -1423,7 +1426,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
           <td class="n noprint">${a.full > 0 ? `<input type="text" inputmode="decimal" class="money efin${a.free < a.full ? ' capd' : ''}" id="cap_${i}" data-cap="${FP.esc(a.label)}" data-full="${a.full}" data-raw="${a.free}" value="${FP.inrx(a.free)}" title="Count only this much for goals">` : ''}</td>
           <td>${a.full > 0 ? (() => { const v = (st.alRate || {})[a.label], ar = FP.assetRate(st, a.label, a.cls), pc = k => FP.pct(FP.rate({ Equity: 'rEquity', Hybrid: 'rHybrid', Debt: 'rDebt' }[k]), 1).replace('.0%', '%'), isOwn = ar.how === 'own' || v === 'own';
             return `<div class="rtw"><select class="rts" data-rsel="${FP.esc(a.label)}" title="Return this investment earns till the goal">${(o => o ? `<option value="${o}"${ar.how === o ? ' selected' : ''}>${o} ${+(FP.rate(RK[o]) * 100).toFixed(2)}%</option>` : '')(ownK(a.label))}${['Equity', 'Hybrid', 'Debt'].map(k => `<option value="${k}"${ar.how === k || (ar.how === 'class' && ar.k === k) ? ' selected' : ''}>${k} ${pc(k)}</option>`).join('')}<option value="own"${isOwn ? ' selected' : ''}>Own rate</option></select>
-              ${isOwn ? `<input type="text" inputmode="decimal" class="rt" data-rate="${FP.esc(a.label)}" value="${ar.how === 'own' ? +(ar.r * 100).toFixed(2) : ''}" placeholder="rate%" title="Own return, e.g. 8.25 for EPF">` : ''}</div>${ar.how !== 'class' && a.uses.some(([n]) => A_F(n)) ? '<span class="note">School Fund uses the plan\'s debt and equity returns, not this one</span>' : ''}`; })() : ''}</td>
+              ${isOwn ? `<input type="text" inputmode="decimal" class="rt" data-rate="${FP.esc(a.label)}" value="${ar.how === 'own' ? +(ar.r * 100).toFixed(2) : ''}" placeholder="rate%" title="Own return, e.g. 8.25 for EPF">` : ''}</div>${ar.how !== 'class' && a.uses.some(([n]) => A_F(n)) ? '<span class="note">School Fund uses the plan\'s debt and equity returns, not this one</span>' : ''}${(w => w > 1e4 ? `<span class="note">${FP.short(w)} for goals 3+ years away grows at ${FP.pct(ar.r, 1).replace('.0%', '%')}, but Section 8 moves it to equity. <button type="button" class="link" data-toeq="${FP.esc(a.label)}">Use equity ${pc('Equity')}</button></span>` : '')(ar.how === 'class' && ar.k === 'Debt' && toEq ? a.uses.reduce((t, [n, v]) => { const g = goals.find(x => x.name === n); return t + (g && !g.fund && !g.due && g.n >= 36 ? v : 0); }, 0) : 0)}`; })() : ''}</td>
           <td>${pick(a, i)}</td>
           <td class="n">${a.to === 'none' ? '<span class="hint">Kept aside</span>' : a.full - a.used > 0.5 ? FP.inrL(a.full - a.used) + (a.full - a.free > 0.5 ? `<span class="note">${FP.short(a.full - a.free)} not for goals</span>` : '') : '<span class="hint">—</span>'}</td></tr>`).join('')}</tbody></table></div>
         ${(e => e.length ? `<p class="hint" style="margin:8px 0 0">Kept for the emergency fund: ${e.map(a => `${FP.esc(a.label)} ${FP.short(a.ef)}`).join(' · ')}</p>` : '')(assets.filter(a => !(a.full > 0) && a.ef > 0))}</div>
@@ -1475,6 +1478,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
           const L = [...pk.querySelectorAll('input[data-g]:checked')].map(y => y.dataset.g); s.al[lab] = L.length ? L : ''; })); });
       el.querySelectorAll('[data-rate]').forEach(x => x.onchange = () => FP.set(s => { const t = String(x.value).replace('%', '').trim(), v = FP.num(t); s.alRate = { ...(s.alRate || {}) }; s.alRate[x.dataset.rate] = t === '' || !isFinite(v) ? 'own' : +v; }));
       /* Equity / Hybrid / Debt: the assumed rate (stored only if it differs from the class default); Own rate: type it */
+      el.querySelectorAll('[data-toeq]').forEach(x => x.onclick = () => FP.set(s => { s.alRate = { ...(s.alRate || {}), [x.dataset.toeq]: 'Equity' }; }));
       el.querySelectorAll('[data-rsel]').forEach(x => x.onchange = () => FP.set(s => { const l = x.dataset.rsel, a = assets.find(y => y.label === l), def = ownK(l) || (a && (a.cls === 'Equity' || a.cls === 'Hybrid') ? a.cls : 'Debt'); s.alRate = { ...(s.alRate || {}) };
         if (x.value === 'own') s.alRate[l] = 'own'; else if (x.value === def) delete s.alRate[l]; else s.alRate[l] = x.value; }));
       el.querySelectorAll('[data-cap]').forEach(x => x.onchange = () => FP.set(s => { const v = Math.max(0, FP.num(x.value)); s.alAmt = { ...(s.alAmt || {}) }; if (v >= +x.dataset.full - 1) delete s.alAmt[x.dataset.cap]; else s.alAmt[x.dataset.cap] = v; }));
@@ -3098,16 +3102,16 @@ Target            = today + move (under ₹1,000 counts as none)</div></details>
     if (S.short > 1) add('gap', 'Within 3 months', 'Goals', `The plan is short by ${FP.inr(S.short)} a month. Agree which goals to move, shrink or fund partly (see Section 6 scenarios), or plan for higher income.`, 'income');
     I.people.filter(p => p.gap > 0).forEach(p => add('life:' + p.w, 'This month', 'Protection', `Buy term insurance of ${FP.short(p.gap)} for ${p.first}, to reach ${FP.short(p.rec)} of life cover.`, 'insurance'));
     if (I.hRecUnl && I.hShort) add('health', 'This month', 'Protection', `Move to a health policy with unlimited cover${I.hCover > 0 ? ` (now ${FP.short(I.hCover)})` : ''}.`, 'insurance');
-    else if (I.hGap > 0) add('health', 'This month', 'Protection', `Add ${FP.short(I.hGap)} of health cover, ideally as a super top-up on the family floater.`, 'insurance');
+    else if (I.hGap > 0) add('health', 'This month', 'Protection', `Add ${FP.short(I.hGap)} of health cover${I.hCover > 0 ? ', ideally as a super top-up on the family floater' : ': a family floater first, with a super top-up for the rest'}.`, 'insurance');
     if (I.parents) add('parents', 'Within 3 months', 'Protection', 'Take a separate health policy for parents.', 'insurance');
     if (I.earners.length && !I.pa) add('pa', 'Within 3 months', 'Protection', `Take personal accident cover of about ${FP.short(I.paRec)}.`, 'insurance');
     if (I.earners.length && !I.ci) add('ci', 'Within 3 months', 'Protection', `Consider critical illness cover of about ${FP.short(I.ciRec)}.`, 'insurance');
     I.review.forEach((x, k) => add('pol' + k, 'Within 3 months', 'Protection', `Review ${x.company} (${x.insured}): ${x.why.toLowerCase()}.`, 'insurance'));
-    ['Equity', 'Debt', 'Gold'].filter(k => Math.abs(AA.move[k]) >= 1000).forEach(k => add('aa:' + k, 'Within 3 months', 'Investments', `${AA.move[k] > 0 ? 'Increase' : 'Reduce'} ${k.toLowerCase()} by ${(v => v >= 1e5 ? FP.short(v) : FP.inr(v))(Math.abs(AA.move[k]))}${AA.move[k] < 0 && AA.locked[k] > 0 ? ` (${k === 'Debt' && AA.kept > 1 ? 'the emergency fund, money for goals due within 3 years, ' : ''}EPF, PPF and insurance plans stay)` : k === 'Debt' && AA.move[k] < 0 && AA.kept > 1 ? ' (the emergency fund and money for goals due within 3 years stay)' : ''} to move towards the ${AA.risk.toLowerCase()} mix.`, 'allocation'));
+    ['Equity', 'Debt', 'Gold'].filter(k => Math.abs(AA.move[k]) >= 1000).forEach(k => add('aa:' + k, 'Within 3 months', 'Investments', `${AA.move[k] > 0 ? 'Add' : 'Move'} ${(v => v >= 1e5 ? FP.short(v) : FP.inr(v))(Math.abs(AA.move[k]))} ${AA.move[k] > 0 ? 'to' : 'out of'} ${{ Equity: 'equity funds', Debt: AA.move[k] > 0 ? 'safe investments (debt funds, FDs)' : 'savings, FDs and debt funds', Gold: 'gold investments' }[k]}${AA.move[k] < 0 && AA.locked[k] > 0 ? ` (${k === 'Debt' && AA.kept > 1 ? 'the emergency fund, money for goals due within 3 years, ' : ''}EPF, PPF and insurance plans stay)` : k === 'Debt' && AA.move[k] < 0 && AA.kept > 1 ? ' (the emergency fund and money for goals due within 3 years stay)' : ''} to move towards the ${AA.risk.toLowerCase()} mix.`, 'allocation'));
     d.loans.filter(l => l.rate > .09 && l.out > 0).forEach((l, k) => add('loan' + k, 'Within 3 months', 'Loans', `Consider prepaying ${l.desc} (${FP.pct(l.rate, 2)}), costlier than what safe investments earn.`, 'networth'));
     add('nom', 'Within 3 months', 'Estate', 'Check nominations on every bank account, investment and policy.', 'action');
     add('will', 'Within 3 months', 'Estate', 'Write or update a Will.', 'action');
-    const pd = FP.planDate(), nx = new Date(pd.getFullYear() + 1, pd.getMonth(), 1);
+    const pd = FP.reportDate(st), nx = new Date(pd.getFullYear() + 1, pd.getMonth(), pd.getDate());
     add('review', 'Every year', 'Review', `Review this plan once a year (next: ${FP.dmy(nx)}) or after any big change.`, 'action');
     const nChk = FP.PLAN.reduce((n, p) => n + (p.id === 'action' ? 0 : (FP.sec[p.id]?.checks?.(d, st) || []).filter(c => !(st.dismiss || {})[FP.checkKey({ ...c, sec: p.title })]).length), 0);
     if (nChk) add('chk', 'Now', 'Data', `Confirm ${nChk} data points with the client (see Data checks).`, null, true);
@@ -3770,7 +3774,7 @@ th.cr{position:relative}
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${s * 5}" height="${s * 4}" viewBox="0 0 ${s * 5} ${s * 4}">${T.map(([x, y, bg, k, f, r]) => `<g transform="translate(${x * s} ${y * s})"><rect width="${s}" height="${s}" fill="${C[bg]}"/>${shape(k, f, r)}</g>`).join('')}</svg>`;
     return `<img class="cv-art" alt="" width="${s * 5}" height="${s * 4}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`;
   };
-  const cover = c => { const pd = FP.planDate();
+  const cover = c => { const pd = FP.reportDate(c.st, c.date);
     return { part: 'intro', cover: 1, html: `<div class="cpg cpcover"><div class="cv-l"><span class="cv-chip">${MON[pd.getMonth()].toUpperCase()} ${pd.getFullYear()}</span>
       <div class="cv-t1">FINANCIAL</div><div class="cv-t2">BLUEPRINT</div><div class="cv-tag">Your goals, your route, and the steps to get there.</div></div>
       <div class="cv-who">Prepared for<b>${E(c.names)}</b>Plan date<b class="cvdate" contenteditable="true" spellcheck="false" data-cpdate title="Click to change the date (DD/MM/YYYY); clear it to go back to today's date" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">${c.date}</b></div>
@@ -3996,14 +4000,14 @@ th.cr{position:relative}
   };
   const cfPage = c => {
     const { d, st } = c, { t, epf, out } = FP.calc.cf(d, st), n = FP.calc.nw(d, st);
-    const xe = st.cf.epfOutside ? epf : 0, gi = t.inc + xe, sr = gi ? (gi - t.spend) / gi : 0, ir = gi ? (t.sav - Math.min(t.sav, t.draw) + xe) / gi : 0, er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0;
+    const sr = t.inc ? (t.inc - t.spend) / t.inc : 0, ir = t.inc ? t.sav / t.inc : 0,   /* all on take-home income, like the cards above */ er = t.inc ? t.living / t.inc : 0, emiR = t.inc ? t.emi / t.inc : 0, efm = t.spend ? FP.efCover(d, st) / t.spend : 0;
     const efG = d.goals.find(g => g.type === 'emergency'), efT = efG ? FP.efMonths(st, efG) : 6;
     return FP.cp.page(c, 'today', 'Cash Flow Analysis', 'Where your monthly income goes, from all sources.',
       kp([['Income', FP.inrx(FP.cfShow(t).inc), 'Take-home'], ['Spending', FP.inrx(FP.cfShow(t).spend), 'Home, EMIs, insurance'], ['Investing', FP.inrx(FP.cfShow(t).sav), E(FP.savWhat(c.d, c.st))], t.draw < .5 ? ['Free surplus', FP.inrx(FP.cfShow(t).surplus), 'Left over each month', 1] : ['From savings', FP.inrx(FP.cfShow(t).draw), t.gap > .5 ? (t.sav > .5 ? 'Covers spending and SIPs' : 'Covers spending') : 'Tops up your SIPs', 1]], 4)
       + FP.cp.cfUse(d, st, 4) + `
       <h3 class="st" style="margin-top:22px">Health check</h3><div class="hcs">
       ${hc('Surplus ratio', sr, pc0(sr), [{ max: .1, label: 'Poor', tone: 'bad' }, { max: .5, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income left after spending, available to invest.')}
-      ${hc('Investment rate', ir, pc0(ir), [{ max: .1, label: 'Low', tone: 'bad' }, { max: .2, label: 'Fair', tone: 'warn' }, { max: .35, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], 'Income already going into investments every month.')}
+      ${hc('Investment rate', ir, pc0(ir), [{ max: .1, label: 'Low', tone: 'bad' }, { max: .2, label: 'Fair', tone: 'warn' }, { max: .35, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], t.draw > .5 && t.gap < .5 ? `Monthly investing compared with income. ${FP.inrx(FP.cfShow(t).draw)} of it comes from savings.` : 'Income already going into investments every month.')}
       ${hc('Lifestyle spending', er, pc0(er), [{ max: .5, label: 'Healthy', tone: 'good' }, { max: .7, label: 'Watch', tone: 'warn' }, { max: Infinity, label: 'High', tone: 'bad' }], 'Income spent on running the household.')}
       ${hc('EMI to income', emiR, pc0(emiR), [{ max: .1, label: 'Best', tone: 'good' }, { max: .2, label: 'Good', tone: 'good' }, { max: .4, label: 'Concerning', tone: 'warn' }, { max: Infinity, label: 'High', tone: 'bad' }], 'Income going to loan repayments.')}
       ${hc('Emergency cover', efm, efm.toFixed(1) + ' months', [{ max: 3, label: 'Low', tone: 'bad' }, { max: 6, label: 'Good', tone: 'good' }, { max: Infinity, label: 'Excellent', tone: 'good' }], `Months of spending covered by money set aside for emergencies (target: ${efT} months).`)}</div>`, 'grow');
@@ -4054,7 +4058,7 @@ th.cr{position:relative}
   const goals = c => { const all = FP.calc.goals(c.d, c.st).filter(g => g.on), o = c.st.g3order || [], pos = x => { const i = o.indexOf(x.name); return i < 0 ? 1e6 + x.n : i; }; return o.length ? all.sort((a, b) => pos(a) - pos(b)) : FP.goalOrder(c.st, all); };
   const nm = g => E(String(FP.gname(g.name)).replace(/post\s*-?\s*graduation/i, 'Post Grad').replace(/graduation/i, 'Grad'));
   const when = g => g.n <= 0 ? (g.type === 'emergency' ? 'Needed now' : 'Due now') : `${MON[g.mon - 1]} ${g.year}`;
-  const away = n => n <= 0 ? '' : n < 12 ? `in ${n} month${n > 1 ? 's' : ''}` : `in ${Math.round(n / 6) / 2} years`;
+  const away = n => n <= 0 ? '' : n < 12 ? `in ${n} month${n > 1 ? 's' : ''}` : (y => `in ${y} year${y === 1 ? '' : 's'}`)(Math.round(n / 6) / 2);
   const pri = p => { const [t, b] = PC[p] || PC.Medium; return `<span class="pri" style="color:${t};background:${b}">${E(p)}</span>`; };
   const note = (g, c) => g.members ? `${g.members.length} years of fees: ${g.members.map(m => m.year).join(', ')}` : g.type === 'retirement' ? `Money to last till ${g.ret.endYear}` : g.type === 'emergency' ? `${g.efMonths || 6} months of household spending` : g.rep ? `Every year till ${g.rep}` : '';
 
@@ -4067,7 +4071,7 @@ th.cr{position:relative}
     return s.replace(/post\s*-?\s*graduation/i, 'Post Graduation').replace(/\s*\bY1-Y\d+\b/i, ''); };
   const PRI = { High: '#005826', Medium: '#9a6a00', Low: '#7d8b96' };
   const glance = c => {
-    const G = goals(c), y0 = FP.planDate().getFullYear(), now = G.filter(g => g.n <= 0), fut = G.filter(g => g.n > 0).sort((a, b) => a.n - b.n);
+    const G = goals(c), y0 = FP.reportDate(c.st, c.date).getFullYear(), now = G.filter(g => g.n <= 0), fut = G.filter(g => g.n > 0).sort((a, b) => a.n - b.n);
     const isYr = g => /\bstd\b|\bpu\b|\bkg\b/i.test(g.name), who = g => (String(g.name).split(' - ')[1] || '').trim();
     const rows = [];
     if (now.length) rows.push({ y: 'Now', sub: 'Already due', n: -1, items: now.map(g => ({ g, t: tlName(g, c, G), c: g.fv })) });
@@ -4086,7 +4090,7 @@ th.cr{position:relative}
     const Z = SZ.find(z => tot(z) <= ROOM) || SZ[SZ.length - 1], room = ROOM - tot(Z);
     /* each goal: icon, name in a soft rounded box, cost when due */
     const item = x => `<div style="display:flex;align-items:center;gap:8px;min-width:0">${il(x.key || FP.art.goalKey(x.g), Z.ic, 0)}
-      <span style="padding:2px 10px;border-radius:8px;background:rgba(0,88,38,.08);color:#2f5e40;font:600 ${Z.f}px/1.35 var(--fb, Calibri, sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${E(x.t)}</span>
+      <span class="tlnm" style="padding:2px 10px;border-radius:8px;background:rgba(0,88,38,.08);color:#2f5e40;font:600 ${Z.f}px/1.35 var(--fb, Calibri, sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${E(x.t)}</span>
       <b style="font:700 ${Z.f}px var(--fh);color:#005826;white-space:nowrap">${S(x.c)}</b></div>`;
     const LX = 108;   /* centre of the line */
     const draw = () => { const R = rows.slice().reverse(), z = R.length - 1;
@@ -4096,7 +4100,7 @@ th.cr{position:relative}
       ${R.map((r, i) => `<div style="position:relative;display:grid;grid-template-columns:${LX - 18}px 36px 1fr;align-items:center;height:${hOf(Z, r)}px">${i < z ? `<span style="position:absolute;left:${LX + 26}px;right:0;bottom:0;border-top:1px solid #EEE7E0"></span>` : ''}
         <div style="text-align:right;line-height:1.15"><div style="font:700 ${r.y.length > 5 ? 13 : 14.5}px var(--fh);color:${r.n < 0 ? '#934E32' : '#39293E'}">${r.y}</div><div style="font:500 9.5px var(--fh);color:#86684F">${E(r.sub)}</div></div>
         <div style="position:relative;height:100%"><i style="position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:${r.n < 0 ? '#934E32' : '#86684F'};box-shadow:0 0 0 3px #F0F8FF"></i></div>
-        <div style="padding-left:8px;${r.items.length > 1 ? `display:grid;grid-template-columns:repeat(${Z.c},minmax(0,1fr));gap:0 14px;align-items:center;grid-auto-rows:${Z.l}px` : ''}">${r.items.map(item).join('')}</div></div>`).join('')}
+        <div style="padding-left:8px;${r.items.length > 1 ? `display:grid;grid-template-columns:repeat(${Z.c},minmax(0,1fr));gap:0 14px;align-items:center;grid-auto-rows:${Z.l}px` : ''}">${r.items.map(x => item(r.items.length > 1 ? { ...x, t: String(x.t).replace(/Post Graduation/, 'Post Grad').replace(/^Graduation/, 'Grad') } : x)).join('')}</div></div>`).join('')}
       <div style="padding:8px 0 0 ${LX - 30}px;font:600 10px var(--fh);letter-spacing:.12em;color:#934E32">START HERE · TODAY, ${y0}</div></div>`; };
     const y1 = Math.max(y0 + 1, ...G.map(g => g.members ? Math.max(...g.members.map(m => m.year)) : g.n <= 0 ? y0 : g.year));
     const nHigh = G.filter(g => g.pri === 'High').length, fv = G.reduce((s, g) => s + g.fv, 0);
@@ -4128,7 +4132,7 @@ th.cr{position:relative}
       const when = g.n <= 0 ? 'Now' : `${MONf(g.mon)} ${M ? M[0].year + '–' + String(M[M.length - 1].year).slice(2) : g.year}`;
       const a = R ? R.today : g.amt, b = R ? R.today * R.f : g.fv, x = a > 0 ? b / a : 1, w = Math.max(6, Math.round(100 * a / Math.max(b, 1)));
       const bars = g.n <= 0 ? `<div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)} ${cols === 5 ? 'now' : 'needed now'}</span></div>`
-        : `${M ? (t => `<div class="gty" style="font-size:${big ? Math.max(9.5, Math.min(11, Math.floor(188 / (t.length * .44) * 2) / 2)) : 9.5}px">${t.split(' | ').map(x => `<span>${x}</span>`).join(' <i>|</i> ')}</div>`)(FP.perYr(M)) : ''}<div class="tb"><i style="width:${w}%"></i><span>${S(a)}${R ? '/mo' : ''} today</span></div><div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)}${R ? '/mo' : ''} ${M ? `over ${M.length} ${cols === 5 ? 'yrs' : 'years'}` : 'in ' + g.year}</span></div>`;
+        : `${M ? (t => `<div class="gty" style="font-size:${big ? Math.max(9.5, Math.min(11, Math.floor(188 / (t.length * .44) * 2) / 2)) : 9.5}px">${t.split(' | ').map(x => `<span>${x}</span>`).join(' <i>|</i> ')}</div>`)(FP.perYr(M)) : ''}<div class="tb"><i style="width:${w}%"></i><span>${S(a)}${R ? '/mo' : ''} today</span></div><div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)}${R ? '/mo' : ''} ${M && (g.fund || g.run) ? `over ${M.length} ${cols === 5 ? 'yrs' : 'years'}` : 'in ' + g.year}</span></div>`;
       const v = notes[g.name] ?? (R ? '' : g.run ? g.runTxt : auto(g));
       const name = R && !R.who ? 'Retirement' : g.run ? E(g.name) : nm(g), nl = String(name).replace(/<[^>]+>|&\w+;/g, ' ').length, wl = Math.max(...String(name).replace(/<[^>]+>|&\w+;/g, ' ').split(/\s+/).map(w => w.length)), fs = big ? Math.max(10, Math.min(14, Math.floor((150 / (nl * 0.6)) * 2) / 2)) : Math.max(9, Math.min(cols === 5 ? 11 : 12.5, Math.floor(((cols === 5 ? 62 : 96) / (wl * 0.7)) * 2) / 2));   /* small tiles: names wrap between words, sized so the longest word fits */   /* shrink to fit one line (Montserrat ≈ 0.6em a letter) */
       return `<div class="gqt" style="--p:${p[0]}"><div class="gth">${il(R ? 'retire' : g.run ? 'study' : FP.art.goalKey(g), big ? 38 : 32, j)}
@@ -4173,7 +4177,7 @@ th.cr{position:relative}
 .uh{font-size:13.5px}.uh .sep{color:#aebfcd;margin:0 6px}.uv>div{display:flex;align-items:baseline;font-size:13.5px;padding:1px 0}.uv .ld{flex:1;border-bottom:1.5px dotted #aebfcd;margin:0 6px;min-width:12px}
 </style>`);
   /* Plain names for investments */
-  const src = l => /mutual fund.*equity/i.test(l) ? 'Equity MFs' : /mutual fund.*debt/i.test(l) ? 'Debt MFs' : /\bepf\b/i.test(l) ? 'EPF' : /\bppf\b/i.test(l) ? 'PPF' : /\bnps\b/i.test(l) ? 'NPS' : /endowment/i.test(l) ? 'Endowment plan' : /ulip/i.test(l) ? 'ULIP'
+  const src = l => /^\s*fd\b|fixed deposit|\brd\b/i.test(l) ? 'FD / RD' : /mutual fund.*equity/i.test(l) ? 'Equity MFs' : /mutual fund.*debt/i.test(l) ? 'Debt MFs' : /\bepf\b/i.test(l) ? 'EPF' : /\bppf\b/i.test(l) ? 'PPF' : /\bnps\b/i.test(l) ? 'NPS' : /endowment/i.test(l) ? 'Endowment plan' : /ulip/i.test(l) ? 'ULIP'
     : /gold/i.test(l) ? 'Gold' : /share|stock/i.test(l) ? 'Shares' : /bond/i.test(l) ? 'Bonds' : /savings/i.test(l) ? 'Savings account' : /\bfd\b|\brd\b|post office/i.test(l) ? 'FDs' : /house|land|plot/i.test(l) ? l.replace(/value of (the )?/i, '').replace(/\s*-\s*investment/i, '').trim() : l.replace(/\s*\(.*?\)/g, '').trim();
   const CLS = { Equity: 'Growth (equity)', Debt: 'Safe (debt)', Gold: 'Gold', Cash: 'Cash', 'Real estate': 'Property', Others: 'Other' };
   const calc = c => {
@@ -4227,6 +4231,8 @@ th.cr{position:relative}
     /* the estimates above are checked against the real page: rows that don't fit move on, and the summary below the table gets its own page if it would touch the footer */
     for (let k = 0; k < pages.length; k++) { let guard = 0;
       while (pages[k].filter(x => !x.grp).length > 1 && !FP.cp.fits(mk(pages[k], k, false)) && guard++ < 40) { const mv = [pages[k].pop()]; if (pages[k][pages[k].length - 1]?.grp) mv.unshift(pages[k].pop()); if (!pages[k + 1]) pages.push([]); pages[k + 1].unshift(...mv); } }
+    /* the whole table on one page whenever it really fits (the estimates above are cautious) */
+    if (pages.length > 1) { const all = pages.flat(); if (FP.cp.fits(mk(all, 0, true), 18)) pages.splice(0, pages.length, all); }
     /* The summary stays with the table: as it is if it fits, then in a compact form, else the table's last rows move to the next page with it,
        so no page shows a summary without a table */
     let last = pages.length - 1; const full = tail;
@@ -4257,6 +4263,10 @@ th.cr{position:relative}
         <td class="n">${a.gotRs > 1 ? S(a.gotRs) : '—'}${a.laterRaw > 1 ? `<small style="font-size:11px;color:#6d6470;white-space:nowrap">+ ${S(a.laterRaw)} later</small>` : ''}</td>
         <td><div style="min-width:104px">${names.length ? names.map(x => `<div style="color:#4d4552;font-size:12px;line-height:1.45;${x.length <= 28 ? 'white-space:nowrap' : ''}">${E(FP.cap(x))}</div>`).join('') : '—'}</div></td><td class="n">${sh > 1 ? `<b class="gap">${S(sh)}</b>${a.capL != null && a.funded > .995 && a.sipAlloc > 1 ? '<small style="font-size:11px;color:#6d6470">built by SIP</small>' : ''}` : '<span class="ok">100% funded</span>'}</td></tr>`; };
     const main = L.filter(x => !isNow(x)), now = L.filter(isNow);
+    /* why a shortfall isn't simply needed − allocated: investments that earn less (or more) than the goal's return, monthly EPF, later money */
+    const whyGap = () => { if (!anyWorth) return ''; const sl = {}; let more = 0; L.forEach(({ a }) => { if (a.fund || !FP.worthDiff(a)) return; a.fvParts.forEach(x => { if (x.later || x.cont) { more = 1; return; } if (x.r != null && x.r < a.r - 1e-6) sl[src(x.label)] = x.r; }); });
+      const nm2 = Object.entries(sl).map(([l, v]) => `${E(l)} ${FP.pct(v, 1).replace('.0%', '%')}`);
+      return `${nm2.length ? ` A shortfall is more than needed minus allocated where the money set aside is assumed to earn less than the goal's own return (${nm2.join(', ')}).` : ''}${more ? ' Monthly EPF and money coming later reduce it.' : ''}`; };
     const rh = x => 30 + Math.max(new Set(x.a.src.map(([l]) => src(l))).size + (x.a.laterRaw > 1 ? 1 : 0) + (x.a.cont > 1 ? 1 : 0) - 1, 0) * 17.5, rows = [];
     ['High', 'Medium', 'Low'].map(p => [p, main.filter(x => x.g.pri === p)]).filter(x => x[1].length).forEach(([p, R]) => { rows.push({ h: 28, grp: 1, html: `<tr class="grp"><td colspan="${cols}"><i style="background:${PC[p][0]}"></i>${p} priority</td></tr>` }); R.forEach(x => rows.push({ h: rh(x), html: row(x) })); });
     if (now.length) { rows.push({ h: 28, grp: 1, html: `<tr class="nowh grp"><td colspan="${cols}">Needed now, not yet covered: pay from savings or a bonus, or move the goal</td></tr>` }); now.forEach(x => rows.push({ h: rh(x), html: row(x).replace('<tr>', '<tr class="now">') })); }
@@ -4264,7 +4274,7 @@ th.cr{position:relative}
     const srcs = [...new Set(K.Sx.inflows.filter(x => x.used > 1).map(x => `${x.src || 'Money in'}, ${MON[(x.month || 1) - 1]} ${x.year}`))];
     return FP.cp.tablePages(c, 'route', 'Lumpsum Allocation', 'What each goal will cost, the single amount that would fund it if invested today, what you have already set aside, and what is still missing.', '', 0,
       `<style>.ct:has(thead.lh) td,.ct:has(thead.lh) th{padding-left:4px!important;padding-right:4px!important}.ct:has(thead.lh) .gn{gap:5px!important;white-space:normal!important;min-width:165px}.ct:has(thead.lh) tr:not(.grp):not(.tot) td{font-size:12.5px}</style><thead class="lh"><tr><th>Goal</th><th>Due</th><th class="n">Future Value</th><th class="n">Lumpsum needed</th><th class="n">Lumpsum allocated</th><th>Allocated from</th><th class="n">Shortfall today</th></tr></thead>`, rows,
-      `      <p class="unit" style="text-align:left;margin-top:8px">Everything except Future Value is in today's money.${anyWorth ? ' Shortfall allows for what the money set aside will actually earn, and for monthly EPF and money coming later, so it can differ from needed minus allocated.' : ''} Assumed returns, not guaranteed.</p>
+      `      <p class="unit" style="text-align:left;margin-top:8px">Everything except Future Value is in today's money.${whyGap()} Assumed returns, not guaranteed.</p>
       <h3 class="st" style="margin-top:20px">Summary</h3>
       <div class="kp" style="grid-template-columns:repeat(${lat > 1 ? 3 : 2},1fr)"><div class="hero"><span>Set aside from your investments</span><b>${S(got)}</b><small>Today's value</small></div>
         ${lat > 1 ? `<div><span>Coming later</span><b>${S(lat)}</b><small>${E(srcs.join(' · '))}</small></div>` : ''}<div><span>Goals with a shortfall</span><b>${nShort} of ${G.length}</b><small>Monthly SIPs build these: see SIP Allocation</small></div></div>`, lat > 1 ? 200 : 175);
@@ -4340,7 +4350,7 @@ th.cr{position:relative}
     return [FP.cp.page(c, 'route', 'Your Money Over the Years', 'How your investments grow with the plan\'s SIPs, and are used as each goal falls due. Based on assumed returns, which are not guaranteed.',
       `<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>Highest value</span><b>${FP.short(pk.v)}</b><small>Around ${pk.y}</small></div>
         ${R ? `<div class="hero"><span>At retirement</span><b>${FP.short(rAt.v)}</b><small>In ${R.year}, including all your other goals' money still invested</small></div>
-        <div><span>Money lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${lastYear}</b><small>${early ? `Before the plan's ${R.ret.endYear}: the SIP gap leaves retirement short` : `${FP.cap(R.ret.agesTxt)}, as planned`}</small></div>` : ''}</div>
+        <div><span>Money lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${lastYear}</b><small>${early ? `Before the plan's ${R.ret.endYear}: the SIP gap leaves retirement short` : `${FP.cap(R.ret.agesTxt).replace(/^Ages /, 'Ages: ')}, as planned`}</small></div>` : ''}</div>
       <div style="border:1.5px solid #cfdde9;border-radius:14px;background:#fff;padding:14px 10px 6px">${svg}</div>
       <ul class="bl" style="margin-top:14px;font-size:14px;color:#4d4552">
         <li>The line rises as your investments and SIPs grow, and steps down each time a goal is paid for.</li>
@@ -4457,7 +4467,7 @@ th.cr{position:relative}
 
   /* ---------- Protecting your family ---------- */
   const protect = c => {
-    const C = FP.calc.ins(c.d, c.st), E1 = C.earners;
+    const C = FP.calc.ins(c.d, c.st), E1 = C.earners, noPol = ![c.d.life, c.d.health, c.d.general].some(x => x?.length);
     const add = (n, h) => n - h > 1 ? `<span class="gap">${S(n - h)}</span>` : '<span class="ok">Enough</span>';
     const rows = [...C.lifeP.map(p => ['Life cover (term)', E(p.first), p.rec, p.have]), ['Health cover', `Family of ${C.members}`, C.hRec, C.hCover, C.hUnl, C.hRecUnl],
       ...(E1.length ? [['Personal accident', E1.map(p => E(p.first)).join(' & '), C.paRec, C.pa], ['Critical illness', E1.map(p => E(p.first)).join(' & '), C.ciRec, C.ci]] : [])].filter(r => r[2] > 0 || r[3] > 0);   /* nothing needed and nothing held: row left out */
@@ -4469,13 +4479,13 @@ th.cr{position:relative}
       `<table class="ct gt">
         <thead><tr><th>Cover</th><th>For</th><th>Needed</th><th>You have</th><th>To add</th></tr></thead><tbody>
         ${rows.map(([k, w, n, h, unl, nUnl]) => `<tr><td>${k}</td><td>${w}</td><td class="n">${nUnl ? 'Unlimited' : S(n)}</td><td class="n">${unl ? 'Unlimited' : h > 0 ? S(h) : '—'}</td><td class="n">${unl ? '<span class="ok">Enough</span>' : nUnl ? '<span class="gap">Unlimited</span>' : add(n, h)}</td></tr>`).join('')}</tbody></table>
-      <p class="unit" style="text-align:left;margin-top:8px">Life cover needed = the higher of the income your family would lose and what they would need (loans, goals and living costs). Term insurance is the cheapest way to add it.${C.hGap > 1 && !C.hRecUnl ? ' A super top-up is usually the cheapest way to add health cover.' : ''}${C.parents ? ' Parents are best covered by a separate health policy.' : ''}</p>
+      <p class="unit" style="text-align:left;margin-top:8px">Life cover needed = the higher of the income your family would lose and what they would need (loans, goals and living costs). Term insurance is the cheapest way to add it.${C.hGap > 1 && !C.hRecUnl ? C.hCover > 0 ? ' A super top-up is usually the cheapest way to add health cover.' : ' For health cover, start with a family floater; a super top-up can then add to it at a low cost.' : ''}${C.parents ? ' Parents are best covered by a separate health policy.' : ''}</p>
       ${C.review.length ? `<h3 class="st" style="margin-top:22px">Policies to review</h3><table class="ct gt"><thead><tr><th>Policy</th><th>Insured</th><th>Why</th></tr></thead><tbody>
         ${C.review.map(x => `<tr><td>${E(x.company)}</td><td>${E(/^self$/i.test(x.insured) ? (c.d.self?.first || 'You') : /^spouse$/i.test(x.insured) ? (c.d.spouse?.first || 'Spouse') : x.insured)}</td><td>${E(x.why)}</td></tr>`).join('')}</tbody></table>` : ''}
       <h3 class="st" style="margin-top:22px">Summary</h3>
       <div class="kp" style="grid-template-columns:repeat(3,1fr)">${card(lifeAdd > 1, 'Life cover', lifeAdd, C.lifeP.reduce((s, p) => s + p.have, 0), C.lifeP.reduce((s, p) => s + p.rec, 0), C.lifeP.length > 1 ? 'Term insurance, for both' : 'Term insurance')}
-        ${C.hRecUnl ? (C.hShort ? `<div><span>Health cover to add</span><b style="color:var(--brown)">Unlimited</b><small>${C.hCover > 0 ? `Now ${S(C.hCover)}` : 'None now'}</small></div>` : '<div class="hero"><span>Health cover</span><b>Covered</b><small>Have unlimited cover</small></div>') : card(C.hGap > 1, 'Health cover', C.hGap, C.hUnl ? 'unlimited cover' : C.hCover, C.hRec, 'Family floater or super top-up')}
-        <div><span>Policies to review</span><b>${C.review.length || 'All fine'}</b><small>${C.review.length ? 'Low cover for the premium, or stopped' : 'Nothing to change'}</small></div></div>`, 'shield')];
+        ${C.hRecUnl ? (C.hShort ? `<div><span>Health cover to add</span><b style="color:var(--brown)">Unlimited</b><small>${C.hCover > 0 ? `Now ${S(C.hCover)}` : 'None now'}</small></div>` : '<div class="hero"><span>Health cover</span><b>Covered</b><small>Have unlimited cover</small></div>') : card(C.hGap > 1, 'Health cover', C.hGap, C.hUnl ? 'unlimited cover' : C.hCover, C.hRec, C.hCover > 0 ? 'Super top-up or bigger floater' : 'Family floater, with a super top-up')}
+        <div><span>Policies to review</span><b>${C.review.length || (noPol ? 'None yet' : 'All fine')}</b><small>${C.review.length ? 'Low cover for the premium, or stopped' : noPol ? 'No policies on record. Start with the cover above' : 'Nothing to change'}</small></div></div>`, 'shield')];
   };
 
   /* ---------- Your action plan ---------- */
@@ -4510,7 +4520,7 @@ th.cr{position:relative}
       return `<span class="fp"><i><b style="width:${v * 100}%;background:${col}"></b></i><span style="color:${col};min-width:38px;text-align:right">${Math.round(v * 100)}%</span></span>`; };
     const top = `<div class="kp" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>Net worth</span><b>${FP.short(N.net)}</b><small>What you own minus what you owe</small></div>
         <div><span>Goals fully funded</span><b>${ok} of ${G.length}</b><small>With your investments and the SIP you can invest</small></div>
-        ${RL.length > 1 ? `<div><span>Retirement lasts till</span><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;margin-top:7px">${RL.map(r => `<div style="font-size:13.5px;line-height:1.25;color:#39293E;min-width:0;overflow-wrap:anywhere">${E(r.person)}<div style="font-size:11.5px;color:#6d6470">${r.note}</div></div><div style="font:700 19px var(--fh);color:${r.ok ? 'var(--green)' : 'var(--brown)'}">${r.y}</div>`).join('')}</div></div>` : R ? `<div><span>Retirement lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${early ? ry : R.ret.endYear}</b><small>${early ? 'Earlier than planned: see the gap below' : `${FP.cap(R.ret.agesTxt)}, as planned`}</small></div>` : `<div><span>Plan date</span><b>${c.date}</b><small>Review every year</small></div>`}</div>
+        ${RL.length > 1 ? `<div><span>Retirement lasts till</span><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;margin-top:7px">${RL.map(r => `<div style="font-size:13.5px;line-height:1.25;color:#39293E;min-width:0;overflow-wrap:anywhere">${E(r.person)}<div style="font-size:11.5px;color:#6d6470">${r.note}</div></div><div style="font:700 19px var(--fh);color:${r.ok ? 'var(--green)' : 'var(--brown)'}">${r.y}</div>`).join('')}</div></div>` : R ? `<div><span>Retirement lasts till</span><b style="${early ? 'color:var(--brown)' : ''}">${early ? ry : R.ret.endYear}</b><small>${early ? 'Earlier than planned: see the gap below' : `${FP.cap(R.ret.agesTxt).replace(/^Ages /, 'Ages: ')}, as planned`}</small></div>` : `<div><span>Plan date</span><b>${c.date}</b><small>Review every year</small></div>`}</div>
       <h3 class="st">Every month</h3>
       <div class="kp" style="grid-template-columns:repeat(3,1fr)"><div><span>SIP needed</span><b>${FP.inr(Sx.req)}</b><small>For every goal, in the first year</small></div>
         <div class="hero"><span>You can invest</span><b>${FP.inr(Sx.avail)}</b><small>${Math.abs(Sx.avail - Sx.availCalc) > 1 ? 'As agreed with you' : Sx.cf.draw > .5 ? (c.st.cf.fullSip ? 'Current SIPs, partly from savings' : 'What your income supports') : "Current SIPs plus what's left over"}</small></div>
@@ -4544,18 +4554,19 @@ th.cr{position:relative}
     const C = FP.calc.aa(c.d, c.st); if (!(C.total > 0)) return [];
     const pc = v => C.total ? v / C.total : 0, bar = o => `<div class="mixb">${CL.filter(k => o[k] > 0).map(k => `<div style="width:${pc(o[k]) * 100}%;background:${COL[k]}">${pc(o[k]) >= .16 ? `${k} ${Math.round(pc(o[k]) * 100)}%` : pc(o[k]) >= .05 ? `${Math.round(pc(o[k]) * 100)}%` : ''}</div>`).join('')}</div>`;
     const mv = k => { const m = C.move[k]; return Math.abs(m) < 1000 ? '<span style="color:#8b7f8e">No change</span>' : `<span class="${m > 0 ? 'ok' : 'gap'}">${m > 0 ? 'Add' : 'Reduce'} ${S(Math.abs(m))}</span>`; };
+    const jw = FP.calc.nw(c.d, c.st).rows.filter(x => x.cls === 'Gold' && x.use !== 'Investable').reduce((t, x) => t + x.m, 0);   /* gold for personal use, left out of this page */
     const idl = C.lockGap > 1000 && !C.edited.length;
     const sipRows = ['Equity', 'Hybrid', 'Debt'].filter(k => C.sip[k] > 0), USE = { Equity: C.fundMix ? 'Goals 3 or more years away, and later school fees' : 'Goals 3 or more years away', Hybrid: 'Goals 2 to 3 years away, and retirement when near', Debt: C.fundMix ? 'Goals and school fees under 2 years away' : 'Goals under 2 years away' }, FT = { Equity: 'Equity MFs', Hybrid: 'Hybrid MFs', Debt: 'Debt MFs' };
     return [FP.cp.page(c, 'mix', 'Your investment mix', 'How your money is spread across equity, debt and gold, and your target.',
       `<div class="rk"><span>Your risk profile</span><b>${E(C.risk)}</b><small>${RISK[C.risk] || ''}</small>${idl ? '' : `<em>Long-term mix: ${C.mix[0]}% equity · ${C.mix[1]}% debt · ${C.mix[2]}% gold</em>`}</div>
       <h3 class="st" style="margin-top:20px">What to move</h3>
       <table class="ct gt"><thead><tr><th>Asset</th><th>Today</th><th>Target</th><th>Move</th></tr></thead><tbody>
-        ${CL.map(k => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${COL[k]};margin-right:8px"></span>${NM[k]}</td><td class="n">${S(C.cur[k])} · ${Math.round(pc(C.cur[k]) * 100)}%</td><td class="n">${S(C.tgt[k])} · ${Math.round(pc(C.tgt[k]) * 100)}%</td><td class="n">${mv(k)}</td></tr>`).join('')}
+        ${CL.map(k => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${COL[k]};margin-right:8px"></span>${k === 'Gold' && jw > 1 ? 'Gold investments' : NM[k]}</td><td class="n">${S(C.cur[k])} · ${Math.round(pc(C.cur[k]) * 100)}%</td><td class="n">${S(C.tgt[k])} · ${Math.round(pc(C.tgt[k]) * 100)}%</td><td class="n">${mv(k)}</td></tr>`).join('')}
         <tr class="tot"><td>Total</td><td class="n">${S(C.total)}</td><td class="n">${S(C.tgtTotal)}</td><td></td></tr></tbody></table>
 
       <h3 class="st" style="margin-top:20px">Today vs target</h3>
       <div class="mixr"><span>Today</span>${bar(C.cur)}</div><div class="mixr"><span>Target</span>${bar(C.tgt)}</div>
-      <div class="mixl">${CL.map(k => `<span><i style="background:${COL[k]}"></i>${NM[k]}</span>`).join('')}</div>
+      <div class="mixl">${CL.map(k => `<span><i style="background:${COL[k]}"></i>${k === 'Gold' && jw > 1 ? 'Gold investments' : NM[k]}</span>`).join('')}</div>${jw > 1 ? `<p class="why">Your gold for personal use (<b>${S(jw)}</b>) is not an investment, so it is not counted here.</p>` : ''}
       ${idl ? `<p class="why"><b>${S(C.lockT + C.kept)}</b> of your money stays where it is: ${[C.lockT > 1 ? `<b>${S(C.lockT)}</b> is locked in EPF, PPF and similar` : '', C.kept > 1 ? `<b>${S(C.kept)}</b> is kept safe for your emergency fund and near goals` : ''].filter(Boolean).join(', and ')}. The target rearranges only the rest to suit your risk profile${C.tgt.Debt - C.ideal.Debt > C.total * .01 ? `, which is why debt stays at ${Math.round(pc(C.tgt.Debt) * 100)}%` : ''}.</p>` : `<p class="why">For your risk profile, long-term money is best kept in a <b>${C.mix[0]} : ${C.mix[1]} : ${C.mix[2]}</b> equity : debt : gold mix${C.short >= 1000 ? `, with <b>${S(C.short)}</b> for your emergency fund and near goals kept safe in debt` : ''}${C.ret ? `, and your retirement money about ${Math.round(C.re * 100)}% in equity` : ''}.</p>`}
       ${sipRows.length ? `<h3 class="st" style="margin-top:20px">Where your new SIPs go</h3><table class="ct gt"><thead><tr><th>Fund type</th><th>SIP a month</th><th>Share</th><th>Used for</th></tr></thead><tbody>
         ${sipRows.map(k => `<tr><td>${FT[k]}</td><td class="n">${FP.inr(C.sip[k])}</td><td class="n">${FP.pct(C.sipTotal ? C.sip[k] / C.sipTotal : 0, 0)}</td><td style="white-space:normal">${USE[k]}</td></tr>`).join('')}
