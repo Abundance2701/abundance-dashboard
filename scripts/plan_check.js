@@ -45,6 +45,13 @@ const html = path.resolve(process.argv[2] || path.join(__dirname, '..', 'Financi
         const s2 = { ...st0, lump: { [g.name]: v } }; FP.calc.alloc(FP.d, s2).assets.forEach(a => ok(a.used <= a.free + 1, `mix ${v} · ${g.name}: ${a.label} used more than once`)); FP.st = s2; const L = FP.goalCheckList(FP.d, s2); L.list.forEach(([z, q]) => { ok(FP.goalCheckRun(z, L.S, q).match, `mix ${v} on ${g.name} · Check a goal: ${z.name} does not match`);
           const f = z.fund && L.S.future.find(x => x.name === z.name); if (f) { const [a, b, c, e] = FP.goalTop(z, L.S, q); ok(near(a, b, Math.max(2, b * .001)), `mix ${v}: "To add now" in the worksheet differs from the plan`); ok(near(c, e, Math.max(3, e * .002)), `mix ${v}: smallest SIP in the worksheet differs from the plan`); } }); FP.st = st0; }
       const u = FP.mixSuggest(FP.d, st0, g.name); if (u) { ok(u.g.funded >= A.g.funded - .003 && u.S.goals.every(x => x.pri !== 'High' || x.funded >= S0.goals.find(y => y.name === x.name).funded - .003), `suggested mix · ${g.name}: weakens the goal or a high priority goal`); ok(u.lump < A.lump, `suggested mix · ${g.name}: not smaller than the automatic lumpsum`); } }); }
+    /* every page of the client PDF builds, for different cash flows (SIPs above income, spending above income, no surplus typed in) and family set-ups */
+    let drawn = 0; const PDF = { normal: {}, typed: { st: { sipAvail: 60000 } }, noGoalsSet: { st: { al: {}, feeFund: {} } }, split: { st: { retSplit: { on: true } } }, single: { base: { spouse: null } } };
+    for (const big of [0, 1]) for (const full of [false, true]) for (const [k, o] of Object.entries(PDF)) { load({ ...o, st: { sipAvail: null, ...(o.st || {}) } });
+      if (big) FP.base = { ...FP.base, outflows: FP.base.outflows.map(x => /^sip/i.test(Array.isArray(x) ? x[0] : x.label) ? (Array.isArray(x) ? [x[0], 900000] : { ...x, m: 900000, y: 10800000 }) : x) };
+      FP.st.cf = { ...(FP.st.cf || {}), fullSip: full }; FP.render(); if (FP.calc.sip(FP.d, FP.st).cf.draw > .5) drawn++;
+      const c = { d: FP.d, st: FP.st, date: '01/12/2026' }; for (const part in FP.cp.parts) { let t = ''; try { t = FP.cp.parts[part](c).map(y => y.html || y).join(''); } catch (e) { t = 'NaN ' + e.message; } ok(!/NaN|undefined|Infinity/.test(t), `client PDF (${k}${big ? ', SIPs above income' : ''}${full ? ', full SIPs' : ''}): ${part} could not be built: ${t.slice(0, 80)}`); } }
+    ok(drawn >= 4, 'the PDF was not tested with SIPs above income: check the sample client');
     ok(fundRuns >= 6, 'the School Fund SIP was not tested: check the sample client');
     return { checks, bad }; });
   await b.close(); const all = [...errs, ...res.bad];
