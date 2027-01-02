@@ -4467,7 +4467,7 @@ th.cr{position:relative}
 
   /* ---------- Protecting your family ---------- */
   const protect = c => {
-    const C = FP.calc.ins(c.d, c.st), E1 = C.earners, noPol = ![c.d.life, c.d.health, c.d.general].some(x => x?.length);
+    const C = FP.calc.ins(c.d, c.st), E1 = C.earners, noPol = !C.hUnl && !(C.hCover > 0) && !C.people.some(p => p.have > 0);   /* no life and no health cover, whatever else is listed */
     const add = (n, h) => n - h > 1 ? `<span class="gap">${S(n - h)}</span>` : '<span class="ok">Enough</span>';
     const rows = [...C.lifeP.map(p => ['Life cover (term)', E(p.first), p.rec, p.have]), ['Health cover', `Family of ${C.members}`, C.hRec, C.hCover, C.hUnl, C.hRecUnl],
       ...(E1.length ? [['Personal accident', E1.map(p => E(p.first)).join(' & '), C.paRec, C.pa], ['Critical illness', E1.map(p => E(p.first)).join(' & '), C.ciRec, C.ci]] : [])].filter(r => r[2] > 0 || r[3] > 0);   /* nothing needed and nothing held: row left out */
@@ -4485,7 +4485,7 @@ th.cr{position:relative}
       <h3 class="st" style="margin-top:22px">Summary</h3>
       <div class="kp" style="grid-template-columns:repeat(3,1fr)">${card(lifeAdd > 1, 'Life cover', lifeAdd, C.lifeP.reduce((s, p) => s + p.have, 0), C.lifeP.reduce((s, p) => s + p.rec, 0), C.lifeP.length > 1 ? 'Term insurance, for both' : 'Term insurance')}
         ${C.hRecUnl ? (C.hShort ? `<div><span>Health cover to add</span><b style="color:var(--brown)">Unlimited</b><small>${C.hCover > 0 ? `Now ${S(C.hCover)}` : 'None now'}</small></div>` : '<div class="hero"><span>Health cover</span><b>Covered</b><small>Have unlimited cover</small></div>') : card(C.hGap > 1, 'Health cover', C.hGap, C.hUnl ? 'unlimited cover' : C.hCover, C.hRec, C.hCover > 0 ? 'Super top-up or bigger floater' : 'Family floater, with a super top-up')}
-        <div><span>Policies to review</span><b>${C.review.length || (noPol ? 'None yet' : 'All fine')}</b><small>${C.review.length ? 'Low cover for the premium, or stopped' : noPol ? 'No policies on record. Start with the cover above' : 'Nothing to change'}</small></div></div>`, 'shield')];
+        <div><span>Policies to review</span><b>${C.review.length || (noPol ? 'None yet' : 'All fine')}</b><small>${C.review.length ? 'Low cover for the premium, or stopped' : noPol ? 'No life or health cover yet. Start with the cover above' : 'Nothing to change'}</small></div></div>`, 'shield')];
   };
 
   /* ---------- Your action plan ---------- */

@@ -51,6 +51,9 @@ const html = path.resolve(process.argv[2] || path.join(__dirname, '..', 'Financi
       if (big) FP.base = { ...FP.base, outflows: FP.base.outflows.map(x => /^sip/i.test(Array.isArray(x) ? x[0] : x.label) ? (Array.isArray(x) ? [x[0], 900000] : { ...x, m: 900000, y: 10800000 }) : x) };
       FP.st.cf = { ...(FP.st.cf || {}), fullSip: full }; FP.render(); if (FP.calc.sip(FP.d, FP.st).cf.draw > .5) drawn++;
       const c = { d: FP.d, st: FP.st, date: '01/12/2026' }; for (const part in FP.cp.parts) { let t = ''; try { t = FP.cp.parts[part](c).map(y => y.html || y).join(''); } catch (e) { t = 'NaN ' + e.message; } ok(!/NaN|undefined|Infinity/.test(t), `client PDF (${k}${big ? ', SIPs above income' : ''}${full ? ', full SIPs' : ''}): ${part} could not be built: ${t.slice(0, 80)}`); } }
+    /* "Policies to review" never says "All fine" when there is no life and no health cover, whatever other policies are listed */
+    const H = FP.SAMPLE.health[0], T = FP.SAMPLE.life[0]; [[[], [], [], 0], [[], [{ ...H, cover: 0 }], [], 0], [[], [], [{ ...H, kind: 'General', type: 'Motor', cover: 500000 }], 0], [[{ ...T, sa: 0 }], [], [], 0], [[T], [H], [], 1]].forEach(([life, health, general, has], i) => { load({ base: { life, health, general, other: { ...FP.SAMPLE.other, lifeSelf: has ? 1e7 : 0, lifeSpouse: 0, medSelf: has ? 1e6 : 0, medSpouse: 0 } } });
+      const t = FP.cp.parts.protect({ d: FP.d, st: FP.st, date: '01/12/2026' }).map(y => y.html || y).join(''); ok(/All fine/.test(t) === !!has, `policies card, case ${i + 1}: "All fine" shown wrongly`); });
     ok(drawn >= 4, 'the PDF was not tested with SIPs above income: check the sample client');
     ok(fundRuns >= 6, 'the School Fund SIP was not tested: check the sample client');
     return { checks, bad }; });
