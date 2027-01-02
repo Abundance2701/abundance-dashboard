@@ -885,15 +885,16 @@ FP.boot = () => {
     if (st.combineGrad !== false) {
       const grp = {};
       out.forEach(x => { const m = /^graduation\s*y\d+\s*-\s*(.+)$/i.exec(x.name); if (m && !x.due && x.on) (grp[m[1].trim()] = grp[m[1].trim()] || []).push(x); });
-      Object.entries(grp).forEach(([child, mem]) => {
-        if (mem.length < 2) return; mem.sort((a, b) => a.n - b.n);
+      Object.entries(grp).forEach(([child, all]) => {
+        if (all.length < 2) return; all.sort((a, b) => a.n - b.n);
+        const paid = all.filter(x => x.fv > 0), mem = paid.length ? paid : all, zero = all.filter(x => !mem.includes(x));   /* a year that costs ₹0 must not bring the due date forward */
         const f = mem[0], id = FP.mrate(FP.rate('rDebt')), fv = mem.reduce((s, x) => s + x.fv / Math.pow(1 + id, x.n - f.n), 0), [bk, rk] = bucket(f.n), r = FP.rate(rk), name = 'Graduation - ' + child, o = (st.goals || {})[name] || {};
-        out = out.filter(x => !mem.includes(x));
+        out = out.filter(x => !all.includes(x));
         /* Shown as "Graduation Y2-Y4 - Child": the years still to pay (a year that is due now stays a separate goal).
            The internal name stays "Graduation - Child" so saved choices, notes, alerts and reviews keep working. */
-        const yn = x => (/^graduation\s*y(\d+)/i.exec(x.name) || [])[1], label = `Graduation Y${yn(f)}-Y${yn(mem[mem.length - 1])} - ${child}`;
+        const yn = x => (/^graduation\s*y(\d+)/i.exec(x.name) || [])[1], label = `Graduation Y${yn(f)}${mem.length > 1 ? `-Y${yn(mem[mem.length - 1])}` : ''} - ${child}`;
         FP.glabel[name] = label;
-        out.push({ ...f, idx: undefined, name, label, amt: mem.reduce((s, x) => s + x.amt, 0), amt0: mem.reduce((s, x) => s + x.amt0, 0), by: mem.every(x => x.by === f.by) ? f.by : (mem.some(x => x.by) ? 'mixed' : null), fv, bk, r, k: kOf(f.n), ...FP.need(fv, f.n, r, undefined, kOf(f.n)), o, on: o.include !== false, members: mem, pri: mem.map(x => x.pri).sort((a, b) => PRI[a] - PRI[b])[0] });
+        out.push({ ...f, idx: undefined, name, label, amt: mem.reduce((s, x) => s + x.amt, 0), amt0: mem.reduce((s, x) => s + x.amt0, 0), by: mem.every(x => x.by === f.by) ? f.by : (mem.some(x => x.by) ? 'mixed' : null), fv, bk, r, k: kOf(f.n), ...FP.need(fv, f.n, r, undefined, kOf(f.n)), o, on: o.include !== false, members: mem, zero, pri: mem.map(x => x.pri).sort((a, b) => PRI[a] - PRI[b])[0] });
       });
     }
     /* School-fees fund (st.feeFund[child].on, off by default): a child's yearly school fees become one goal, paid from one step-up SIP
@@ -905,12 +906,14 @@ FP.boot = () => {
       const F = FF[child]; if (!F?.on) return;
       const cov = F.years ? fut.filter(x => F.years.includes(x.name)) : FP.feeDefault(d, child, fut); if (!cov.length) return;
       out = out.filter(x => !cov.includes(x));
-      const f = cov[0], L = cov[cov.length - 1], name = 'School fees fund - ' + child, o = (st.goals || {})[name] || {}, fees = cov.map(x => ({ n: x.n, fv: x.fv, name: x.name, year: x.year, mon: x.mon }));
+      /* a ticked year that costs ₹0 stays in the fund (zero) but is not a fee: it must not count as "the first fee" or use up one of the first two years */
+      const paid = cov.filter(x => x.fv > 0), pay = paid.length ? paid : cov, zero = cov.filter(x => !pay.includes(x));
+      const f = pay[0], L = pay[pay.length - 1], name = 'School fees fund - ' + child, o = (st.goals || {})[name] || {}, fees = pay.map(x => ({ n: x.n, fv: x.fv, name: x.name, year: x.year, mon: x.mon }));
       FP.glabel[name] = `School Fund - ${child}`;
       const eq = L.n > 24, kF = kOf(L.n), lump = FP.feeNeed(fees).L;
-      out.push({ ...f, idx: undefined, name, label: FP.glabel[name], amt: cov.reduce((t, x) => t + x.amt, 0), amt0: cov.reduce((t, x) => t + x.amt0, 0), by: cov.every(x => x.by === f.by) ? f.by : (cov.some(x => x.by) ? 'mixed' : null),
-        fv: cov.reduce((t, x) => t + x.fv, 0), bk: eq ? 'Equity' : 'Debt', r: FP.rate(eq ? 'rEquity' : 'rDebt'), k: kF, lump, sip: FP.feeSolve(fees, 0, false, { K: kF }), step: FP.feeSolve(fees, 0, true, { K: kF }),
-        o, on: o.include !== false, members: cov, fund: { child, fees, lastN: L.n }, pri: cov.map(x => x.pri).sort((a, b) => PRI[a] - PRI[b])[0] });
+      out.push({ ...f, idx: undefined, name, label: FP.glabel[name], amt: pay.reduce((t, x) => t + x.amt, 0), amt0: pay.reduce((t, x) => t + x.amt0, 0), by: pay.every(x => x.by === f.by) ? f.by : (pay.some(x => x.by) ? 'mixed' : null),
+        fv: pay.reduce((t, x) => t + x.fv, 0), bk: eq ? 'Equity' : 'Debt', r: FP.rate(eq ? 'rEquity' : 'rDebt'), k: kF, lump, sip: FP.feeSolve(fees, 0, false, { K: kF }), step: FP.feeSolve(fees, 0, true, { K: kF }),
+        o, on: o.include !== false, members: pay, zero, fund: { child, fees, lastN: L.n }, pri: pay.map(x => x.pri).sort((a, b) => PRI[a] - PRI[b])[0] });
     });
     return out.sort((a, b) => a.n - b.n || PRI[a.pri] - PRI[b.pri]);
   };
@@ -961,18 +964,26 @@ FP.boot = () => {
     let P = 0; if (K > D && !ok(0)) { let lo = 0, hi = tot / 6; while (!ok(hi) && hi < tot * 4) { lo = hi; hi *= 2; } for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; } P = hi; }
     const res = { P, top, stop: FP.feeRun(fees, B0, P, step, false, o).stop }; if (FC.size > 400) FC.clear(); FC.set(key, res); return res; };
   FP.feeSolve = (fees, S0, step, opt) => FP.feePlan(fees, S0, step, opt).P;
-  /* How this year's SIP is split so the fund holds the right debt a year from now: fees due in the 2 years after that in debt
-     (less the debt funds already set aside, grown), the rest in equity. Rounded to ₹1,000, debt first. */
-  FP.feeSplit = (f, amt) => { const R = FP.feeRun(f.feeIn.fees, f.feeIn.S0, amt, f.feeIn.step, false, f.feeIn), rd = FP.mrate(FP.rate('rDebt')), D = f.feeIn.D || 0, h = Math.min(D + 12, R.bal.length - 1), had = f.feeIn.debt0 * Math.pow(1 + rd, h);
-    const paid = f.feeIn.fees.reduce((t, x) => t + (x.n <= h ? x.fv : 0), 0), want = Math.min(Math.max(R.bal[h], 0), feeNear(f.feeIn.fees, h + 1)) + paid, sh = Math.min(Math.max((want - had) / (amt * 12), 0), 1), debt = Math.min(Math.ceil(amt * sh / 1000) * 1000, amt);
-    return { Debt: debt, Equity: amt - debt }; };
+  /* How this year's SIP is split so the fund holds the right debt a year from now: enough, growing at the debt rate, to pay the fees due in the
+     2 years after that, less the debt funds already set aside. The rest goes to equity. Rounded to ₹1,000, debt first.
+     So fees the lumpsum in debt already covers need no more debt. near = the fees the debt part is for. */
+  FP.feeSplit = (f, amt) => { const F = f.feeIn, R = FP.feeRun(F.fees, F.S0, amt, F.step, false, F), rd = FP.mrate(FP.rate('rDebt')), D = F.D || 0, h = Math.min(D + 12, R.bal.length - 1), at = (v, n) => v * Math.pow(1 + rd, h - n), had = at(F.debt0, 0);
+    const val = L => L.reduce((t, x) => t + at(x.fv, x.n), 0), paid = val(F.fees.filter(x => x.n <= h)), next = F.fees.filter(x => x.n > h && x.n <= h + 24), want = Math.min(Math.max(R.bal[h], 0), val(next)) + paid;
+    const m = Math.min(Math.max((want - had) / 12, 0), amt), debt = m < 500 ? 0 : Math.min(Math.ceil(m / 1000 - .01) * 1000, amt); let c = 0;   /* under ₹500 a month is too small for its own SIP */
+    const soon = F.fees.filter(x => x.n <= h + 24), need = val(soon) - 6000;
+    return { Debt: debt, Equity: amt - debt, set: !soon.length ? 'far' : at(F.debt0 - (F.top || 0), 0) >= need ? 'set' : '', near: debt > 0 && !(F.inf || []).length ? F.fees.filter(x => { if (x.n > h + 24) return false; c += at(x.fv, x.n); return c > had + 100; }) : [] }; };
   /* "Debt MFs (13k) + Equity MFs (8k)"; html = each fund type stays on one line */
   FP.kAmt = v => v >= 99950 ? `${+(v / 1e5).toFixed(2)}L` : v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : String(Math.round(v));
   FP.feeSplitTxt = (f, html) => { if (f.fixed != null && f.fixCls) return f.fixCls + ' MFs';   /* fixed current SIP */
     const on = f.mix ? ['Debt', 'Equity'].filter(k => f.mix[k] > 0) : ['Debt', 'Equity'], L = on.map(k => `${k} MFs${f.mix && on.length > 1 ? ` (${FP.kAmt(f.mix[k])})` : ''}`);   /* amounts only when it is split */
     return html ? L.map((x, i) => `<span style="white-space:nowrap">${x}${i < L.length - 1 ? ' +' : ''}</span>`).join(' ') : L.join(' + '); };
   /* When a goal falls due; a School Fund runs from its first fee to its last */
-  FP.when = g => g.type === 'emergency' ? 'Now' : g.due || g.n <= 0 ? 'Now' : `${MON[g.mon - 1]} ${g.year}${g.fund ? '–' + String(g.members[g.members.length - 1].year).slice(-2) : ''}`;
+  FP.when = g => g.type === 'emergency' ? 'Now' : g.due || g.n <= 0 ? 'Now' : `${MON[g.mon - 1]} ${g.year}${g.fund && g.members.length > 1 ? '–' + String(g.members[g.members.length - 1].year).slice(-2) : ''}`;
+
+  /* What one year costs today, for a goal paid over several years: "₹2.00 L a year", or each step with its years, or a range when it changes often */
+  FP.perYr = M => { const R = []; (M || []).filter(x => x.amt > 0).forEach(x => { const t = FP.short(x.amt), l = R[R.length - 1]; if (l && l.t === t && x.year === l.b + 1) { l.b = x.year; l.v = x.amt; } else R.push({ t, v: x.amt, a: x.year, b: x.year }); });
+    if (!R.length) return ''; if (R.length === 1) return `${R[0].t} a year`; if (R.length === 2 && R[0].t !== R[1].t) return R.map(x => `${x.t} a year (${x.a}${x.b > x.a ? '–' + String(x.b).slice(-2) : ''})`).join(', ');
+    const S = R.slice().sort((a, b) => a.v - b.v); if (S[0].t === S[S.length - 1].t) return `${S[0].t} a year`; return `${S[0].t} to ${S[S.length - 1].t} a year`; };
 
   const dueTxt = x => x.type !== 'emergency' && x.due ? 'Due now' : FP.when(x);
   const yrs = n => n <= 0 ? '—' : n < 12 ? n + ' mo' : (n / 12).toFixed(1) + ' yrs';
@@ -1012,9 +1023,9 @@ FP.boot = () => {
       FP.set(s => {
         s.ed = s.ed || {}; if (!s.ed.goals) s.ed.goals = FP.base.goals.map((r, i) => ({ ...JSON.parse(JSON.stringify(r)), _o: i })); s.goals = s.goals || {};
         const G = (nm, o) => { s.goals[nm] = { ...(s.goals[nm] || {}), ...o }; };
-        sel.forEach(x => { const mem = x.members ? x.members.map(m => m.name) : [];
+        sel.forEach(x => { const MB = x.members ? [...x.members, ...(x.zero || [])] : null, mem = MB ? MB.map(m => m.name) : [];
           if (k === 'in' || k === 'out') G(x.name, { include: k === 'in' });
-          else if (k.startsWith('pri')) { if (x.type === 'retirement') G(x.name, { pri: v }); else (x.members ? x.members.map(m => m.idx) : [x.idx]).forEach(i => { if (i != null && s.ed.goals[i]) s.ed.goals[i].pri = v; }); }
+          else if (k.startsWith('pri')) { if (x.type === 'retirement') G(x.name, { pri: v }); else (MB ? MB.map(m => m.idx) : [x.idx]).forEach(i => { if (i != null && s.ed.goals[i]) s.ed.goals[i].pri = v; }); }
           else if (k === 'infl' || k === 'infl0') [x.name, ...mem].forEach(nm => G(nm, { infl: k === 'infl' ? inf : null }));
           else if (k.startsWith('mon')) [x.name, ...mem].forEach(nm => G(nm, { month: +v }));
           else if (k === 'by' || k === 'by0') [x.name, ...mem].forEach(nm => G(nm, { by: k === 'by' ? byv : null })); });
@@ -1064,8 +1075,8 @@ FP.boot = () => {
     if (x.type === 'emergency' && x.efAuto) return g(`${x.efMonths} months of spending`, `${x.efMonths} months of spending (${FP.inr(FP.calc.cf(FP.d, FP.st).t.spend)} a month; savings left out)`);
     if (x.rep) return g(`Yearly till ${x.rep}`, `Yearly until ${x.rep}. The plan covers the next one; later years go into the yearly budget.`);
     if (x.type === 'retirement' && x.ret.contIncome) return g(`Less ${FP.short(x.ret.contIncome)}/mo income`, `${FP.inr(x.ret.today)}/month today less ${FP.inr(x.ret.contIncome)} income that continues`);
-    if (x.fund) { const M = x.members; return g(`${M.length} fees · ${FP.short(M[0].fv)}–${FP.short(Math.max(...M.map(m => m.fv)))} a year`, `${M.map(m => `${FP.esc(m.name.split(' - ')[0])} ${m.year}: ${FP.short(m.fv)}`).join(' · ')}. Each fee is paid in its own year. Money for fees due within 2 years stays in debt (${FP.pct(FP.rate('rDebt'), 0)}), the rest in equity (${FP.pct(FP.rate('rEquity'), 0)}).`); }
-    if (x.members) { const M = x.members; return g(`${M.length} yrs, ${M[0].year}–${String(M[M.length - 1].year).slice(-2)} · ${FP.short(M[0].fv)}–${FP.short(M[M.length - 1].fv)}`,
+    if (x.fund) { const M = x.members; return g(M.length > 1 ? `${M.length} fees · ${FP.short(M[0].fv)}–${FP.short(Math.max(...M.map(m => m.fv)))} a year` : `1 fee · ${FP.short(M[0].fv)}`, `${M.map(m => `${FP.esc(m.name.split(' - ')[0])} ${m.year}: ${FP.short(m.fv)}`).join(' · ')}. Each fee is paid in its own year. Money for fees due within 2 years stays in debt (${FP.pct(FP.rate('rDebt'), 0)}), the rest in equity (${FP.pct(FP.rate('rEquity'), 0)}).`); }
+    if (x.members) { const M = x.members; return g(M.length > 1 ? `${M.length} yrs, ${M[0].year}–${String(M[M.length - 1].year).slice(-2)} · ${FP.short(M[0].fv)}–${FP.short(M[M.length - 1].fv)}` : `1 yr, ${M[0].year} · ${FP.short(M[0].fv)}`,
       `${M.map(m => `${FP.esc(m.name.split(' - ')[0])} ${m.year}: ${FP.short(m.fv)}`).join(' · ')}. Corpus needed when college starts = each year's fee brought back to then at the debt return (${FP.pct(FP.rate('rDebt'), 0)}), kept in a debt fund while fees are paid.`); }
     return '';
   };
@@ -1113,7 +1124,7 @@ FP.boot = () => {
         <div class="g3bar noprint" id="g3bar" hidden></div>
         <div class="tbl"><table id="g3T"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th class="noprint g3c" data-nosort><input type="checkbox" id="g3all" aria-label="Select all goals" title="Select all"></th><th>Goal</th><th title="Priority: High, Medium, Low">Pri.</th><th>Due</th><th class="n" data-h="Today's cost (PV)">Cost today</th><th class="n">Inflation</th><th class="n" data-h="Future cost (FV)">Future cost</th><th>Invest in</th><th class="n" data-h="Value needed today" title="Amount to invest today to reach the future cost">Value needed today</th></tr></thead><tbody>
         ${all.map(x => `<tr class="${x.on ? '' : 'off noprint'}" data-g="${FP.esc(x.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder">⠿</td><td class="noprint g3c"><input type="checkbox" class="g3s" data-n="${FP.esc(x.name)}" ${FP._g3sel?.has(x.name) ? 'checked' : ''} aria-label="Select ${FP.esc(FP.gname(x.name))}"></td><td>${FP.goalBtn(x, 1)}${x.on ? '' : '<span class="note">Not in the plan</span>'}${gnote(x)}</td>
-          <td data-sort="${PRI[x.pri]}"><span class="chip ${x.pri === 'High' ? '' : x.pri === 'Medium' ? 'warn' : 'muted'}" title="${x.pri} priority">${x.pri[0]}</span></td><td>${dueTxt(x)}${x.n > 0 ? `<span class="note">${yrs(x.n)}${x.fund ? ` to the first fee${x.k < x.fund.lastN ? ` · SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}` : x.k < x.n ? ` · after retirement: SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}</span>` : ''}</td><td class="n">${x.type === 'retirement' ? FP.inr(x.amt) + '/mo' : FP.inr(x.amt)}${x.by ? `<span class="note" title="Cost given in an earlier year's money, grown to today at the goal's inflation">${x.by === 'mixed' ? 'some years from earlier costs' : `${x.type === 'retirement' ? FP.inr(x.amt0) + '/mo' : FP.short(x.amt0)} in ${x.by}`}</span>` : ''}</td><td class="n">${FP.pct(x.infl, 1)}</td><td class="n"${FP.ex.fv(x)}>${FP.inr(x.fv)}</td>
+          <td data-sort="${PRI[x.pri]}"><span class="chip ${x.pri === 'High' ? '' : x.pri === 'Medium' ? 'warn' : 'muted'}" title="${x.pri} priority">${x.pri[0]}</span></td><td>${dueTxt(x)}${x.n > 0 ? `<span class="note">${yrs(x.n)}${x.fund ? ` to the first fee${x.k < x.fund.lastN ? ` · SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}` : x.k < x.n ? ` · after retirement: SIP only till ${R ? MON[R.mon - 1] + ' ' + R.year : 'retirement'}` : ''}</span>` : ''}</td><td class="n">${x.type === 'retirement' ? FP.inr(x.amt) + '/mo' : FP.inr(x.amt)}${x.by ? `<span class="note" title="Cost given in an earlier year's money, grown to today at the goal's inflation">${x.by === 'mixed' ? 'some years from earlier costs' : `${x.type === 'retirement' ? FP.inr(x.amt0) + '/mo' : FP.short(x.amt0)} in ${x.by}`}</span>` : ''}${x.members ? `<span class="note">${FP.perYr(x.members)}</span>` : ''}</td><td class="n">${FP.pct(x.infl, 1)}</td><td class="n"${FP.ex.fv(x)}>${FP.inr(x.fv)}</td>
           ${x.due ? `<td class="due">Needed now</td>` : `<td>${x.fund ? 'Debt + equity<span class="note">Debt for fees due in 2 yrs, equity for later</span>' : `${x.bk} · ${FP.pct(x.r, 0)}`}</td>`}<td class="n">${FP.inr(x.lump)}</td></tr>`).join('')}
         <tr class="tot"><td class="noprint"></td><td class="noprint"></td><td colspan="5">Total (goals in the plan)</td><td class="n">${FP.inr(sum(G, 'fv'))}</td><td></td><td class="n">${FP.inr(pv)}</td></tr></tbody></table></div>
         </div>
@@ -1220,7 +1231,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     goals.forEach(g => { g.capL = lumpCap(g, (st.lump || {})[g.name]); g.lumpU = 0; });
     const byName = Object.fromEntries(goals.map(g => [g.name, g])), SPL = FP.retSplitOn(d, st);
     /* investments or money-later linked to a school year or graduation year that is now part of a combined goal (School Fund, Graduation) go to that goal */
-    const ALI = {}; goals.forEach(g => (g.members || []).forEach(m => { ALI[m.name] = g.name; })); const ali = n => ALI[n] || n;
+    const ALI = {}; goals.forEach(g => [...(g.members || []), ...(g.zero || [])].forEach(m => { ALI[m.name] = g.name; })); const ali = n => ALI[n] || n;
     /* st.al[label]: '' shared pool | 'none' | goal name | [goal names]; st.alKeep[label]: leftover stays reserved instead of joining the pool */
     const assets = nw.rows.map(r => { const o = (st.al || {})[r.label]; let to = o ?? defTo(r, goals); const tos = [...new Set((Array.isArray(to) ? to : to && to !== 'none' ? [to] : []).map(ali))].filter(n => byName[n]);
       /* Separate retirement: an investment for "Retirement" funds both spouses' retirement, each up to their share (Edit retirement) */
@@ -1695,7 +1706,7 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
       <div><div class="secbar"><h3>How your monthly investment is shared <span class="chip${S.step ? '' : ' muted'}">${S.step ? `Step-up SIP @ ${sp} p.a.` : 'Flat SIP'}</span></h3><button class="addgoal noprint" data-addgoal>+ Add goal</button></div>
       <div class="tbl"><table id="sipTbl"><thead><tr><th class="noprint" data-nosort title="Drag rows to reorder"></th><th>Goal</th><th title="Priority: High, Medium, Low">Pri.</th><th>Due</th><th class="n" data-h="Still to build by due date" title="Part Section 4 could not cover, grown to the due date">Yet to build by due date</th><th>Invest in</th><th class="n" data-h="SIP needed">${S.step ? 'Step-up SIP needed' : 'SIP needed'}</th><th class="n" data-h="SIP allocated">SIP allocated</th><th class="n">Shortfall</th><th class="n">On track</th></tr></thead><tbody>
         ${F.map(g => `<tr data-g="${FP.esc(g.name)}"><td class="noprint drag" draggable="true" title="Drag to reorder. Shift+click to pick several.">⠿</td><td>${FP.goalBtn(g)}</td><td data-sort="${PR[g.pri]}"><span class="chip ${g.pri === 'High' ? '' : g.pri === 'Medium' ? 'warn' : 'muted'}" title="${g.pri} priority">${g.pri[0]}</span></td><td>${FP.when(g)}<span class="note">${g.fund ? `first fee in ${g.n} months${g.k < g.fund.lastN ? `; SIP for the first ${g.k} (till retirement)` : ''}` : `${g.n} months`}${!g.fund && g.k < g.n ? `; SIP for the first ${g.k} (till retirement), then it grows untouched` : ''}</span></td>
-          <td class="n"${FP.ex.build(g)}>${FP.inr(g.gapFV)}${g.fund ? `<span class="note">over ${g.members.length} fees</span>` : ''}</td><td>${g.fixed != null ? `${g.fixCls} MFs<span class="note">Fixed: current SIPs</span>` : g.fund ? `${g.mix ? FP.feeSplitTxt(g, 1) : 'Debt + equity'}<span class="note">This year's split; fees due in 2 yrs stay in debt</span>` : `${g.bk}${g.bk === 'Retirement mix' ? '' : ' MFs'} · ${FP.pct(g.r, 0)}`}</td><td class="n"${FP.ex.sip(g, S)}>${FP.inr(g.req)}</td><td class="n"${FP.ex.alloc(g, S)}><b>${FP.inr(g.alloc)}</b></td>
+          <td class="n"${FP.ex.build(g)}>${FP.inr(g.gapFV)}${g.fund ? `<span class="note">over ${g.members.length} fee${g.members.length > 1 ? 's' : ''}</span>` : ''}</td><td>${g.fixed != null ? `${g.fixCls} MFs<span class="note">Fixed: current SIPs</span>` : g.fund ? `${g.mix ? FP.feeSplitTxt(g, 1) : 'Debt + equity'}<span class="note">${g.mix && !g.mix.Debt ? (g.mix.set === 'set' ? 'This year; the next 2 years of fees are already set aside in debt' : g.mix.set === 'far' ? 'This year; no fee is due in the next 2 years' : 'This year') : g.mix?.near.length ? `This year's split; debt is for the ${g.mix.near.map(x => x.year).join(', ').replace(/, (\d+)$/, ' and $1')} fee${g.mix.near.length > 1 ? 's' : ''}` : "This year's split; fees due in 2 yrs stay in debt"}</span>` : `${g.bk}${g.bk === 'Retirement mix' ? '' : ' MFs'} · ${FP.pct(g.r, 0)}`}</td><td class="n"${FP.ex.sip(g, S)}>${FP.inr(g.req)}</td><td class="n"${FP.ex.alloc(g, S)}><b>${FP.inr(g.alloc)}</b></td>
           <td class="n" style="${g.short > 1 ? 'color:var(--brown);font-weight:700' : ''}">${g.short > 1 ? FP.inr(g.short) : '—'}</td><td class="n">${FP.pct(g.ach, 0)}</td></tr>`).join('') || '<tr><td colspan="10">Every future goal is already covered by existing investments.</td></tr>'}
         ${S.reserved.map(x => `<tr><td class="noprint"></td><td>${FP.esc(FP.sipUse(x.name))}<span class="note">Fixed SIP from current SIPs</span></td><td></td><td>Every month</td><td class="n">—</td><td>${x.cls} MFs</td><td class="n">${FP.inrx(x.amt)}</td><td class="n"><b>${FP.inrx(x.amt)}</b></td><td class="n">—</td><td class="n">100%</td></tr>`).join('')}
         ${FP.calc.goals(d, st).filter(g => !g.on && !g.due).map(g => `<tr class="off noprint"><td class="noprint"></td><td>${FP.goalBtn(g)}<span class="note">Not in the plan. Click the name to include it.</span></td><td>${g.pri}</td><td>${MON[g.mon - 1]} ${g.year}</td><td colspan="6" class="hint">Left out of the plan: no SIP</td></tr>`).join('')}
@@ -2023,8 +2034,8 @@ Retirement corpus      = PV(j, N, −need at retirement, 0, 1)
     sure = false;
     if (g.type === 'retirement') { const o = FP.d.other, S = FP.st.retSplit || {}; dr = { mode: 'ret', name, canSplit: !!(FP.d.spouse && (FP.d.spouse.name || FP.d.spouse.dob)), rsOn: FP.retSplitOn(FP.d, FP.st),
       selfM: S.selfM ?? null, spYear: S.spYear ?? null, spM: S.spM ?? null, inc: { ...(S.inc || {}) }, share: { ...(S.share || {}) }, retireYear: FP.d.retireYear, retireMonthly: o.retireMonthly, rentContinues: o.rentContinues, interestContinues: o.interestContinues, otherContinues: o.otherContinues, lifeExp: FP.st.assm.lifeExp ?? '', retEq: FP.st.assm.retEq ?? '', infl: g.o.infl ?? null, month: g.o.month ?? null, include: g.on, by: g.o.by ?? null }; }
-    else if (g.fund) dr = { mode: 'fund', name, child: g.fund.child, cov: g.members.map(m => m.name), amts: {}, include: g.on, off: false };
-    else if (g.members) dr = { mode: 'grad', name, members: g.members.map(m => m.name), include: g.on };
+    else if (g.fund) dr = { mode: 'fund', name, child: g.fund.child, cov: [...g.members, ...g.zero].map(m => m.name), amts: {}, include: g.on, off: false };
+    else if (g.members) dr = { mode: 'grad', name, members: [...g.members, ...g.zero].sort((a, b) => a.n - b.n).map(m => m.name), include: g.on };
     else { const r = FP.d.goals[g.idx]; dr = { mode: 'goal', idx: g.idx, origName: r.name, name: r.name, pri: r.pri, amt: r.amt, efAuto: FP.efAuto(FP.d, FP.st, r), efMonths: FP.efMonths(FP.st, r), year: r.year, note: r.note || '', month: g.o.month ?? null, infl: g.o.infl ?? null, repeat: g.o.repeat ?? null, include: g.on, by: g.o.by ?? null }; }
     show();
   };
@@ -4082,12 +4093,12 @@ th.cr{position:relative}
     let L0 = G.slice(); Object.entries(runs).forEach(([ch, R]) => { if (R.length < 3) return; R.sort((a, b) => a.n - b.n); const a = R[0], b = R[R.length - 1];
       L0 = L0.filter(g => !R.includes(g)); L0.push({ ...a, name: `${ch}'s school fees`, run: R, pri: ['High', 'Medium', 'Low'].find(q => R.some(g => g.pri === q)), amt: R.reduce((t, g) => t + g.amt, 0), fv: R.reduce((t, g) => t + g.fv, 0), runTxt: `${FP.feeCls(a)} to ${FP.feeCls(b)}` }); });
     const LO = FP.cp.lumpOrder(c), at = g => Math.min(...(g.run || [g]).map(x => { const i = LO.indexOf(x.name); return i < 0 ? 1e6 : i; })), T = L0.sort((a, b) => at(a) - at(b)), cols = T.length > 16 ? 5 : T.length > 12 ? 4 : 3, big = cols === 3;
-    const tile = (g, j) => { const R = g.type === 'retirement' ? g.ret : null, M = g.run || g.members, p = PC[g.pri] || PC.Medium;
+    const tile = (g, j) => { const R = g.type === 'retirement' ? g.ret : null, M0 = g.run || g.members, M = M0?.length > 1 ? M0 : null, p = PC[g.pri] || PC.Medium;
       const when = g.n <= 0 ? 'Now' : `${MONf(g.mon)} ${M ? M[0].year + '–' + String(M[M.length - 1].year).slice(2) : g.year}`;
       const a = R ? R.today : g.amt, b = R ? R.today * R.f : g.fv, x = a > 0 ? b / a : 1, w = Math.max(6, Math.round(100 * a / Math.max(b, 1)));
       const bars = g.n <= 0 ? `<div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)} needed now</span></div>`
-        : `<div class="tb"><i style="width:${w}%"></i><span>${S(a)}${R ? '/mo' : ''} today</span></div><div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)}${R ? '/mo' : ''} ${M ? `over ${M.length} years` : 'in ' + g.year}</span></div>`;
-      const v = notes[g.name] ?? (R ? '' : g.run ? `${g.runTxt} · ${S(g.run[0].amt)}/yr today` : auto(g));
+        : `<div class="tb"><i style="width:${w}%"></i><span>${S(a)}${R ? '/mo' : ''} today</span></div>${M ? `<div class="gty">${FP.perYr(M).replace(', ', '<br>')}</div>` : ''}<div class="tb g"><i style="width:100%;background:${p[0]}26"></i><span>${S(b)}${R ? '/mo' : ''} ${M ? `over ${M.length} years` : 'in ' + g.year}</span></div>`;
+      const v = notes[g.name] ?? (R ? '' : g.run ? g.runTxt : auto(g));
       const name = R && !R.who ? 'Retirement' : g.run ? E(g.name) : nm(g), nl = String(name).replace(/<[^>]+>|&\w+;/g, ' ').length, fs = Math.max(10, Math.min(big ? 14 : 12.5, Math.floor(((big ? 150 : 112) / (nl * 0.6)) * 2) / 2));   /* shrink to fit one line (Montserrat ≈ 0.6em a letter) */
       return `<div class="gqt" style="--p:${p[0]}"><div class="gth">${il(R ? 'retire' : g.run ? 'study' : FP.art.goalKey(g), big ? 38 : 32, j)}
         <div style="min-width:0"><b style="font-size:${fs}px">${name}</b><small>${when}${g.infl > 0 ? ` · ${FP.pct(g.infl, 0)} inflation` : ''}</small></div></div>${bars}
@@ -4096,7 +4107,7 @@ th.cr{position:relative}
     const css = `<style>.gtg{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${big ? 14 : 10}px;margin-top:6px}.gqt{position:relative;background:#fff;border-radius:12px;padding:${big ? '12px 14px 11px' : '10px 11px 9px'};box-shadow:0 1px 0 #E6DED6;border-top:3px solid var(--p);display:flex;flex-direction:column;gap:2px}
       .gqt .gth{display:flex;gap:10px;align-items:center;margin-bottom:6px}.gqt .gth b{display:block;font-weight:600;font-family:var(--fh);line-height:1.2;color:#39293E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gqt .gth small{display:block;font-size:${big ? 11 : 10}px;color:#86684F;margin-top:2px}.gqt em{font:700 10px var(--fh);font-style:normal;color:#934E32;background:#fbefe6;border-radius:8px;padding:2px 6px}
       .gqt>b{font:600 ${big ? 14 : 12.5}px/1.2 var(--fh);color:#39293E}.gqt>small{font-size:${big ? 11 : 10}px;color:#86684F;margin-bottom:4px}
-      .gqt .tb{position:relative;height:${big ? 19 : 16}px;margin-top:4px;background:#eef3f6;border-radius:4px}.gqt .tb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#c9d8e3}.gqt .tb span{position:relative;font:600 ${big ? 11 : 10}px/${big ? 19 : 16}px var(--fh);padding-left:5px;color:#39293E;white-space:nowrap}.gqt .tb.g span{color:var(--p)}
+      .gqt .tb{position:relative;height:${big ? 19 : 16}px;margin-top:4px;background:#eef3f6;border-radius:4px}.gqt .tb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#c9d8e3}.gqt .tb span{position:relative;font:600 ${big ? 11 : 10}px/${big ? 19 : 16}px var(--fh);padding-left:5px;color:#39293E;white-space:nowrap}.gqt .tb.g span{color:var(--p)}.gqt .gty{font:600 ${big ? 10.5 : 9.5}px/1.3 var(--fh);color:#934E32;padding:2px 0 3px 5px}
       .gqt .gtc{margin-top:8px;font:600 ${big ? 11 : 10}px var(--fh);color:#39293E;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#F9B73826;border-radius:8px;padding:5px 8px}.gqt .gtc b{font:700 ${big ? 11 : 10}px var(--fh);color:#005826;white-space:nowrap}.gqt .gtn{font-size:${big ? 10.5 : 9.5}px;color:#8A8F98;margin-top:5px;line-height:1.25;min-height:0;border:0;padding:0}.gqt .gtn:empty{display:none}
       .gtl{display:flex;gap:16px;justify-content:flex-end;font-size:10.5px;color:#6d6470;margin:10px 0 0}.gtl i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}</style>`;
     const legend = `<div class="gtl">${['High', 'Medium', 'Low'].filter(p => T.some(g => g.pri === p)).map(p => `<span><i style="background:${PC[p][0]}"></i>${p} priority</span>`).join('')}</div>`;
