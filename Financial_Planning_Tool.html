@@ -3740,8 +3740,10 @@ th.cr{position:relative}
     const d = FP.d, st = FP.st, P = [d.self, d.spouse].filter(Boolean);
     return { d, st, P, names: P.map(p => p.name).join(' & '), firsts: P.map(p => p.first || p.name).join(' & '), date: st.cpdf?.date || FP.dmy(new Date()), dateSet: !!st.cpdf?.date, by: st.cpdf?.by || 'Abundance' };   /* plan date on the cover: today, unless typed over in the preview */
   };
+  /* "Financial Plan 2027 - Madhusudan & Gautami.pdf"; the year is the one of the plan date on the cover */
+  const fileName = c => `Financial Plan ${FP.reportDate(c.st, c.date).getFullYear()} - ${c.P.map(p => String(p.first || p.name || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' & ') || 'Client'}.pdf`;
   const top = c => `<div class="top"><div class="wm">ABUNDANCE</div></div>`;
-  FP.cp = {
+  FP.cp = { fileName,
     /* The plan's parts, in reading order. Parts that aren't built yet are listed in the contents as "coming". */
     PARTS: [
       { id: 'intro', title: 'Introduction', sub: 'Why a plan, how to read it, about you, what we assumed' },
@@ -3895,7 +3897,7 @@ th.cr{position:relative}
        off-screen, because html2canvas can't capture a page in another tab */
     const T = CUR, W = T.win, D = T.doc, btn = q('#cpDl'); btn.disabled = true; const msg = q('#cpMsg'), keep = msg.textContent;
     const RC = view.querySelector('#cpPages'), done = () => { RC.classList.add('zoom'); if (W !== window) { view.hidden = true; view.classList.remove('offscreen'); } CUR = T; msg.textContent = keep; btn.disabled = false; };
-    const c = ctxOf(), name = `Financial Blueprint - ${c.firsts || 'Client'} - ${c.date.replace(/\//g, '-')}.pdf`;
+    const c = ctxOf(), name = FP.cp.fileName(c);
     /* Ask where to save before making the PDF: the browser only allows the save box right after the click.
        It opens in the client's WorkDrive folder (where the plan file is saved) when one is linked. */
     let h = null;
